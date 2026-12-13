@@ -268,3 +268,5 @@ html:not(.bx-on) .bx-pie { display: none; }
 .bx-infs .bx-inf div { justify-content: flex-start; gap: 6px; } .bx-infs #tInfs div { justify-content: flex-end; }
 .bx-feel { margin: 8px 16px 0; color: var(--suave); font-size: 12px; } .bx-feel b { color: var(--tinta); font-weight: 500; }
 @media (min-width: 1081px) { .bx.fut #tMR { grid-area: mr; } }
+
+.bx .bx-pinfo, .bx .bx-pinfo:hover { color: #f0b90b; }
