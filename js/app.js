@@ -100,8 +100,11 @@
     return d.toLocaleDateString('es-DO', { day: 'numeric', month: 'short', timeZone: tz }) + ' ' + d.toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: tz });
   }
   function toast(txt, tipo) {
+    var cont = $('#toasts'), ya = [].filter.call(cont.children, function (x) { return x.textContent === txt; })[0];
+    if (ya) { clearTimeout(ya._t); ya._t = setTimeout(function () { ya.remove(); }, 5000); return; }
+    while (cont.children.length >= 3) cont.firstChild.remove();
     var t = document.createElement('div'); t.className = 'toast ' + (tipo || ''); t.textContent = txt;
-    $('#toasts').appendChild(t); setTimeout(function () { t.remove(); }, 5000);
+    cont.appendChild(t); t._t = setTimeout(function () { t.remove(); }, 5000);
   }
   function col(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
 

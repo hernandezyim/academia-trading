@@ -370,3 +370,5 @@ html, body { overflow-x: clip; }
 .rl-bar { height: 6px; border-radius: 3px; background: var(--panel3); overflow: hidden; } .rl-bar i { display: block; height: 100%; background: var(--acento-h); transition: width 1s linear; }
 .lv-g { width: 100%; height: 240px; display: block; background: var(--panel2, rgba(255,255,255,.03)); border-radius: 10px; } .lv-ref { stroke: var(--suave); stroke-dasharray: 4 4; opacity: .5; } .lv-c { stroke: var(--acento-h); stroke-dasharray: 3 5; }
 .lv-b { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .lv-up { color: var(--sube); border-color: var(--sube); } .lv-dn { color: var(--baja); border-color: var(--baja); } .rd-q.sube { color: var(--sube); } .rd-q.baja { color: var(--baja); }
+
+html:not(.en-portada) .pie { display: none; }

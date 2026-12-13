@@ -67,33 +67,39 @@
   function challenger() {
     if (!NB.todo || !NB.todo() || !window.App || !A()) return;
     var g = G(), St = S(), cambio = false;
-    if (puntos() < 500000) { g.bonus = (g.bonus || 0) + (999999 - puntos()); cambio = true; }
+    if (!g.chBld) { if (puntos() < 500000) g.bonus = (g.bonus || 0) + (999999 - puntos()); g.chBld = 1; cambio = true; }
     if (!St.aj.quizFut) { St.aj.quizFut = 1; cambio = true; }
     if (!cambio) return;
     A().guardar(true); pintarDer(); if (A().pintarVista) A().pintarVista();
     A().toast('👑 Modo Challenger: todo desbloqueado y BloodCoin de sobra.', 'ok');
   }
   if (NB.alCambiar) NB.alCambiar(function () { setTimeout(challenger, 400); });
+  /* 1 BLD vale unos 0.1 USDT, pero se mueve un poco a lo largo del día, y el cambio cobra 0.1% */
+  function tasaBLD() { var t = Date.now() / 60000; return 0.1 * (1 + 0.024 * Math.sin(t / 57) + 0.011 * Math.sin(t / 7.3) + 0.004 * Math.sin(t / 1.9)); }
+  var FEE_CJ = 0.001;
   function canjear() {
-    var a = A(), p = puntos(), mx = Math.floor(p / TASA) * TASA, dst = DESTINOS[0], TT = window.TT || {};
+    var a = A(), p = puntos(), mx = p, dst = DESTINOS[0], TT = window.TT || {}, lg = function (b) { return TT.ui && TT.ui.logo ? TT.ui.logo(b) : ''; };
     var px = function (d) { return d[0] === 'USDT' ? 1 : (TT.precio && TT.precio[d[1]] && TT.precio[d[1]].c) || (TT.precio && +TT.precio[d[1]]) || 0; };
     var m = U.modal('<div class="trf"><div class="pts-cab bld-cab">' + bld(40) + '<div><b>' + p + ' BLD</b><small>BloodCoin: la ganas con lecciones, clases en video, retos, misiones y logros.</small></div></div>' +
-      '<p class="trf-l">Cambiar por</p><div class="seg bld-seg" id="cjD">' + DESTINOS.map(function (d, k) { return '<button type="button" data-d="' + k + '"' + (k ? '' : ' class="on"') + '>' + d[0] + '</button>'; }).join('') + '</div>' +
-      '<p class="trf-l">BloodCoin a cambiar</p><label class="trf-in"><input id="cjQ" inputmode="numeric" placeholder="Múltiplos de ' + TASA + '" aria-label="BloodCoin a cambiar" autocomplete="off"><em>BLD</em><button type="button" class="enlace" id="cjMax">MAX</button></label>' +
-      '<p class="nota">' + TASA + ' BLD = 1 USDT · Recibes <b id="cjR">0.00 USDT</b> en tu cuenta Spot</p><button type="button" class="btn btn-acento ancho" id="cjOk" disabled>Cambiar</button></div>', { titulo: 'Cambiar BloodCoin' });
+      '<p class="trf-l">Cambiar por</p><div class="seg bld-seg" id="cjD">' + DESTINOS.map(function (d, k) { return '<button type="button" data-d="' + k + '"' + (k ? '' : ' class="on"') + '>' + lg(d[0]) + d[0] + '</button>'; }).join('') + '</div>' +
+      '<p class="trf-l">BloodCoin a cambiar</p><label class="trf-in"><input id="cjQ" inputmode="numeric" placeholder="0" aria-label="BloodCoin a cambiar" autocomplete="off"><em>BLD</em><button type="button" class="enlace" id="cjMax">MAX</button></label>' +
+      '<p class="nota">1 BLD ≈ <span id="cjT"></span> USDT · comisión 0.1% · Recibes <b id="cjR">0.00 USDT</b> en tu cuenta Spot</p><button type="button" class="btn btn-acento ancho" id="cjOk" disabled>Cambiar</button></div>', { titulo: 'Cambiar BloodCoin' });
     var q = m.querySelector('#cjQ'), ok = m.querySelector('#cjOk'), val = function () {
-      var v = Math.floor((parseInt(q.value, 10) || 0) / TASA) * TASA, u = v / TASA, pr = px(dst);
+      var v = parseInt(q.value, 10) || 0, tz = tasaBLD(), u = Math.floor(v * tz * (1 - FEE_CJ) * 100) / 100, pr = px(dst);
+      m.querySelector('#cjT').textContent = tz.toFixed(5); m._u = u;
       m.querySelector('#cjR').textContent = dst[0] === 'USDT' ? u.toFixed(2) + ' USDT' : pr ? '≈ ' + (u * 0.999 / pr).toPrecision(4) + ' ' + dst[0] : dst[0] + ' (esperando precio)';
-      ok.disabled = !(v >= TASA && v <= p) || (dst[0] !== 'USDT' && !pr); return v; };
+      ok.disabled = !(v >= 1 && v <= p && u >= 0.01) || (dst[0] !== 'USDT' && !pr); return v; };
+    val(); var tz0 = setInterval(function () { if (!document.body.contains(m)) return clearInterval(tz0); val(); }, 4000);
     q.addEventListener('input', val);
     m.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       if (b.dataset.d != null) { dst = DESTINOS[+b.dataset.d]; $$('#cjD button').forEach(function (x) { x.classList.toggle('on', x === b); }); val(); }
       else if (b.id === 'cjMax') { q.value = mx; val(); }
       else if (b.id === 'cjOk') {
-        var v = val(), u = v / TASA, St = S(); if (ok.disabled) return;
+        var v = val(), u = m._u, St = S(); if (ok.disabled) return;
         G().canje = (G().canje || 0) + v; St.cu.spot.saldo += u; St.cu.spot.tr = (St.cu.spot.tr || 0) + u; G().trf.push({ de: 'puntos', q: u, a: dst[0], ms: Date.now() }); a.guardar(true); U.cerrarModal(); confeti(null);
-        if (dst[0] === 'USDT') a.toast('Cambiaste ' + v + ' BLD por ' + u.toFixed(2) + ' USDT en Spot.', 'ok');
+        if (window.TT && TT.ui && TT.ui.vivoForm) { try { TT.ui.vivoForm(); TT.ui.pintarAbajo && TT.ui.pintarAbajo(true); } catch (e) { } }
+        if (dst[0] === 'USDT') a.toast('Cambiaste ' + v + ' BLD por ' + u.toFixed(2) + ' USDT. Están en tu cuenta Spot.', 'ok');
         else { var pr = px(dst), hecho = pr && TT.colocar ? TT.colocar({ k: 'spot', sym: dst[1], dir: 1, tipo: 'market', q: u * 0.998 / pr }) : false;
           if (hecho === false) a.toast('Recibiste ' + u.toFixed(2) + ' USDT en Spot. Cómpralos por ' + dst[0] + ' desde la terminal.', 'ok'); }
         pintarDer();
@@ -701,7 +707,7 @@
         var filas = [['USDT', 'TetherUS', a.disponible('spot') + a.disponible('futuros'), 1, null, null]], ag = {};
         St.cu.spot.pos.forEach(function (p) { var x = ag[p.m] || (ag[p.m] = { q: 0, c: 0 }); x.q += p.q; x.c += p.q * p.e; });
         Object.keys(ag).forEach(function (m) { var x = ag[m], pr = px(m, x.c / x.q); filas.push([m.replace(/USDT$/, ''), m, x.q, pr, x.c / x.q, x.q * pr - x.c]); });
-        h += '<div class="tabla-w"><table class="ct-tab"><thead><tr><th>Asset</th><th>Amount</th><th>Asset Price / Cost Price</th><th>Floating PNL</th><th></th></tr></thead><tbody>' + filas.map(function (f) { return '<tr><td>' + (f[4] == null ? '<span class="bx-coin" style="background:#26a17b">₮</span>' : moneda(f[1])) + ' <b>' + esc(f[0]) + '</b></td><td><b>' + a.fmt(f[2], f[4] == null ? 2 : 6) + '</b><small>' + a.usd(f[2] * f[3]) + '</small></td><td><b>' + a.usd(f[3]) + '</b><small>' + (f[4] == null ? '—' : a.usd(f[4])) + '</small></td><td class="' + (f[5] == null ? '' : a.cls(f[5])) + '">' + (f[5] == null ? '—' : a.sg(f[5])) + '</td><td><button type="button" class="enlace" data-sitio="spot">Trade</button></td></tr>'; }).join('') + '</tbody></table></div>';
+        h += '<div class="tabla-w"><table class="ct-tab"><thead><tr><th>Asset</th><th>Amount</th><th>Asset Price / Cost Price</th><th>Floating PNL</th><th></th></tr></thead><tbody>' + filas.map(function (f) { return '<tr><td>' + (f[4] == null ? (window.TT && TT.ui && TT.ui.logo ? TT.ui.logo('USDT') : '<span class="bx-coin" style="background:#26a17b">₮</span>') : moneda(f[1])) + ' <b>' + esc(f[0]) + '</b></td><td><b>' + a.fmt(f[2], f[4] == null ? 2 : 6) + '</b><small>' + a.usd(f[2] * f[3]) + '</small></td><td><b>' + a.usd(f[3]) + '</b><small>' + (f[4] == null ? '—' : a.usd(f[4])) + '</small></td><td class="' + (f[5] == null ? '' : a.cls(f[5])) + '">' + (f[5] == null ? '—' : a.sg(f[5])) + '</td><td><button type="button" class="enlace" data-sitio="spot">Trade</button></td></tr>'; }).join('') + '</tbody></table></div>';
       } else h += '<div class="tabla-w"><table class="ct-tab"><thead><tr><th>Account</th><th>Balance</th><th>Available</th><th>PNL desde el inicio</th><th></th></tr></thead><tbody>' + a.ORDEN.map(function (k, i) { var e = a.equidad(k), d = e - a.CU[k].ini - (St.cu[k].tr || 0); if (k === 'fondeo' && St.cu.fondeo.fase === 'pago') return '<tr><td><b>Reto de fondeo</b></td><td>Sin empezar</td><td>—</td><td>—</td><td></td></tr>'; return '<tr><td><b>' + ['Spot', 'USDⓈ-M Futures', 'Reto de fondeo'][i] + '</b></td><td><b>' + a.usd(e) + '</b></td><td>' + a.usd(a.disponible(k)) + '</td><td class="' + a.cls(d) + '">' + a.sg(d) + '</td><td><button type="button" class="enlace" data-ct="' + k + '">Ver</button></td></tr>'; }).join('') + '</tbody></table></div>';
       h += '</section><div class="rej2"><button type="button" class="panel ct-promo" data-sitio="spot"><span><b>Opera cripto con herramientas avanzadas</b><small>Spot Trading · precios reales</small></span>' + ic('spot', 34) + '</button><button type="button" class="panel ct-promo" data-sitio="futuros"><span><b>Long, short y apalancamiento</b><small>Futures · en práctica</small></span>' + ic('fut', 34) + '</button></div>';
       var tx = g.trf.slice(-6).reverse().map(function (x) { return [x.de === 'puntos' ? 'BloodCoin → ' + (x.a || 'USDT') : 'Transfer ' + (x.de === 'spot' ? 'Spot → Futures' : 'Futures → Spot'), a.fmt(x.q, 2) + ' USDT', x.ms, 'Completed', '']; });

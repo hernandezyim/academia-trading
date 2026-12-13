@@ -41,7 +41,16 @@
   function pins() { var a = aj(); return a.tpin && a.tpin.length ? a.tpin : (a.tpin = ['time', '1s', '15m', '1h', '4h', '1d', '1w']); }
   function ivReal() { return ui.iv === 'time' ? '1m' : ui.iv; }
   function nomIv(iv) { return iv === 'time' ? 'Time' : TT.ivNom(iv); }
-  function moneda(sym) {
+  var FUENTES = ['https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/{b}.svg', 'https://assets.coincap.io/assets/icons/{b}@2x.png', 'https://bin.bnbstatic.com/static/assets/logos/{B}.png'];
+  window.logoSig = function (img) { var i = +(img.dataset.i || 0) + 1, b = img.dataset.b; if (i >= FUENTES.length) return img.remove(); img.dataset.i = i; img.src = FUENTES[i].replace('{b}', b.toLowerCase()).replace('{B}', b); };
+  function logo(b, letra) {
+    var h = 0; for (var i = 0; i < b.length; i++) h = (h * 31 + b.charCodeAt(i)) % 360;
+    var bg = b === 'BTC' ? '#f7931a' : b === 'ETH' ? '#627eea' : b === 'USDT' ? '#26a17b' : 'hsl(' + h + ' 62% 46%)', ch = b === 'BTC' ? '₿' : b === 'USDT' ? '₮' : esc(letra || b.charAt(0));
+    return '<span class="bx-coin" style="background:' + bg + '">' + ch + '<img src="' + FUENTES[0].replace('{b}', encodeURIComponent(b.toLowerCase())) + '" data-b="' + esc(b) + '" alt="" loading="lazy" onerror="logoSig(this)"></span>';
+  }
+  ui.logo = logo;
+  function moneda(sym) { return logo(base(sym)); }
+  function monedaVieja(sym) {
     var b = base(sym), h = 0; for (var i = 0; i < b.length; i++) h = (h * 31 + b.charCodeAt(i)) % 360;
     return '<span class="bx-coin" style="background:' + (b === 'BTC' ? '#f7931a' : b === 'ETH' ? '#627eea' : 'hsl(' + h + ' 62% 46%)') + '">' + (b === 'BTC' ? '₿' : esc(b.charAt(0))) + '<img src="https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/' + encodeURIComponent(b.toLowerCase()) + '.svg" alt="" loading="lazy" onerror="this.remove()"></span>';
   }
