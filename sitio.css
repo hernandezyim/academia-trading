@@ -483,7 +483,7 @@ html[data-theme="light"] .idi-pop { background: #fff; } html[data-theme="light"]
 html.en-portada main { max-width: 1240px; }
 .en-portada #app::before { display: none; }
 .lp { position: relative; }
-.lp-fondo { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; background: radial-gradient(1200px 600px at 70% -10%, rgba(255, 42, 68, .16), transparent 60%), radial-gradient(900px 500px at -10% 40%, rgba(120, 60, 255, .10), transparent 60%), #08090d; }
+.lp-fondo { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; transform: translateZ(0); background: radial-gradient(1200px 600px at 70% -10%, rgba(255, 42, 68, .16), transparent 60%), radial-gradient(900px 500px at -10% 40%, rgba(120, 60, 255, .10), transparent 60%), #08090d; }
 [data-theme="light"] .lp-fondo { background: radial-gradient(1200px 600px at 70% -10%, rgba(255, 42, 68, .10), transparent 60%), #f6f7fa; }
 .lp-rejilla { position: absolute; left: -50%; right: -50%; bottom: -10%; height: 70%; background-image: linear-gradient(rgba(255, 42, 68, .22) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 42, 68, .22) 1px, transparent 1px); background-size: 64px 64px; transform: perspective(600px) rotateX(62deg); transform-origin: bottom; mask-image: linear-gradient(to top, #000 10%, transparent 85%); -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 85%); opacity: .5; }
 @keyframes lpRej { to { background-position: 0 64px, 0 0; } }
@@ -569,8 +569,8 @@ html.en-portada main { max-width: 1240px; }
 .lp-tel img { width: 100%; height: 100%; object-fit: cover; border-radius: 30px; display: block; }
 .lp-isla { position: absolute; top: 16px; left: 50%; width: 70px; height: 20px; margin-left: -35px; border-radius: 12px; background: #000; z-index: 2; }
 .t-cen { transform: translate(-50%, -50%); z-index: 3; animation: lpTel 7s ease-in-out infinite alternate; }
-.t-izq { transform: translate(-112%, -46%) rotate(-9deg) scale(.86); opacity: .9; }
-.t-der { transform: translate(12%, -46%) rotate(9deg) scale(.86); opacity: .9; }
+.t-izq { transform: translate(-98%, -46%) rotate(-8deg) scale(.82); opacity: .9; }
+.t-der { transform: translate(-2%, -46%) rotate(8deg) scale(.82); opacity: .9; }
 @keyframes lpTel { to { transform: translate(-50%, -54%); } }
 
 .lp-linea { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: x; position: relative; }
