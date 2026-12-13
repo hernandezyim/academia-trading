@@ -258,6 +258,7 @@
     if (ev) { a.guardar(true); recalc(); sucio.estr = sucio.cta = 1; } else if (mudo) a.guardar();
     return ev;
   }
+  TT._mover = chequear; /* para pruebas: simula una vela (sym, mínimo, máximo, apertura) */
   function err(t) { A().toast(t, 'mal'); return false; }
   /* Coloca una orden. o: { k, sym, dir, tipo, q, p, stop, lp2, delta, actp, sl, tp, lev, red } */
   TT.colocar = function (o) {
