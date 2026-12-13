@@ -1,7 +1,7 @@
 /* Disposición: barra superior fija, vistas de una columna ancha; el simulador usa gráfico a la izquierda y panel de órdenes a la derecha. */
 :root {
   --fondo: #0b0e11; --panel: #181a20; --panel2: #1e2329; --panel3: #2b3139; --tinta: #eaecef; --suave: #848e9c; --tenue: #5e6673; --linea: #2b3139; --linea2: #474d57; --rejilla: #20252c;
-  --acento: #fcd535; --acento-h: #f0b90b; --acento-tx: #f0b90b; --acento-t: rgba(252,213,53,.12); --sobre-acento: #202630; --info: #4c9aff;
+  --acento: #d4142f; --acento-h: #f0304a; --acento-tx: #ff6b7d; --acento-t: rgba(212,20,47,.16); --sobre-acento: #ffffff; --info: #4c9aff;
   --ma1: #f0b90b; --ma2: #f159b5; --ma3: #9a7bf7;
   --sube: #2ebd85; --baja: #f6465d; --sube-t: rgba(46,189,133,.3); --baja-t: rgba(246,70,93,.3); --sube-f: rgba(46,189,133,.14); --baja-f: rgba(246,70,93,.14);
   --sombra: 0 8px 28px rgba(0,0,0,.5);
@@ -10,7 +10,7 @@
 }
 :root[data-theme="light"] {
   --fondo: #f5f5f5; --panel: #ffffff; --panel2: #fafafa; --panel3: #eaecef; --tinta: #1e2329; --suave: #707a8a; --tenue: #a3aab5; --linea: #eaecef; --linea2: #d5d9de; --rejilla: #f1f2f4;
-  --acento: #fcd535; --acento-h: #f0b90b; --acento-tx: #a8780a; --acento-t: rgba(240,185,11,.14); --sobre-acento: #202630; --info: #1f6fd6;
+  --acento: #c8102e; --acento-h: #a80d26; --acento-tx: #b10f26; --acento-t: rgba(200,16,46,.10); --sobre-acento: #ffffff; --info: #1f6fd6;
   --ma1: #c99400; --ma2: #d6409f; --ma3: #7a58d6;
   --sube: #0b9a6a; --baja: #e03a52; --sube-t: rgba(11,154,106,.25); --baja-t: rgba(224,58,82,.25); --sube-f: rgba(11,154,106,.1); --baja-f: rgba(224,58,82,.1);
   --sombra: 0 8px 28px rgba(20,30,45,.16); color-scheme: light;
