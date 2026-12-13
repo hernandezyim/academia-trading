@@ -84,7 +84,7 @@
 
   /* ---------- Utilidades ---------- */
   function fmt(n, d) { return Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }
-  function usd(n) { return (n < 0 ? '−' : '') + 'US$' + fmt(Math.abs(n), 2); }
+  function usd(n) { var dop = window.Idioma && window.Idioma.usd(n, fmt); if (dop) return dop; return (n < 0 ? '−' : '') + 'US$' + fmt(Math.abs(n), 2); }
   function sg(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + 'US$' + fmt(Math.abs(n), 2); }
   function cls(n) { return n > 0 ? 'sube' : n < 0 ? 'baja' : ''; }
   function mk() { return M.porId(S.aj.m); }

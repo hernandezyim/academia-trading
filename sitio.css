@@ -372,3 +372,14 @@ html, body { overflow-x: clip; }
 .lv-b { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .lv-up { color: var(--sube); border-color: var(--sube); } .lv-dn { color: var(--baja); border-color: var(--baja); } .rd-q.sube { color: var(--sube); } .rd-q.baja { color: var(--baja); }
 
 html:not(.en-portada) .pie { display: none; }
+
+/* Selector de idioma y moneda */
+.idi-pop { position: fixed; z-index: 400; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; width: min(560px, calc(100vw - 16px)); max-height: 70vh; padding: 18px 20px; border-radius: 10px; background: #2b3139; color: var(--tinta); box-shadow: 0 12px 40px rgba(0,0,0,.45); animation: idiEntra .16s ease-out; }
+@keyframes idiEntra { from { opacity: 0; transform: translateY(-6px); } }
+.idi-col { display: flex; flex-direction: column; min-height: 0; } .idi-col h4 { margin: 0 0 12px; font-size: 14px; font-weight: 400; color: var(--suave); }
+.idi-col input { height: 38px; padding: 0 12px; border: 1px solid #474d57; border-radius: 8px; background: none; color: var(--tinta); font-size: 14px; outline: 0; margin-bottom: 14px; } .idi-col input:focus { border-color: #f0b90b; }
+.idi-l { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+.idi-l button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border: 0; border-radius: 6px; background: none; color: var(--tinta); cursor: pointer; text-align: left; }
+.idi-l button:hover { background: rgba(255,255,255,.06); } .idi-l b { font-weight: 500; font-size: 15px; } .idi-l small { color: var(--suave); font-size: 13px; }
+.idi-l button.on b { color: #f0b90b; }
+html[data-theme="light"] .idi-pop { background: #fff; } html[data-theme="light"] .idi-l button:hover { background: #f5f5f5; }
