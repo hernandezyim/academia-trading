@@ -118,13 +118,13 @@
       var b = e.target.closest('[data-acc]'); if (!b) return; var a = b.dataset.acc;
       if (a === 'registro' || a === 'entrar') return registro(a === 'entrar');
       if (a === 'inicio') return A().ir('inicio'); if (a === 'cartera') return A().ir('cartera'); if (a === 'canje') return canjear();
-      var it = [{ v: 'inicio', t: 'Mi progreso' }, { v: 'cartera', t: 'Cartera' }, { v: 'editar', t: 'Editar perfil' }, { sep: 1 }];
+      var it = [{ v: 'inicio', t: 'Mi progreso' }, { v: 'tops', t: 'Clasificación' }, { v: 'cartera', t: 'Cartera' }, { v: 'editar', t: 'Editar perfil' }, { sep: 1 }];
       if (NB.activa && !NB.user) it.push({ v: 'cuenta', t: 'Crear cuenta o iniciar sesión', d: 'Para tener tu progreso en cualquier dispositivo.' }, { sep: 1 });
       if (NB.user && !NB.user.verificado) it.push({ v: 'verif', t: 'Reenviar correo de verificación' });
       it.push({ v: 'exp', t: 'Guardar copia de mi progreso', d: 'Descarga un archivo con todo tu avance.' }, { v: 'imp', t: 'Cargar una copia' }, { sep: 1 });
       if (NB.user) it.push({ v: 'salir', t: 'Cerrar sesión' }, { v: 'borrar', t: 'Eliminar mi cuenta' }); else it.push({ v: 'salir', t: 'Cerrar perfil en este navegador' });
       U.menu(b, it, { alinear: 'der', clase: 'bx-menu-g', titulo: esc(NB.user ? NB.user.email : (S().perfil || {}).n || ''), alElegir: function (v) {
-        if (v === 'inicio' || v === 'cartera') A().ir(v); else if (v === 'editar') perfilLocal(); else if (v === 'cuenta') cuenta(); else if (v === 'verif') NB.reenviar().then(function () { A().toast('Te enviamos el correo de verificación.', 'ok'); }, function (e) { A().toast(NB.texto(e), 'mal'); }); else if (v === 'exp') exportar(); else if (v === 'imp') importar(); else if (v === 'borrar') borrarCuenta(); else salir();
+        if (v === 'inicio' || v === 'cartera') A().ir(v); else if (v === 'tops') { A().ir('inicio'); setTimeout(function () { var e = $('#topPanel'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300); } else if (v === 'editar') perfilLocal(); else if (v === 'cuenta') cuenta(); else if (v === 'verif') NB.reenviar().then(function () { A().toast('Te enviamos el correo de verificación.', 'ok'); }, function (e) { A().toast(NB.texto(e), 'mal'); }); else if (v === 'exp') exportar(); else if (v === 'imp') importar(); else if (v === 'borrar') borrarCuenta(); else salir();
       } });
     });
     document.addEventListener('click', function (e) { var b = e.target.closest('[data-sitio]'); if (!b) return; var v = b.dataset.sitio; if (v === 'registro') registro(); else if (v === 'entrar') registro(true); else accion(v); });
@@ -241,11 +241,36 @@
     var g = G(), rt = g.reto[hoy()], ct = g.cartas[hoy()];
     return '<div class="juegos"><button type="button" class="juego" data-sitio="@reto">' + ic('rayo', 26) + '<span><b>Reto del día</b><small>' + (rt != null ? 'Hecho hoy: ' + rt + ' de 3 correctas' : '3 preguntas · hasta +30 pts') + '</small></span>' + (rt != null ? ic('check', 18) : '<em>Jugar</em>') + '</button><button type="button" class="juego" data-sitio="@cartas">' + ic('cartas', 26) + '<span><b>Tarjetas de repaso</b><small>' + (ct ? 'Hoy llevas ' + ct + (ct === 1 ? ' ronda' : ' rondas') : '6 términos · +10 pts') + '</small></span><em>Jugar</em></button></div>';
   }
+  /* ---------- Clasificación entre usuarios ---------- */
+  var topCampo = 'xp';
+  function resumen() {
+    var a = A(), St = S(), pnl = 0, cap = 0, ops = 0, p = St.perfil || {};
+    a.ORDEN.forEach(function (k) { cap += a.CU[k].ini; St.cu[k].hist.forEach(function (x) { pnl += x.pnl || 0; ops++; }); });
+    return { n: String(p.n || 'Aprendiz').slice(0, 40), col: String(p.col || '#b3261e').slice(0, 20), xp: Math.min(99999, xpTotal()), lec: Object.keys(St.lec || {}).length, pct: Math.round(pnl / cap * 10000) / 100 || 0, ops: ops, t: Date.now() };
+  }
+  function tops() {
+    var el = $('#topLista'); if (!el) return;
+    if (!NB.user || !NB.tabla) { el.innerHTML = '<p class="nota">Inicia sesión para ver la clasificación.</p>'; return; }
+    var campo = topCampo; NB.tabla(campo).then(function (l) {
+      if (campo !== topCampo || !$('#topLista')) return; var yo = resumen(), tot = A().todasLec().length;
+      l = l.filter(function (r) { return r.uid !== NB.user.uid; }); yo.uid = NB.user.uid; l.push(yo);
+      if (campo === 'pct') l = l.filter(function (r) { return r.ops >= 5; });
+      l.sort(function (x, y) { return (y[campo] || 0) - (x[campo] || 0); });
+      if (!l.length) { el.innerHTML = '<p class="nota">' + (campo === 'pct' ? 'Aún nadie tiene 5 operaciones cerradas. Sé el primero.' : 'Todavía no hay nadie aquí.') + '</p>'; return; }
+      var mi = l.map(function (r) { return r.uid; }).indexOf(NB.user.uid), fila = function (r, i) {
+        var nv = nivelDe(+r.xp || 0), col = /^#[0-9a-f]{3,8}$/i.test(r.col || '') ? r.col : '#b3261e', nom = String(r.n || 'Aprendiz'), v = campo === 'xp' ? (+r.xp || 0) + ' XP' : campo === 'lec' ? (+r.lec || 0) + ' / ' + tot + ' lecciones' : ((+r.pct || 0) >= 0 ? '+' : '−') + Math.abs(+r.pct || 0).toFixed(2) + '%';
+        return '<div class="top-f' + (r.uid === NB.user.uid ? ' yo' : '') + (i < 3 ? ' p' + (i + 1) : '') + '"><span class="top-n">' + (i + 1) + '</span>' + emblema(nv, 30) + '<span class="avatar top-av" style="background:' + col + '">' + esc(nom.charAt(0).toUpperCase()) + '</span><span class="top-nom"><b>' + esc(nom) + (r.uid === NB.user.uid ? ' (tú)' : '') + '</b><small>' + esc(nv.nom) + (campo === 'pct' ? ' · ' + (+r.ops || 0) + ' ops' : '') + '</small></span><span class="top-v num' + (campo === 'pct' ? ' ' + A().cls(+r.pct || 0) : '') + '">' + v + '</span></div>';
+      };
+      el.innerHTML = l.slice(0, 20).map(fila).join('') + (mi >= 20 ? '<p class="top-mas">···</p>' + fila(l[mi], mi) : '') + (campo === 'pct' && mi < 0 ? '<p class="nota">Cierra 5 operaciones en la terminal para aparecer en esta tabla.</p>' : '');
+    }, function () { if ($('#topLista')) el.innerHTML = '<p class="nota">No se pudo cargar la clasificación. Inténtalo más tarde.</p>'; });
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-top]'); if (!b) return; topCampo = b.dataset.top; $$('#topSeg button').forEach(function (x) { x.classList.toggle('on', x === b); }); var el = $('#topLista'); if (el) el.innerHTML = '<p class="nota">Cargando…</p>'; tops(); });
   function inicio() {
     var a = A(), St = S(), sl = a.sigLec(), cr = a.criterios(), mi = a.misiones(), lg = logros(), h = cabProgreso();
     h += '<div class="rej2"><section class="panel sigue"><h2>Sigue aquí</h2>' + (sl ? '<p class="nota">Tu próxima lección · +20 pts</p><p class="grande">' + esc(sl.titulo) + '</p><button class="btn btn-acento" data-lec="' + sl.id + '">Continuar ' + ic('flecha', 16) + '</button>' : '<p>Completaste todas las lecciones. Ahora el trabajo está en la terminal y el diario.</p><button class="btn btn-acento" data-sitio="spot">Abrir la terminal</button>') + tarjetasJuego() + '</section>';
     h += '<section class="panel"><h2>Tus cuentas de práctica</h2><div class="tiles">' + a.ORDEN.map(function (k) { var e = a.equidad(k), d = e - a.CU[k].ini - (St.cu[k].tr || 0); return '<button type="button" class="tile tile-b" data-sitio="' + k + '"><span>' + ['Spot', 'Futures', 'Reto de fondeo'][a.ORDEN.indexOf(k)] + '</span><b class="num">' + a.usd(e) + '</b><em class="num ' + a.cls(d) + '">' + a.sg(d) + '</em></button>'; }).join('') + '</div><p><button type="button" class="btn btn-min" data-ir="cartera">' + ic('cartera', 14) + ' Abrir la cartera</button></p><p class="nota">Fondos virtuales. Ninguna cuenta se conecta a un exchange real.</p></section></div>';
     h += '<section class="panel"><h2>Ligas <span class="nota">sube aprendiendo: lecciones, clases, retos y misiones</span></h2>' + escalera(nivelDe(xpTotal())) + '</section>';
+    h += '<section class="panel" id="topPanel"><div class="ct-h"><h2>Clasificación <span class="nota">compite con otros aprendices</span></h2><div class="seg" id="topSeg">' + [['xp', 'Liga'], ['pct', 'Rentabilidad'], ['lec', 'Academia']].map(function (x) { return '<button type="button" data-top="' + x[0] + '" class="' + (topCampo === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div></div><div id="topLista" class="top-l"><p class="nota">Cargando…</p></div><p class="nota">Tu nombre de perfil, tu liga y tus números de práctica aparecen aquí para los demás usuarios. La rentabilidad es de fondos virtuales y exige al menos 5 operaciones cerradas.</p></section>'; setTimeout(tops, 0);
     h += '<section class="panel"><h2>Logros <span class="nota">' + lg.filter(function (x) { return x[2]; }).length + ' de ' + lg.length + '</span></h2><div class="logros">' + lg.map(function (x) { return '<div class="logro' + (x[2] ? ' on' : '') + '" title="' + x[1] + '">' + ic(x[2] ? 'copa' : 'candado', 22) + '<b>' + x[0] + '</b><small>' + x[1] + '</small></div>'; }).join('') + '</div></section>';
     h += '<div class="rej2"><section class="panel"><h2>Misiones de práctica <span class="nota">+25 pts cada una</span></h2><ul class="check">' + mi.map(function (m) { return '<li class="' + (m[1] ? 'ok' : '') + '">' + m[0] + '</li>'; }).join('') + '</ul></section><section class="panel"><h2>¿Listo para evaluar dinero real?</h2><ul class="check">' + cr.map(function (c) { return '<li class="' + (c[1] ? 'ok' : '') + '">' + c[0] + ' <span class="num">' + c[2] + '</span></li>'; }).join('') + '</ul><p class="nota">Cumplir los cinco criterios no garantiza ganancias: solo indica que tienes un método probado con datos. Si algún día pasas a dinero real, que sea un monto pequeño que puedas perder completo, en Spot y sin apalancamiento.</p></section></div>';
     $('#v-inicio').innerHTML = h; registrarEq();
@@ -395,5 +420,5 @@
     var b = e.target.closest('[data-ct],[data-cv],[data-rc],[data-rd]'); if (!b || !b.closest('#v-cartera')) return;
     if (b.dataset.ct) cTab = b.dataset.ct; else if (b.dataset.cv) cVista = b.dataset.cv; else if (b.dataset.rc) rCta = b.dataset.rc; else rDias = +b.dataset.rd; cartera();
   });
-  window.Sitio = { cerrado: cerrado, nav: nav, pintar: pintar, inicio: inicio, academia: academia, premio: premio, transferir: transferir, quizFut: quizFut, registro: registro, elegirProgreso: elegirProgreso, ronda: ronda, anillo: anillo, ic: ic, puntos: puntos, canjear: canjear };
+  window.Sitio = { cerrado: cerrado, resumen: resumen, nav: nav, pintar: pintar, inicio: inicio, academia: academia, premio: premio, transferir: transferir, quizFut: quizFut, registro: registro, elegirProgreso: elegirProgreso, ronda: ronda, anillo: anillo, ic: ic, puntos: puntos, canjear: canjear };
 })();

@@ -29,6 +29,8 @@
     if (!N.user || N.bloqueo || !F) return Promise.resolve();
     var S = A().S(); if (S.nube !== N.user.uid) return Promise.resolve();
     pend = false; N.ult = Date.now();
+    /* Ficha pública para la clasificación: solo nombre, color y números de práctica. */
+    try { if (window.Sitio && window.Sitio.resumen) F.fs.setDoc(F.fs.doc(db, 'tabla', N.user.uid), window.Sitio.resumen()).catch(function () { }); } catch (e) { }
     return F.fs.setDoc(ref(), { estado: JSON.stringify(S), ts: S.ts || Date.now(), nombre: String((S.perfil && S.perfil.n) || '').slice(0, 40), act: F.fs.serverTimestamp() }).then(function () { N.error = ''; avisa(); }, function () { N.error = 'subida'; pend = true; avisa(); });
   }
   /* Al entrar: decide si manda el progreso de la cuenta o el de este navegador. */
@@ -56,5 +58,6 @@
     clearTimeout(tPush);
     return subir().then(function () { if (N.error === 'subida') throw { code: 'auth/network-request-failed' }; N.bloqueo = true; return F.auth.signOut(auth); }).then(function () { try { localStorage.removeItem(A().KEY); } catch (e) { } location.hash = 'bienvenida'; location.reload(); });
   };
-  N.borrar = function () { return libs.then(function () { N.bloqueo = true; return F.fs.deleteDoc(ref()); }).then(function () { return F.auth.deleteUser(auth.currentUser); }).then(function () { try { localStorage.removeItem(A().KEY); } catch (e) { } location.hash = 'bienvenida'; location.reload(); }, function (e) { N.bloqueo = false; throw e; }); };
+  N.tabla = function (campo) { return libs.then(function () { var f = F.fs; return f.getDocs(f.query(f.collection(db, 'tabla'), f.orderBy(campo, 'desc'), f.limit(50))); }).then(function (q) { var r = []; q.forEach(function (d) { var x = d.data(); x.uid = d.id; r.push(x); }); return r; }); };
+  N.borrar = function () { return libs.then(function () { N.bloqueo = true; return F.fs.deleteDoc(F.fs.doc(db, 'tabla', N.user.uid)).catch(function () { }); }).then(function () { return F.fs.deleteDoc(ref()); }).then(function () { return F.auth.deleteUser(auth.currentUser); }).then(function () { try { localStorage.removeItem(A().KEY); } catch (e) { } location.hash = 'bienvenida'; location.reload(); }, function (e) { N.bloqueo = false; throw e; }); };
 })();

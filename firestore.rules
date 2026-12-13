@@ -12,5 +12,17 @@ service cloud.firestore {
         && request.resource.data.nombre is string
         && request.resource.data.nombre.size() <= 40;
     }
+    // Ficha pública para la clasificación: la lee cualquier usuario con sesión; solo su dueño la escribe.
+    match /tabla/{uid} {
+      allow read: if request.auth != null;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['n', 'col', 'xp', 'lec', 'pct', 'ops', 't'])
+        && request.resource.data.n is string && request.resource.data.n.size() <= 40
+        && request.resource.data.col is string && request.resource.data.col.size() <= 20
+        && request.resource.data.xp is number && request.resource.data.xp >= 0 && request.resource.data.xp < 100000
+        && request.resource.data.lec is number && request.resource.data.lec >= 0 && request.resource.data.lec < 1000
+        && request.resource.data.pct is number && request.resource.data.ops is number && request.resource.data.t is number;
+    }
   }
 }

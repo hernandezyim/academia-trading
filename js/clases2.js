@@ -1,5 +1,5 @@
 /* Segunda parte de cada clase: ejemplos más elaborados. Se insertan antes del resumen final. SUPRO_VOZ indica si existen audios grabados en la carpeta voz/. */
-window.SUPRO_VOZ = false;
+window.SUPRO_VOZ = true;
 (function () {
   var V = '#2ebd85', R = '#f6465d', O = '#f0b90b', AZ = '#4c9aff';
   var S1 = [[100, 103, 99, 102], [102, 106, 101, 105], [105, 107, 102, 103], [103, 104, 98, 99], [99, 101, 96, 100], [100, 105, 99, 104], [104, 109, 103, 108], [108, 110, 104, 105], [105, 106, 100, 101], [101, 103, 97, 102], [102, 107, 101, 106], [106, 111, 105, 110]];

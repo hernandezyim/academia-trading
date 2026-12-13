@@ -167,7 +167,7 @@
   var MAS = window.CLASES_MAS || {}, GRAB = window.SUPRO_VOZ === true;
   CLASES.forEach(function (c) {
     var m = MAS[c.id]; if (m) { var fin = c.esc.pop(); c.esc = c.esc.concat([{ e: 'titulo', p: { emoji: '🩸', t: 'Ahora, más a fondo', s: 'Ejemplos paso a paso', col: '#e0263c' }, v: 'Bien. Ya tienes la idea sencilla. Ahora vamos más a fondo, con ejemplos paso a paso.' }], m, [fin]); }
-    var n = 0; c.esc.forEach(function (s) { n += s.v.length + (s.q ? 120 : 0); }); c.min = Math.max(2, Math.round(n / 850));
+    var n = 0; c.esc.forEach(function (s) { n += s.v.length + (s.q ? 120 : 0); }); c.min = Math.max(2, Math.round(n / 720));
   });
   function clave(t) { var h = 5381; for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0; return h.toString(36); }
 
