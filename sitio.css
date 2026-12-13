@@ -88,3 +88,9 @@ html.en-portada main { max-width: 1180px; }
 
 @media (max-width: 900px) { .lp-hero { grid-template-columns: 1fr; text-align: left; } .lp-logo { order: -1; } .lp-logo img, .lp-logo video { width: min(60vw, 260px); } .lp-cards, .lp-nums { grid-template-columns: 1fr 1fr; } .lp-pasos { grid-template-columns: 1fr; } .ct { grid-template-columns: 1fr; } .ct-lado { position: static; flex-direction: row; overflow-x: auto; scrollbar-width: none; } .ct-lado button { white-space: nowrap; padding: 8px 12px; } .ct-lado hr { display: none; } .ct-der { align-items: flex-start; } .mega { flex-direction: column; } }
 @media (max-width: 760px) { .nav-der { order: 2; } .chip-xp span, .chip-racha { display: none; } .lp-cards { grid-template-columns: 1fr; } .ruta { grid-template-columns: 1fr; } .pc-t { flex: 1 1 100%; } .menu a, .menu button { padding: 6px 9px; } }
+
+/* Cuenta */
+.cta-g { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; background: var(--panel3); } .cta-g:hover { background: var(--linea2); }
+.cta-err { margin: 0; padding: 8px 12px; border-radius: 8px; background: var(--baja-t); color: var(--baja); font-size: .86rem; }
+.cta-pie { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0; } .cta-sin { align-self: center; color: var(--suave); }
+.btn-peligro { background: var(--baja); color: #fff; border-color: transparent; } .btn-peligro:hover { filter: brightness(1.1); }

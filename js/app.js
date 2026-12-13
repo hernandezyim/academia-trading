@@ -30,6 +30,7 @@
     ['lec', 'rep', 'lin', 'ultPx'].forEach(function (k) { if (o[k] && typeof o[k] === 'object') b[k] = o[k]; });
     if (o.aj) Object.assign(b.aj, o.aj);
     if (o.perfil && typeof o.perfil === 'object') b.perfil = o.perfil;
+    if (typeof o.nube === 'string') b.nube = o.nube;
     if (o.gam && typeof o.gam === 'object') Object.assign(b.gam, o.gam);
     ORDEN.forEach(function (k) { if (o.cu && o.cu[k]) Object.assign(b.cu[k], o.cu[k]); });
     b.modo = o.modo === 'real' && CONECTA ? 'real' : 'sim';
@@ -46,7 +47,8 @@
   var db = null, dbListo = false, tLocal = 0, tDb = 0, escribiendo = false, pendiente = false;
   function estadoSync(txt) { var el = $('#sync'); if (el) el.textContent = txt; }
   function guardar(ya) {
-    S.ts = Date.now();
+    if (window.Nube && window.Nube.bloqueo) return;
+    S.ts = Date.now(); if (window.Nube && window.Nube.activa) window.Nube.sucio();
     clearTimeout(tLocal);
     var f = function () { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
     if (ya) f(); else tLocal = setTimeout(f, 1200);

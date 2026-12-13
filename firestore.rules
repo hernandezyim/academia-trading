@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cada persona solo puede leer y escribir su propio documento de progreso.
+    match /usuarios/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['estado', 'ts', 'nombre', 'act'])
+        && request.resource.data.estado is string
+        && request.resource.data.estado.size() < 900000
+        && request.resource.data.ts is number
+        && request.resource.data.nombre is string
+        && request.resource.data.nombre.size() <= 40;
+    }
+  }
+}

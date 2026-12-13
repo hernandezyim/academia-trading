@@ -31,3 +31,14 @@ Luego abre `http://localhost:8765`.
 ## Créditos
 
 Gráficos con [Lightweight Charts](https://github.com/tradingview/lightweight-charts) y gráfico avanzado de TradingView. Tutoriales con [driver.js](https://driverjs.com).
+
+## Cuentas reales (opcional)
+
+Sin configuración, SuPro usa solo un perfil local. Para activar cuentas con correo y Google y sincronizar el progreso entre dispositivos:
+
+1. Crea un proyecto en la consola de Firebase y registra una app web.
+2. En Authentication activa los proveedores Correo/contraseña y Google, y añade el dominio del sitio en Dominios autorizados.
+3. Crea la base de datos Firestore y pega en Reglas el contenido de `firestore.rules`.
+4. Pega la configuración web en `js/firebase-config.js`.
+
+Cada persona solo puede leer y escribir su propio documento `usuarios/{uid}`.

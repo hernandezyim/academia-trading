@@ -3,6 +3,7 @@
   'use strict';
   var U = window.UIX, C = window.CONTENIDO;
   function A() { return window.App; }
+  var NB = window.Nube || { activa: false };
   function S() { return window.App.S(); }
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -71,7 +72,8 @@
   }
   function pintarDer() {
     var el = $('#navDer'); if (!el) return; var p = S().perfil;
-    if (!p) { el.innerHTML = '<button type="button" class="btn btn-min" data-acc="entrar">Iniciar</button><button type="button" class="btn btn-acento btn-min" data-acc="registro">Crear perfil</button>'; return; }
+    if (!p && NB.user) p = { n: NB.user.nombre || NB.user.email || '?', col: COLS[0] };
+    if (!p) { el.innerHTML = '<button type="button" class="btn btn-min" data-acc="entrar">' + (NB.activa ? 'Iniciar sesión' : 'Iniciar') + '</button><button type="button" class="btn btn-acento btn-min" data-acc="registro">' + (NB.activa ? 'Crear cuenta' : 'Crear perfil') + '</button>'; return; }
     var nv = nivelDe(xpTotal()), r = racha();
     el.innerHTML = '<button type="button" class="chip-xp" data-acc="inicio" title="Tu nivel y tu experiencia">' + ic('rayo', 14) + '<b>' + xpTotal() + ' XP</b><span>Nv ' + nv.n + '</span></button><span class="chip-racha' + (r ? ' on' : '') + '" title="Días seguidos aprendiendo">' + ic('llama', 14) + '<b>' + r + '</b></span><button type="button" class="avatar" data-acc="perfil" aria-label="Tu perfil" aria-haspopup="menu" style="background:' + esc(p.col || '#b3261e') + '">' + esc((p.n || '?').charAt(0).toUpperCase()) + '</button>';
   }
@@ -87,8 +89,13 @@
       var b = e.target.closest('[data-acc]'); if (!b) return; var a = b.dataset.acc;
       if (a === 'registro' || a === 'entrar') return registro(a === 'entrar');
       if (a === 'inicio') return A().ir('inicio');
-      U.menu(b, [{ v: 'inicio', t: 'Mi progreso' }, { v: 'cartera', t: 'Cartera' }, { v: 'editar', t: 'Editar perfil' }, { sep: 1 }, { v: 'exp', t: 'Guardar copia de mi progreso', d: 'Descarga un archivo para llevarlo a otro navegador.' }, { v: 'imp', t: 'Cargar una copia' }, { sep: 1 }, { v: 'salir', t: 'Cerrar perfil en este navegador' }], { alinear: 'der', clase: 'bx-menu-g', titulo: esc(S().perfil.n), alElegir: function (v) {
-        if (v === 'inicio' || v === 'cartera') A().ir(v); else if (v === 'editar') registro(); else if (v === 'exp') exportar(); else if (v === 'imp') importar(); else salir();
+      var it = [{ v: 'inicio', t: 'Mi progreso' }, { v: 'cartera', t: 'Cartera' }, { v: 'editar', t: 'Editar perfil' }, { sep: 1 }];
+      if (NB.activa && !NB.user) it.push({ v: 'cuenta', t: 'Crear cuenta o iniciar sesión', d: 'Para tener tu progreso en cualquier dispositivo.' }, { sep: 1 });
+      if (NB.user && !NB.user.verificado) it.push({ v: 'verif', t: 'Reenviar correo de verificación' });
+      it.push({ v: 'exp', t: 'Guardar copia de mi progreso', d: 'Descarga un archivo con todo tu avance.' }, { v: 'imp', t: 'Cargar una copia' }, { sep: 1 });
+      if (NB.user) it.push({ v: 'salir', t: 'Cerrar sesión' }, { v: 'borrar', t: 'Eliminar mi cuenta' }); else it.push({ v: 'salir', t: 'Cerrar perfil en este navegador' });
+      U.menu(b, it, { alinear: 'der', clase: 'bx-menu-g', titulo: esc(NB.user ? NB.user.email : (S().perfil || {}).n || ''), alElegir: function (v) {
+        if (v === 'inicio' || v === 'cartera') A().ir(v); else if (v === 'editar') perfilLocal(); else if (v === 'cuenta') cuenta(); else if (v === 'verif') NB.reenviar().then(function () { A().toast('Te enviamos el correo de verificación.', 'ok'); }, function (e) { A().toast(NB.texto(e), 'mal'); }); else if (v === 'exp') exportar(); else if (v === 'imp') importar(); else if (v === 'borrar') borrarCuenta(); else salir();
       } });
     });
     document.addEventListener('click', function (e) { var b = e.target.closest('[data-sitio]'); if (!b) return; var v = b.dataset.sitio; if (v === 'registro') registro(); else if (v === 'entrar') registro(true); else accion(v); });
@@ -96,15 +103,16 @@
 
   /* ---------- Perfil ---------- */
   var COLS = ['#b3261e', '#f0b90b', '#2ebd85', '#4c9aff', '#9a7bf7', '#f159b5'];
-  function registro(entrar) {
-    var p = S().perfil || {}, nuevo = !S().perfil;
+  function registro(entrar) { if (NB.activa && !NB.user) cuenta(entrar); else perfilLocal(entrar); }
+  function perfilLocal(entrar) {
+    var p = S().perfil || {}, nuevo = !S().perfil; if (NB.user) { entrar = false; if (!p.n) p = { n: NB.user.nombre || '' }; }
     var op = function (n, l, v) { return l.map(function (x) { return '<label class="opc"><input type="radio" name="' + n + '" value="' + x[0] + '"' + (String(v) === String(x[0]) ? ' checked' : '') + '><span>' + x[1] + '</span></label>'; }).join(''); };
     var m = U.modal('<form class="reg" id="fReg" novalidate>' + (entrar ? '<p class="nota">SuPro no usa correo ni contraseña: tu perfil vive en este navegador. Si ya tienes una copia de tu progreso, cárgala. Si no, crea un perfil.</p><button type="button" class="btn ancho" id="rImp">Cargar una copia de mi progreso</button><p class="reg-o">o crea un perfil nuevo</p>' : '') +
       '<label class="campo"><span>¿Cómo te llamamos?</span><input id="rNom" maxlength="24" autocomplete="nickname" placeholder="Tu nombre o apodo" value="' + esc(p.n || '') + '"></label>' +
       '<fieldset><legend>¿Cuánto sabes de inversión?</legend><div class="opcs">' + op('niv', [['0', 'Empiezo de cero'], ['1', 'Conozco lo básico'], ['2', 'Ya he operado']], p.niv == null ? 0 : p.niv) + '</div></fieldset>' +
       '<fieldset><legend>Meta diaria</legend><div class="opcs">' + op('meta', [['20', 'Suave · 20 XP'], ['40', 'Normal · 40 XP'], ['60', 'Intensa · 60 XP']], p.meta || 40) + '</div></fieldset>' +
       '<fieldset><legend>Color de tu avatar</legend><div class="opcs cols">' + COLS.map(function (c) { return '<label class="opc col"><input type="radio" name="col" value="' + c + '"' + ((p.col || COLS[0]) === c ? ' checked' : '') + '><span style="background:' + c + '"></span></label>'; }).join('') + '</div></fieldset>' +
-      '<p class="nota">Sin correo ni contraseña. Tu perfil y tu progreso se guardan solo en este navegador; puedes descargar una copia desde tu avatar.</p><button type="submit" class="btn btn-acento ancho">' + (nuevo ? 'Crear mi perfil' : 'Guardar') + '</button></form>', { titulo: nuevo ? 'Crea tu perfil' : 'Tu perfil' });
+      '<p class="nota">' + (NB.user ? 'Tu perfil y tu progreso se guardan en tu cuenta y te siguen a cualquier dispositivo.' : 'Sin correo ni contraseña. Tu perfil y tu progreso se guardan solo en este navegador; puedes descargar una copia desde tu avatar.') + '</p><button type="submit" class="btn btn-acento ancho">' + (nuevo ? 'Crear mi perfil' : 'Guardar') + '</button></form>', { titulo: nuevo ? 'Crea tu perfil' : 'Tu perfil' });
     var f = m.querySelector('#fReg'), imp = m.querySelector('#rImp'); if (imp) imp.addEventListener('click', function () { U.cerrarModal(); importar(); });
     f.addEventListener('submit', function (e) {
       e.preventDefault(); var n = f.querySelector('#rNom').value.trim(); if (!n) { f.querySelector('#rNom').focus(); return A().toast('Escribe un nombre o apodo.', 'mal'); }
@@ -112,6 +120,42 @@
       S().perfil = { n: n, niv: +v('niv'), meta: +v('meta') || 40, col: v('col') || COLS[0], ts: p.ts || Date.now() }; A().guardar(true); U.cerrarModal(); pintarDer();
       if (nuevo) { A().toast('Listo, ' + n + '. Tu primera lección te espera.', 'ok'); if (A().vista() === 'bienvenida') A().ir('inicio'); else A().pintarVista(); confeti(null); } else A().pintarVista();
     });
+  }
+  /* Cuenta real: correo y contraseña o Google. */
+  function cuenta(entrar) {
+    var modo = entrar ? 'entrar' : 'crear', G_IC = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285f4" d="M22.5 12.2c0-.8-.1-1.500-.2-2.200H12v4.200h5.900a5 5 0 01-2.200 3.300v2.700h3.500c2.100-1.900 3.300-4.700 3.300-8z"/><path fill="#34a853" d="M12 23c3 0 5.500-1 7.300-2.700l-3.500-2.700c-1 .7-2.300 1.100-3.800 1.100-2.900 0-5.300-1.900-6.200-4.600H2.200v2.800A11 11 0 0012 23z"/><path fill="#fbbc05" d="M5.800 14.100a6.600 6.600 0 010-4.200V7.100H2.200a11 11 0 000 9.800z"/><path fill="#ea4335" d="M12 5.400c1.600 0 3.100.6 4.200 1.600l3.100-3.100A11 11 0 002.200 7.100l3.600 2.800C6.700 7.300 9.100 5.400 12 5.400z"/></svg>'.replace(/(\d)\.(\d)00\b/g, '$1.$2');
+    var m = U.modal('<form class="reg" id="fCta" novalidate><button type="button" class="btn ancho cta-g" id="cGoogle">' + G_IC + '<span>Continuar con Google</span></button><p class="reg-o">o con tu correo</p>' +
+      '<label class="campo"><span>Correo</span><input id="cCorreo" type="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com"></label>' +
+      '<label class="campo"><span>Contraseña</span><input id="cClave" type="password" minlength="6" placeholder="Mínimo 6 caracteres"></label>' +
+      '<p class="cta-err" id="cErr" role="alert" hidden></p><button type="submit" class="btn btn-acento ancho" id="cOk"></button>' +
+      '<p class="cta-pie"><button type="button" class="enlace" id="cCambia"></button><button type="button" class="enlace" id="cOlvido">Olvidé mi contraseña</button></p>' +
+      '<p class="nota">Guardamos tu correo y tu progreso en Firebase, un servicio de Google, solo para que puedas entrar desde cualquier dispositivo. Puedes eliminar tu cuenta desde tu avatar.</p>' +
+      (S().perfil ? '' : '<button type="button" class="enlace cta-sin" id="cSin">Seguir sin cuenta</button>') + '</form>', { titulo: 'Tu cuenta de SuPro' });
+    var f = m.querySelector('#fCta'), q = function (s) { return f.querySelector(s); }, err = q('#cErr'), ok = q('#cOk');
+    var pinta = function () { ok.textContent = modo === 'crear' ? 'Crear cuenta' : 'Iniciar sesión'; q('#cCambia').textContent = modo === 'crear' ? 'Ya tengo cuenta' : 'Crear una cuenta nueva'; q('#cOlvido').hidden = modo === 'crear'; q('#cClave').autocomplete = modo === 'crear' ? 'new-password' : 'current-password'; err.hidden = true; };
+    var falla = function (e) { ok.disabled = false; q('#cGoogle').disabled = false; err.textContent = typeof e === 'string' ? e : NB.texto(e); err.hidden = false; };
+    var hecho = function (creada) { U.cerrarModal(); A().toast(creada ? 'Cuenta creada. Te enviamos un correo para verificarla.' : 'Sesión iniciada. Sincronizando tu progreso…', 'ok'); if (A().vista() === 'bienvenida') A().ir('inicio'); if (creada && !S().perfil) setTimeout(function () { perfilLocal(); }, 400); };
+    pinta();
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); var c = q('#cCorreo').value.trim(), k = q('#cClave').value;
+      if (!c || !k) return falla('Escribe tu correo y tu contraseña.'); if (modo === 'crear' && k.length < 6) return falla('La contraseña debe tener al menos 6 caracteres.');
+      ok.disabled = true; err.hidden = true; (modo === 'crear' ? NB.crear(c, k) : NB.entrar(c, k)).then(function () { hecho(modo === 'crear'); }, falla);
+    });
+    f.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.id === 'cCambia') { modo = modo === 'crear' ? 'entrar' : 'crear'; pinta(); }
+      else if (b.id === 'cGoogle') { b.disabled = true; err.hidden = true; NB.google().then(function (r) { var nueva = false; try { nueva = r.user.metadata.creationTime === r.user.metadata.lastSignInTime; } catch (x) { } U.cerrarModal(); A().toast('Sesión iniciada con Google.', 'ok'); if (A().vista() === 'bienvenida') A().ir('inicio'); if (nueva && !S().perfil) setTimeout(function () { perfilLocal(); }, 400); }, falla); }
+      else if (b.id === 'cOlvido') { var c = q('#cCorreo').value.trim(); if (!c) return falla('Escribe tu correo arriba y vuelve a tocar aquí.'); NB.recuperar(c).then(function () { err.hidden = true; A().toast('Si hay una cuenta con ese correo, te llegará un enlace para cambiar la contraseña.', 'ok'); }, falla); }
+      else if (b.id === 'cSin') { U.cerrarModal(); perfilLocal(); }
+    });
+  }
+  function elegirProgreso(nombre, cb) {
+    var m = U.modal('<p>Tu cuenta ya tiene progreso guardado' + (nombre ? ' (perfil «' + esc(nombre) + '»)' : '') + ' y este navegador también tiene avance. Solo se puede conservar uno.</p><div class="bx-mbot"><button type="button" class="btn" data-m="local">Usar el de este navegador</button><button type="button" class="btn btn-acento" data-m="cuenta">Usar el de mi cuenta</button></div><p class="nota">El que no elijas se reemplaza. Si dudas, cierra esta ventana y descarga antes una copia desde tu avatar.</p>', { titulo: '¿Qué progreso conservamos?' });
+    m.addEventListener('click', function (e) { var b = e.target.closest('[data-m]'); if (!b) return; U.cerrarModal(); cb(b.dataset.m === 'cuenta'); });
+  }
+  function borrarCuenta() {
+    var m = U.modal('<p>Se eliminarán tu cuenta, tu correo y todo tu progreso guardado. No se puede deshacer.</p><div class="bx-mbot"><button type="button" class="btn" data-m="exp">Descargar copia antes</button><button type="button" class="btn btn-peligro" data-m="si">Eliminar mi cuenta</button></div>', { titulo: 'Eliminar mi cuenta' });
+    m.addEventListener('click', function (e) { var b = e.target.closest('[data-m]'); if (!b) return; if (b.dataset.m === 'exp') return exportar(); b.disabled = true; NB.borrar().catch(function (x) { b.disabled = false; A().toast(x && x.code === 'auth/requires-recent-login' ? 'Por seguridad, cierra sesión, vuelve a entrar e inténtalo de nuevo.' : NB.texto(x), 'mal'); }); });
   }
   function exportar() {
     var b = new Blob([localStorage.getItem(A().KEY) || '{}'], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'supro-progreso-' + hoy() + '.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
@@ -123,17 +167,18 @@
     i.click();
   }
   function salir() {
+    if (NB.user) return NB.salir().catch(function (e) { A().toast('No se pudo subir tu último avance. Revisa tu conexión e inténtalo de nuevo.', 'mal'); });
     var m = U.modal('<p>Se quitará tu perfil de este navegador. Tus lecciones y tus cuentas de práctica se conservan aquí, pero conviene descargar una copia antes.</p><div class="bx-mbot"><button type="button" class="btn" data-m="exp">Descargar copia</button><button type="button" class="btn btn-acento" data-m="si">Cerrar perfil</button></div>', { titulo: 'Cerrar perfil' });
     m.addEventListener('click', function (e) { var b = e.target.closest('[data-m]'); if (!b) return; if (b.dataset.m === 'exp') return exportar(); S().perfil = null; A().guardar(true); U.cerrarModal(); A().ir('bienvenida'); pintarDer(); });
   }
 
   /* ---------- Portada ---------- */
   function portada() {
-    var a = A(), tot = a.todasLec().length, p = S().perfil;
-    var cta = p ? '<button type="button" class="btn btn-acento btn-xl" data-ir="inicio">Seguir aprendiendo</button>' : '<button type="button" class="btn btn-acento btn-xl" data-sitio="registro">Crear mi perfil gratis</button>';
+    var a = A(), tot = a.todasLec().length, p = S().perfil || NB.user;
+    var cta = p ? '<button type="button" class="btn btn-acento btn-xl" data-ir="inicio">Seguir aprendiendo</button>' : '<button type="button" class="btn btn-acento btn-xl" data-sitio="registro">' + (NB.activa ? 'Crear mi cuenta gratis' : 'Crear mi perfil gratis') + '</button>';
     var f = function (i, t, d, v) { return '<button type="button" class="lp-card" data-sitio="' + v + '">' + ic(i, 26) + '<h3>' + t + '</h3><p>' + d + '</p><span>Abrir ' + ic('flecha', 14) + '</span></button>'; };
     $('#v-bienvenida').innerHTML =
-      '<section class="lp-hero"><div class="lp-txt"><p class="sobre">Academia de trading · gratis · en español</p><h1>Aprende a operar <em>antes</em> de arriesgar tu dinero</h1><p class="lp-sub">Lecciones cortas, una terminal con precios reales y fondos virtuales. Primero aprendes, luego practicas y al final evalúas con datos si estás listo.</p><div class="lp-cta">' + cta + '<button type="button" class="btn btn-xl" data-sitio="spot">Ver la terminal</button></div><ul class="lp-pts"><li>' + ic('check', 16) + 'Sin correo ni contraseña</li><li>' + ic('check', 16) + 'Sin depósitos: todo es práctica</li><li>' + ic('check', 16) + 'Sin señales ni promesas de ganancia</li></ul></div>' +
+      '<section class="lp-hero"><div class="lp-txt"><p class="sobre">Academia de trading · gratis · en español</p><h1>Aprende a operar <em>antes</em> de arriesgar tu dinero</h1><p class="lp-sub">Lecciones cortas, una terminal con precios reales y fondos virtuales. Primero aprendes, luego practicas y al final evalúas con datos si estás listo.</p><div class="lp-cta">' + cta + '<button type="button" class="btn btn-xl" data-sitio="spot">Ver la terminal</button></div><ul class="lp-pts"><li>' + ic('check', 16) + (NB.activa ? 'Tu progreso en cualquier dispositivo' : 'Sin correo ni contraseña') + '</li><li>' + ic('check', 16) + 'Sin depósitos: todo es práctica</li><li>' + ic('check', 16) + 'Sin señales ni promesas de ganancia</li></ul></div>' +
       '<div class="lp-logo"><img id="lpImg" src="img/logo.jpg" width="420" height="420" alt="Emblema de SuPro: una gota roja dentro de un aro"></div></section>' +
       '<div class="lp-tira" id="lpTira" aria-hidden="true"></div>' +
       '<section class="lp-nums"><div><b>' + tot + '</b><span>lecciones con preguntas</span></div><div><b>' + C.MODULOS.length + '</b><span>módulos, de cero a método</span></div><div><b>6</b><span>tipos de orden para practicar</span></div><div><b>US$0</b><span>de dinero real en juego</span></div></section>' +
@@ -286,9 +331,10 @@
 
   function pintar(h) { if (h === 'bienvenida') portada(); else cartera(); }
   eventosCab();
+  if (NB.activa) NB.alCambiar(function () { pintarDer(); if (A().vista() === 'bienvenida') portada(); });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-ct],[data-cv]'); if (!b || !b.closest('#v-cartera')) return;
     if (b.dataset.ct) cTab = b.dataset.ct; else cVista = b.dataset.cv; cartera();
   });
-  window.Sitio = { nav: nav, pintar: pintar, inicio: inicio, academia: academia, premio: premio, transferir: transferir, quizFut: quizFut, registro: registro };
+  window.Sitio = { nav: nav, pintar: pintar, inicio: inicio, academia: academia, premio: premio, transferir: transferir, quizFut: quizFut, registro: registro, elegirProgreso: elegirProgreso };
 })();
