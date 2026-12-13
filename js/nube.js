@@ -4,6 +4,10 @@
   'use strict';
   var CFG = window.SUPRO_FIREBASE || {}, V = 'https://www.gstatic.com/firebasejs/10.14.1/';
   var N = window.Nube = { activa: !!CFG.apiKey, lista: false, user: null, bloqueo: false, ult: 0, error: '' };
+  /* Cuentas con todo desbloqueado (se guarda una huella del correo, no el correo) */
+  var TODO = ['1pkl56nkp6v'];
+  function huella(s) { var a = 0xdeadbeef, b = 0x41c6ce57, i, c; for (i = 0; i < s.length; i++) { c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); }
+  N.todo = function () { return !!(N.user && N.user.email && TODO.indexOf(huella(N.user.email.trim().toLowerCase())) >= 0); };
   var oyentes = [], F = null, auth = null, db = null, tPush = 0, pend = false, MIN = 30000;
   N.alCambiar = function (f) { oyentes.push(f); };
   function avisa() { oyentes.forEach(function (f) { try { f(); } catch (e) { } }); }

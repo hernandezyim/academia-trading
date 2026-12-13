@@ -285,7 +285,7 @@
   var ORD = null;
   function ordenadas() { if (ORD) return ORD; var ids = mods().map(function (m) { return m.id; }); ORD = CLASES.slice().sort(function (a, b) { return ids.indexOf(a.mod) - ids.indexOf(b.mod) || CLASES.indexOf(a) - CLASES.indexOf(b); }); return ORD; }
   /* Las clases se desbloquean en orden: hay que aprobar el examen de una para abrir la siguiente. */
-  function estadoC(c) { var h = hechas(); if (h[c.id]) return 'ok'; var L = ordenadas(); for (var i = 0; i < L.length; i++) if (!h[L[i].id]) return L[i] === c ? 'sig' : 'bloq'; return 'ok'; }
+  function estadoC(c) { var h = hechas(); if (h[c.id]) return 'ok'; if (window.Nube && window.Nube.todo && window.Nube.todo()) return 'sig'; var L = ordenadas(); for (var i = 0; i < L.length; i++) if (!h[L[i].id]) return L[i] === c ? 'sig' : 'bloq'; return 'ok'; }
   function horas(m) { return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : ''); }
   var CANDADO = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="5" y="10" width="14" height="11" rx="2" fill="currentColor"/></svg>';
   function tarjeta(c) {

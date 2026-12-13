@@ -192,7 +192,7 @@
   function modHecho(id) { var m = C.MODULOS.filter(function (x) { return x.id === id; })[0]; return m.lecciones.every(function (l) { return S.lec[l.id]; }); }
   function pctLec() { var a = todasLec(); return Math.round(a.filter(function (l) { return S.lec[l.id]; }).length / a.length * 100); }
   function sigLec() { var a = todasLec(); for (var i = 0; i < a.length; i++) if (!S.lec[a[i].id]) return a[i]; return null; }
-  function avanzadoAbierto() { return !!S.aj.quizFut || (modHecho('m8') && modHecho('m11')); }
+  function avanzadoAbierto() { return !!S.aj.quizFut || (window.Nube && window.Nube.todo && window.Nube.todo()) || (modHecho('m8') && modHecho('m11')); }
   function stats(h) {
     var n = h.length, g = 0, neto = 0, gan = 0, per = 0, sr = 0, nr = 0, racha = 0, maxR = 0, pico = 0, acum = 0, dd = 0, plan = 0, riesgoOk = 0, notas = 0;
     h.forEach(function (x) {

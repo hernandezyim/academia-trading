@@ -207,7 +207,7 @@
     G().canje = (G().canje || 0) + FONDEO_BLD; cu.fase = 'reto'; cu.saldo = A().CU.fondeo.ini; cu.diaIdx = -1; cu.diaIni = A().CU.fondeo.ini; A().guardar(true); confeti(null);
     A().toast('Entrada pagada: tu reto de 10,000 USDT empieza ahora. Gana 8% sin romper las reglas.', 'ok'); var b = $('#bloqueo'); if (b) b.remove(); pintarDer();
   }
-  function spotAbierto() { var a = A(); return MOD_SPOT.every(function (m) { return a.modHecho(m); }); }
+  function spotAbierto() { var a = A(); if (NB.todo && NB.todo()) return true; return MOD_SPOT.every(function (m) { return a.modHecho(m); }); }
   function bloqueo() {
     var a = A(), el = $('#bloqueo'), k = S().aj.cu, en = a.vista() === 'simulador' && !cerrado(), pago = k === 'fondeo' && S().cu.fondeo.fase === 'pago', lock = en && (k === 'spot' ? !spotAbierto() : !a.avanzadoAbierto() || pago);
     if (!lock) { if (el) el.remove(); return; }
