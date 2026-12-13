@@ -8,7 +8,7 @@
   var grafs = ui.grafs = [], prof = null, bucle = 0, nCiclo = 0, prevUlt = 0, ultSeg = 0, prevLb = null, ultTradeId = 0, firmaLista = '', firmaPie = '', cF = {};
   var NOMBRES = { BTC: 'Bitcoin', ETH: 'Ethereum', BNB: 'BNB', SOL: 'Solana', XRP: 'XRP', DOGE: 'Dogecoin', ADA: 'Cardano', TRX: 'TRON', LINK: 'Chainlink', AVAX: 'Avalanche', LTC: 'Litecoin', DOT: 'Polkadot', PAXG: 'PAX Gold', EUR: 'Euro', USDC: 'USD Coin', SUI: 'Sui', TON: 'Toncoin', SHIB: 'Shiba Inu', PEPE: 'Pepe', BCH: 'Bitcoin Cash', NEAR: 'NEAR Protocol', UNI: 'Uniswap', XLM: 'Stellar', ZEC: 'Zcash', HYPE: 'Hyperliquid', AAVE: 'Aave', FDUSD: 'First Digital USD' };
   var P = {
-    star: '<path d="M8 1.6l2 4 4.4.6-3.2 3.1.8 4.4L8 11.6l-4 2.1.8-4.4L1.6 6.2 6 5.6z" fill="currentColor" stroke="none"/>',
+    star: '<path class="st-p" d="M8 1.9l1.9 3.8 4.2.6-3 2.9.7 4.2L8 11.4l-3.8 2 .7-4.2-3-2.9 4.2-.6z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>',
     search: '<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/>',
     full: '<path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/>', nofull: '<path d="M6 2v4H2M10 2v4h4M14 10h-4v4M2 10h4v4"/>',
     grid: '<rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/>',
@@ -152,7 +152,7 @@
       var u = $('#tUlt'), txt = TT.fx(p);
       if (u.textContent !== txt) {
         u.textContent = txt; $('#tUsd').textContent = '$' + txt;
-        if (prevUlt && p !== prevUlt) { u.className = p > prevUlt ? 'sube' : 'baja'; destello(u, p > prevUlt); }
+        if (prevUlt && p !== prevUlt) u.className = p > prevUlt ? 'sube' : 'baja';
         var mp = $('#tMiniP'); if (mp) { mp.textContent = txt; mp.className = u.className; }
         prevUlt = p; document.title = txt + ' | ' + base(sym) + 'USDT | Vampex';
       }
@@ -213,7 +213,7 @@
     var p = TT.precio[st.sym], m = $('#tMidP'); if (!p) return;
     var txt = TT.fx(p); if (m.textContent === txt) return;
     var ant = +m.dataset.p || 0, baja = ant && p < ant;
-    m.textContent = txt; m.dataset.p = p; if (ant && p !== ant) { $('#tMid').className = 'bx-mid ' + (baja ? 'baja' : 'sube'); $('#tMidF').innerHTML = ic(baja ? 'abajo' : 'arriba', 14); destello($('#tMid'), !baja); }
+    m.textContent = txt; m.dataset.p = p; if (ant && p !== ant) { $('#tMid').className = 'bx-mid ' + (baja ? 'baja' : 'sube'); $('#tMidF').innerHTML = ic(baja ? 'abajo' : 'arriba', 14); }
     $('#tMidU').textContent = '$' + txt;
   }
 
@@ -402,6 +402,8 @@
   document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && ui.full) pantallaCompleta(false); });
 
   /* ---------- Cambios de par y eventos ---------- */
+  ui.cambiarSym = function (x) { cambiarSym(x); };
+  ui.setMulti = function (m) { TT.cfg().multi = m; aplicarMulti(); A().guardar(); };
   function cambiarSym(sym) {
     if (!TT.setSym(sym)) return;
     prevLb = null; ui.hov = null; ui.lbMult = 1; ultTradeId = 0; firmaLista = ''; TT.libroProf(ui.modo === 'depth' ? 5000 : 1000);

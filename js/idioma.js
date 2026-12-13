@@ -2,6 +2,7 @@
    Traduce los textos de la interfaz (menús, terminal, botones). Las lecciones y clases quedan en español. */
 (function () {
   var D = [
+    ['Games', 'Juegos'], ['More', 'Más'], ['Tools', 'Herramientas'], ['Help', 'Ayuda'], ['Every day', 'Cada día'], ['Weekly leagues', 'Ligas semanales'], ['Redeem BloodCoin', 'Canjear BloodCoin'], ['Pattern hunt', 'Caza el patrón'], ['Read the candles', 'Lee las velas'], ['Review cards', 'Tarjetas de repaso'], ['Daily challenge', 'Reto del día'], ['Trading journal', 'Diario de operaciones'], ['Glossary', 'Glosario'], ['Guided tours', 'Tutoriales guiados'], 
     // Menú y cabecera
     ['Learn', 'Aprender'], ['Leaderboard', 'Clasificación'], ['News', 'Noticias'], ['Wallet', 'Cartera'], ['Log In', 'Iniciar sesión'], ['Sign Up', 'Crear cuenta'], ['Create profile', 'Crear perfil'], ['Start', 'Iniciar'],
     ['Academy', 'Academia'], ['Short lessons with questions, from zero to trading with a method', 'Lecciones cortas con preguntas, de cero a operar con método'],
@@ -93,7 +94,7 @@
     p.addEventListener('input', function (e) { var q = e.target.value.toLowerCase(), box = p.querySelector(e.target.dataset.f === 'l' ? '[data-l]' : '[data-m]'); [].forEach.call(box.children, function (x) { x.hidden = q && x.textContent.toLowerCase().indexOf(q) < 0; }); });
     p.addEventListener('click', function (e) {
       var x = e.target.closest('button'); if (!x) return;
-      if (x.dataset.lang && x.dataset.lang !== lang) { var antes = lang; lang = x.dataset.lang; localStorage.setItem(KEY, lang); document.documentElement.lang = lang; if (antes === 'en' && lang === 'es') { lang = 'es'; } todo(); }
+      if (x.dataset.lang && x.dataset.lang !== lang) { var antes = lang; lang = x.dataset.lang; localStorage.setItem(KEY, lang); document.documentElement.lang = lang; if (antes === 'en' && lang === 'es') { lang = 'es'; } todo(); document.dispatchEvent(new CustomEvent('idioma')); }
       if (x.dataset.mon && x.dataset.mon !== mon) { mon = x.dataset.mon; localStorage.setItem(KM, mon); if (mon === 'DOP' && !tasaDOP) cargarDOP(); if (window.App && App.pintarVista) App.pintarVista(); if (window.Sitio && Sitio.pintarDer) Sitio.pintarDer(); }
       cerrar();
     });

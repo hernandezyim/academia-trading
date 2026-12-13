@@ -270,3 +270,10 @@ html:not(.bx-on) .bx-pie { display: none; }
 @media (min-width: 1081px) { .bx.fut #tMR { grid-area: mr; } }
 
 .bx .bx-pinfo, .bx .bx-pinfo:hover { color: #f0b90b; }
+
+/* Spot no muestra datos de futuros; estrellas de contorno; BBO igual que los campos; precios sin sombreado */
+.bx-stats .bx-fst { display: none; } .bx.fut .bx-stats .bx-fst { display: flex; } .bx.fut .bx-stats .bx-spt { display: none; }
+.bx-st .st-p { fill: none; } .bx-st.on { color: #f0b90b; } .bx-st.on .st-p { fill: currentColor; } .bx-cab > .bx-st.on { color: #f0b90b; }
+.bx-bbo, .bx-bbo:hover { background: none; border: 1px solid var(--linea2); color: var(--tinta); } .bx-bbo:hover { border-color: var(--acento-h); }
+.bx-uno .bx-conbbo .bx-bbo { background: var(--panel2); border-color: transparent; } .bx-uno .bx-conbbo .bx-bbo:hover { border-color: var(--acento-h); }
+.bx-ult b, .bx-mid, .bx-mid b { background: none !important; }
