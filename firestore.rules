@@ -12,6 +12,17 @@ service cloud.firestore {
         && request.resource.data.nombre is string
         && request.resource.data.nombre.size() <= 40;
     }
+    // Progreso de la app móvil (Expo). Solo su dueño lo lee y lo escribe.
+    match /app/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['estado', 'ts', 'nombre'])
+        && request.resource.data.estado is string
+        && request.resource.data.estado.size() < 900000
+        && request.resource.data.ts is number
+        && request.resource.data.nombre is string
+        && request.resource.data.nombre.size() <= 40;
+    }
     // Ficha pública para la clasificación: la lee cualquier usuario con sesión; solo su dueño la escribe.
     match /tabla/{uid} {
       allow read: if request.auth != null;
