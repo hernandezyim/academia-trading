@@ -161,3 +161,71 @@ html.cl-abierta { overflow: hidden; }
 .top-n { width: 26px; text-align: center; font-weight: 700; color: var(--suave); flex: none; } .top-f.p1 .top-n { color: #ffd76a; font-size: 1.15rem; } .top-f.p2 .top-n { color: #cfd6de; font-size: 1.08rem; } .top-f.p3 .top-n { color: #c0834f; font-size: 1.04rem; }
 .top-av { width: 30px; height: 30px; font-size: .85rem; flex: none; pointer-events: none; } .top-nom { display: flex; flex-direction: column; min-width: 0; flex: 1; } .top-nom b { font-size: .92rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .top-nom small { color: var(--suave); font-size: .76rem; }
 .top-v { font-weight: 600; font-size: .92rem; white-space: nowrap; } .top-mas { text-align: center; color: var(--suave); margin: 0; }
+
+/* Clases por módulo */
+.cl-mod { margin: 14px 0 6px; } .cl-mod-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 0 0 8px; font-size: .86rem; } .cl-mod-h span { color: var(--suave); font-size: .8rem; }
+.cl-fila { display: grid; grid-auto-flow: column; grid-auto-columns: 210px; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; } .cl-fila .cl-card { scroll-snap-align: start; }
+
+.cl-card { position: relative; } .cl-ep { position: absolute; left: 8px; top: 7px; font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #fff; background: rgba(0, 0, 0, .55); padding: 2px 7px; border-radius: 4px; }
+.cl-dur { position: absolute; left: 8px; bottom: 8px; font-style: normal; font-size: .72rem; font-weight: 600; color: #fff; background: rgba(0, 0, 0, .65); padding: 1px 6px; border-radius: 4px; }
+.cl-mini { height: 118px; background: radial-gradient(circle at 50% 115%, rgba(224, 38, 60, .55), transparent 65%), linear-gradient(160deg, #1a0d14, #0b0e11); }
+.cl-card.cl-sig { border-color: var(--acento); box-shadow: 0 0 0 1px var(--acento), 0 8px 24px rgba(212, 20, 47, .25); } .cl-card.cl-sig small { color: var(--acento-tx); font-weight: 600; }
+.cl-card.cl-bloq { cursor: not-allowed; } .cl-card.cl-bloq .cl-mini > svg, .cl-card.cl-bloq b { opacity: .45; filter: grayscale(.8); } .cl-card.cl-bloq .cl-mini i { background: var(--panel3); color: var(--suave); } .cl-card.cl-bloq:hover { transform: none; border-color: var(--linea); }
+.cl-card.cl-ok .cl-mini i { background: var(--sube); color: #0b0e11; }
+.cl-cont { display: grid; grid-template-columns: 260px 1fr; gap: 20px; align-items: center; }
+.cl-cont-v { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 10; border: 0; border-radius: 12px; cursor: pointer; background: radial-gradient(circle at 50% 120%, rgba(224, 38, 60, .7), transparent 65%), linear-gradient(160deg, #24101a, #0b0e11); overflow: hidden; transition: transform .2s; } .cl-cont-v:hover { transform: scale(1.02); }
+.cl-cont-v i { position: absolute; right: 12px; bottom: 12px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--acento); color: #fff; font-style: normal; font-size: 18px; padding-left: 3px; box-shadow: 0 6px 18px rgba(0, 0, 0, .5); }
+.cl-cont-t h2 { margin: 2px 0 6px; font-size: 1.35rem; } .cl-cont-t .btn { margin-top: 10px; }
+.cl-prog { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; font-size: .82rem; color: var(--suave); } .cl-prog .barra { flex: 1; height: 8px; border-radius: 4px; background: var(--panel3); overflow: hidden; } .cl-prog .barra i { display: block; height: 100%; background: linear-gradient(90deg, #8f1022, var(--acento-h)); border-radius: 4px; }
+@media (max-width: 640px) { .cl-cont { grid-template-columns: 1fr; } .cl-prog { flex-wrap: wrap; } }
+
+/* Avatares de vampiro */
+.avatar.av-v { padding: 0; background: none; overflow: hidden; display: grid; place-items: center; } .avatar.av-v svg { width: 100%; height: 100%; display: block; }
+.vgal { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 6px; max-height: 236px; overflow-y: auto; padding: 4px; }
+.vop { position: relative; cursor: pointer; border-radius: 50%; line-height: 0; } .vop input { position: absolute; opacity: 0; pointer-events: none; } .vop svg { width: 100%; height: auto; border-radius: 50%; transition: transform .15s; }
+.vop:hover svg { transform: scale(1.08); } .vop input:checked + svg { box-shadow: 0 0 0 3px var(--acento), 0 0 14px rgba(224, 38, 60, .6); } .vop input:focus-visible + svg { outline: 2px solid var(--tinta); outline-offset: 2px; }
+legend .nota { font-weight: 400; margin-left: 6px; color: var(--acento-tx); }
+
+/* Un módulo por fila: lecciones a la izquierda y clases en video a la derecha */
+.ruta { grid-template-columns: 1fr; }
+@media (min-width: 980px) { .ruta .mod { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); column-gap: 24px; align-items: start; } .ruta .mod > .mod-h { grid-column: 1; } .ruta .mod > .cl-mod { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; } .ruta .mod > .nodos, .ruta .mod > .repaso-d { grid-column: 1; } }
+
+.cl-mini { background: radial-gradient(circle at 50% 120%, color-mix(in srgb, var(--c) 60%, transparent), transparent 68%), linear-gradient(160deg, #1a0d14, #0b0e11); }
+.cl-emo { font-size: 46px; line-height: 1; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .6)); transition: transform .25s; } .cl-card:not(.cl-bloq):hover .cl-emo { transform: scale(1.12) rotate(-4deg); }
+.cl-mini > .cl-av { position: absolute; right: 6px; top: 5px; width: 30px; height: 30px; }
+.cl-card.cl-bloq .cl-emo { opacity: .4; filter: grayscale(1); }
+
+/* Letra de vampiro: solo en sitios especiales (logo, titular de portada, rangos, perfiles, BloodCoin) */
+.marca span { font-family: var(--f-marca); font-weight: 700; letter-spacing: .02em; }
+.lp-hero h1 { font-family: var(--f-vamp); font-weight: 800; letter-spacing: .01em; }
+.lp-hero h1 em { font-style: normal; color: var(--acento-h); text-shadow: 0 0 24px rgba(224, 38, 60, .45); }
+.lp-liga h2, .pf-cab h2, .pf-liga b, .bld-cab b, .lp-bld { font-family: var(--f-vamp); }
+
+/* Rangos */
+.liga { padding: 14px 4px 10px; } .liga b { font-family: var(--f-vamp); font-size: .8rem; letter-spacing: .03em; }
+.emb { filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .55)); }
+.pc-emb { width: 104px; height: 104px; }
+
+/* Logros */
+.lg-cat { font-size: .82rem; text-transform: uppercase; letter-spacing: .08em; color: var(--suave); margin: 16px 0 8px; }
+.logro { position: relative; } .lg-bar { display: block; height: 4px; border-radius: 2px; background: var(--panel3); margin-top: 6px; overflow: hidden; } .lg-bar i { display: block; height: 100%; background: var(--acento); }
+.lg-n { font-style: normal; font-size: .7rem; color: var(--suave); }
+
+/* Perfil público */
+.top-f { cursor: pointer; transition: background .15s; } .top-f:hover { background: var(--panel3); } .top-f:focus-visible { outline: 2px solid var(--acento); }
+.pf-cab { display: flex; gap: 16px; align-items: center; margin-bottom: 6px; } .pf-av svg { border-radius: 50%; box-shadow: 0 0 0 3px var(--acento), 0 0 24px rgba(224, 38, 60, .45); display: block; }
+.pf-cab h2 { margin: 0; font-size: 1.4rem; } .pf-cab p { margin: 2px 0; } .pf-liga { display: flex; align-items: center; gap: 6px; } 
+.pf .tiles { grid-template-columns: repeat(3, 1fr); } .chk { display: flex; gap: 8px; align-items: center; font-size: .88rem; margin: 4px 0; }
+
+/* BloodCoin */
+.bld { display: inline-block; vertical-align: middle; filter: drop-shadow(0 1px 3px rgba(200, 16, 46, .5)); }
+.chip-pts .bld { margin-right: 2px; }
+.lp-bld { display: inline-flex; align-items: center; gap: 8px; }
+.bld-cab { display: flex; gap: 12px; align-items: center; } .bld-seg { display: flex; margin-bottom: 4px; } .bld-seg button { flex: 1; }
+/* Rangos con brillo */
+.emb-k7, .emb-k8, .emb-k9 { filter: drop-shadow(0 0 6px rgba(255, 77, 94, .45)) drop-shadow(0 3px 6px rgba(0, 0, 0, .55)); }
+.liga.on .emb { transform: scale(1.08); transition: transform .2s; }
+/* Pie y aviso legal */
+.pie { display: flex; gap: 14px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.cta-legal { text-align: center; margin-top: 10px; } .legal h3 { font-size: .95rem; margin: 14px 0 4px; } .legal p { margin: 0; color: var(--suave); font-size: .88rem; }
+@media (prefers-reduced-motion: reduce) { .emb animate, .emb animateTransform { display: none; } }

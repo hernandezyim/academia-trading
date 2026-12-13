@@ -5,7 +5,7 @@
   --ma1: #f0b90b; --ma2: #f159b5; --ma3: #9a7bf7;
   --sube: #2ebd85; --baja: #f6465d; --sube-t: rgba(46,189,133,.3); --baja-t: rgba(246,70,93,.3); --sube-f: rgba(46,189,133,.14); --baja-f: rgba(246,70,93,.14);
   --sombra: 0 8px 28px rgba(0,0,0,.5);
-  --f-tit: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; --f-txt: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; --f-mono: "IBM Plex Sans", system-ui, sans-serif;
+  --f-tit: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; --f-vamp: "Cinzel", "Trajan Pro", Georgia, serif; --f-marca: "Cinzel Decorative", "Cinzel", Georgia, serif; --f-txt: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; --f-mono: "IBM Plex Sans", system-ui, sans-serif;
   color-scheme: dark;
 }
 :root[data-theme="light"] {

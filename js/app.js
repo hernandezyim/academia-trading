@@ -9,7 +9,7 @@
   var TFS = [{ id: 1, n: '5m' }, { id: 3, n: '15m' }, { id: 12, n: '1h' }, { id: 48, n: '4h' }, { id: 288, n: '1D' }];
   var CU = {
     spot: { nombre: 'Spot demo', ini: 1000, fee: 0.001, short: false, levMax: 1, desc: 'Compras el activo de verdad. Sin apalancamiento ni liquidación.' },
-    futuros: { nombre: 'Futuros demo', ini: 1000, fee: 0.0005, short: true, levMax: 50, desc: 'Long y short con apalancamiento. Aquí existe la liquidación.' },
+    futuros: { nombre: 'Futuros demo', ini: 1000, fee: 0.0005, short: true, levMax: 150, desc: 'Long y short con apalancamiento. Aquí existe la liquidación.' },
     fondeo: { nombre: 'Reto de fondeo', ini: 10000, fee: 0.0005, short: true, levMax: 5, desc: 'Gana 8% sin perder 5% en un día ni 10% en total. Mínimo 5 días operados.' }
   };
   var ORDEN = ['spot', 'futuros', 'fondeo'];
@@ -284,7 +284,7 @@
     var todas = todasLec(), idx = -1, l = null;
     todas.forEach(function (x, i) { if (x.id === lecAbierta) { l = x; idx = i; } });
     if (!l) { lecAbierta = null; return pintarAcademia(); }
-    var h = '<article class="leccion"><button class="btn btn-min" data-volver="1">← Todas las lecciones</button><p class="sobre">Lección ' + (idx + 1) + ' de ' + todas.length + (S.lec[l.id] ? ' · completada' : ' · +20 pts al completarla') + '</p><div class="barra-p lec-prog"><i id="lecProg" style="width:0%"></i></div><h1>' + esc(l.titulo) + '</h1><div class="texto">' + l.html + '</div><section class="quiz"><h2>Comprueba que lo entendiste</h2>';
+    var h = '<article class="leccion"><button class="btn btn-min" data-volver="1">← Todas las lecciones</button><p class="sobre">Lección ' + (idx + 1) + ' de ' + todas.length + (S.lec[l.id] ? ' · completada' : ' · +20 BLD al completarla') + '</p><div class="barra-p lec-prog"><i id="lecProg" style="width:0%"></i></div><h1>' + esc(l.titulo) + '</h1><div class="texto">' + l.html + '</div><section class="quiz"><h2>Comprueba que lo entendiste</h2>';
     l.quiz.forEach(function (q, qi) {
       h += '<fieldset data-q="' + qi + '"><legend>' + esc(q.p) + '</legend>' + q.o.map(function (o, oi) { return '<button type="button" class="op" data-op="' + oi + '">' + esc(o) + '</button>'; }).join('') + '<p class="exp" hidden></p></fieldset>';
     });

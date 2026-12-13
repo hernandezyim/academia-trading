@@ -165,8 +165,12 @@
   ];
   /* Añade la segunda parte (más a fondo) antes del resumen final y calcula la duración. */
   var MAS = window.CLASES_MAS || {}, GRAB = window.SUPRO_VOZ === true;
-  CLASES.forEach(function (c) {
+  CLASES = CLASES.concat(window.CLASES_EXTRA || []);
+  var BR = window.SUPRO_BROMAS;
+  CLASES.forEach(function (c, i) {
+    if (BR && !c.br) { c.br = 1; c.esc[0] = Object.assign({}, c.esc[0], { v: BR.intro[i % BR.intro.length] + ' ' + c.esc[0].v }); }
     var m = MAS[c.id]; if (m) { var fin = c.esc.pop(); c.esc = c.esc.concat([{ e: 'titulo', p: { emoji: '🩸', t: 'Ahora, más a fondo', s: 'Ejemplos paso a paso', col: '#e0263c' }, v: 'Bien. Ya tienes la idea sencilla. Ahora vamos más a fondo, con ejemplos paso a paso.' }], m, [fin]); }
+    if (BR && c.br === 1) { c.br = 2; var u = c.esc.length - 1; c.esc[u] = Object.assign({}, c.esc[u], { v: c.esc[u].v + ' ' + BR.cierre[(i * 7) % BR.cierre.length] }); }
     var n = 0; c.esc.forEach(function (s) { n += s.v.length + (s.q ? 120 : 0); }); c.min = Math.max(2, Math.round(n / 720));
   });
   function clave(t) { var h = 5381; for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0; return h.toString(36); }
@@ -204,8 +208,10 @@
   /* ---------- Reproductor ---------- */
   var cur = null;
   function cerrar() { if (!cur) return; callar(); clearInterval(cur.tNum); clearTimeout(cur.tSig); document.removeEventListener('keydown', cur.tecla); cur.el.remove(); document.documentElement.classList.remove('cl-abierta'); var f = cur.foco; cur = null; if (f && f.focus) f.focus(); if (A().vista() === 'academia' || A().vista() === 'inicio') A().pintarVista(); }
-  function abrir(id) {
-    var c = CLASES.filter(function (x) { return x.id === id; })[0]; if (!c) return; if (cur) cerrar();
+  function abrir(id, forzar) {
+    var c = CLASES.filter(function (x) { return x.id === id; })[0]; if (!c) return;
+    if (!forzar && estadoC(c) === 'bloq') { var sg = ordenadas().filter(function (x) { return estadoC(x) === 'sig'; })[0]; A().toast('Clase bloqueada. Primero aprueba «' + (sg ? sg.t : 'la anterior') + '».', 'mal'); return; }
+    if (cur) cerrar();
     var p = PROFES[c.profe], el = document.createElement('div'); el.className = 'cl-ov'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Clase: ' + c.t);
     el.innerHTML = '<div class="cl-caja"><header class="cl-top"><div class="cl-prof">' + avatar(c.profe, 44) + '<div><b>' + esc(c.t) + '</b><small>' + p.n + ' · ' + p.de + '</small></div></div><button type="button" class="cl-x" data-c="cerrar" aria-label="Cerrar la clase">✕</button></header>' +
       '<div class="cl-esc"><svg class="cl-svg" viewBox="0 0 640 300" role="img" aria-label="Animación de la clase"></svg><div class="cl-q" hidden></div><div class="cl-profe">' + avatar(c.profe, 84) + '</div><button type="button" class="cl-big" data-c="play" aria-label="Reproducir">▶</button></div>' +
@@ -230,7 +236,7 @@
     var hablar = function () {
       var s = c.esc[cur.i]; estado(true); el.classList.add('cl-habla');
       narrar(s.v, { sonido: cur.sonido, vel: cur.vel, tono: p.tono, ritmo: p.vel, frase: function (f) { sub.textContent = f; }, fin: function () {
-        el.classList.remove('cl-habla'); var sigue = function () { if (!cur) return; if (cur.i + 1 < c.esc.length) cur.tSig = setTimeout(function () { escena(cur.i + 1, true); }, 700); else { estado(false); sub.textContent = 'Fin de la clase. Haz el examen para ganar tus puntos.'; q('[data-c="examen"]').focus(); } };
+        el.classList.remove('cl-habla'); var sigue = function () { if (!cur) return; if (cur.i + 1 < c.esc.length) cur.tSig = setTimeout(function () { escena(cur.i + 1, true); }, 700); else { estado(false); sub.textContent = 'Fin de la clase. Haz el examen para ganar tu BloodCoin.'; q('[data-c="examen"]').focus(); } };
         if (s.q) pregunta(s, sigue); else sigue();
       } });
     };
@@ -251,20 +257,59 @@
     escena(0, false); sub.textContent = GRAB || (vozOk && voz) ? 'Pulsa ▶ para empezar. Sube el volumen: el profesor habla.' : 'Pulsa ▶ para empezar. Tu navegador no tiene voz en español: la clase va con subtítulos.'; q('.cl-big').focus();
   }
   function examen(c) {
-    var ya = hechas()[c.id]; cerrar();
+    var ya = hechas()[c.id]; cerrar(); var vuelve = function () { var v = A().vista(); if (v === 'academia' || v === 'inicio') A().pintarVista(); };
     ST().ronda('Examen · ' + c.t, c.quiz.map(function (x) { return { p: esc(x.p), o: x.o, c: x.c, e: x.e }; }), function (ok, el) {
       if (ok < c.quiz.length) return 'Necesitas las ' + c.quiz.length + ' correctas para aprobar. Repasa la clase y vuelve a intentarlo.';
       if (ya) return 'Ya habías aprobado esta clase. Buen repaso.';
-      hechas()[c.id] = Date.now(); ST().premio(30, 'Clase aprobada', el); return 'Clase aprobada. Tus puntos se canjean por USDT virtual desde la cartera.';
+      hechas()[c.id] = Date.now(); ST().premio(30, 'Clase aprobada', el); return (function () { var sg = ordenadas().filter(function (x) { return estadoC(x) === 'sig'; })[0]; return 'Clase aprobada.' + (sg ? ' Se desbloqueó «' + sg.t + '».' : ' Terminaste todas las clases.'); })();
     });
   }
 
   /* ---------- Tarjetas para la academia ---------- */
-  function tira() {
-    var h = hechas(), n = CLASES.filter(function (c) { return h[c.id]; }).length;
-    return '<section class="panel cl-tira" id="clTira"><div class="ct-h"><h2>Clases en video <span class="nota">' + n + ' de ' + CLASES.length + ' aprobadas · +30 pts cada una</span></h2></div><div class="cl-cards">' + CLASES.map(function (c) { var p = PROFES[c.profe]; return '<button type="button" class="cl-card' + (h[c.id] ? ' ok' : '') + '" data-clase="' + c.id + '"><span class="cl-mini" style="--c:' + p.col + '">' + avatar(c.profe, 56) + '<i>▶</i></span><b>' + esc(c.t) + '</b><small>' + p.n + ' · ' + c.min + ' min · ' + (h[c.id] ? 'Aprobada ✓' : 'voz + examen') + '</small></button>'; }).join('') + '</div></section>';
+  /* ---------- Módulos, orden y candados ---------- */
+  var MODS_EXTRA = [
+    { id: 'm12', nivel: 'Práctica', titulo: 'Binance paso a paso', resumen: 'Cuenta, seguridad, P2P en pesos, redes y comisiones.' },
+    { id: 'm13', nivel: 'Práctica', titulo: 'Seguridad y estafas', resumen: 'Cómo intentan robarte y cómo cerrar cada puerta.' },
+    { id: 'm14', nivel: 'Gráficos', titulo: 'Patrones del gráfico', resumen: 'Dobles techos, triángulos, hombro-cabeza-hombro y rangos.' },
+    { id: 'm15', nivel: 'Gráficos', titulo: 'Volumen y liquidez', resumen: 'Volumen, spread, volatilidad y horarios.' },
+    { id: 'm16', nivel: 'Riesgo', titulo: 'Riesgo avanzado', resumen: 'Drawdown, rachas, correlación y salidas parciales.' },
+    { id: 'm17', nivel: 'Método', titulo: 'Método y estadísticas', resumen: 'Backtesting, expectativa y métricas honestas.' },
+    { id: 'm18', nivel: 'Entender, no usar', titulo: 'Futuros a fondo', resumen: 'Long, short, margen, funding y por qué quiebran cuentas.' },
+    { id: 'm19', nivel: 'Cripto', titulo: 'Fundamentos cripto', resumen: 'Stablecoins, tokenomics, ciclos y altcoins.' }
+  ];
+  function mods() { return ((window.CONTENIDO && window.CONTENIDO.MODULOS) || []).concat(MODS_EXTRA); }
+  function modDe(id) { return mods().filter(function (m) { return m.id === id; })[0] || { titulo: '' }; }
+  var ORD = null;
+  function ordenadas() { if (ORD) return ORD; var ids = mods().map(function (m) { return m.id; }); ORD = CLASES.slice().sort(function (a, b) { return ids.indexOf(a.mod) - ids.indexOf(b.mod) || CLASES.indexOf(a) - CLASES.indexOf(b); }); return ORD; }
+  /* Las clases se desbloquean en orden: hay que aprobar el examen de una para abrir la siguiente. */
+  function estadoC(c) { var h = hechas(); if (h[c.id]) return 'ok'; var L = ordenadas(); for (var i = 0; i < L.length; i++) if (!h[L[i].id]) return L[i] === c ? 'sig' : 'bloq'; return 'ok'; }
+  function horas(m) { return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : ''); }
+  var CANDADO = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="5" y="10" width="14" height="11" rx="2" fill="currentColor"/></svg>';
+  function tarjeta(c) {
+    var st = estadoC(c), k = ordenadas().indexOf(c) + 1;
+    return '<button type="button" class="cl-card cl-' + st + '" data-clase="' + c.id + '"' + (st === 'bloq' ? ' aria-disabled="true" title="Aprueba la clase anterior para desbloquearla"' : '') + '><span class="cl-mini" style="--c:' + ((c.esc[0].p && c.esc[0].p.col) || '#e0263c') + '"><span class="cl-ep">Clase ' + k + '</span><span class="cl-emo">' + ((c.esc[0].p && c.esc[0].p.emoji) || '🎬') + '</span>' + avatar('', 34) + '<i>' + (st === 'ok' ? '✓' : st === 'bloq' ? CANDADO : '▶') + '</i><em class="cl-dur">' + c.min + ' min</em></span><b>' + esc(c.t) + '</b><small>' + (st === 'ok' ? 'Aprobada · +30 BLD' : st === 'sig' ? 'Tu siguiente clase' : 'Bloqueada') + '</small></button>';
   }
-  function boton(mod) { var l = CLASES.filter(function (x) { return x.mod === mod; }), h = hechas(); return l.length ? '<div class="cl-vers">' + l.map(function (c) { return '<button type="button" class="btn btn-min cl-ver' + (h[c.id] ? ' ok' : '') + '" data-clase="' + c.id + '">▶ ' + esc(c.t) + (h[c.id] ? ' ✓' : '') + '</button>'; }).join('') + '</div>' : ''; }
+  function boton(mod) {
+    var l = ordenadas().filter(function (x) { return x.mod === mod; }); if (!l.length) return '';
+    var ok = l.filter(function (c) { return estadoC(c) === 'ok'; }).length, min = l.reduce(function (t, c) { return t + c.min; }, 0);
+    return '<div class="cl-mod"><p class="cl-mod-h"><b>Clases en video</b><span>' + ok + ' de ' + l.length + ' aprobadas · ' + horas(min) + '</span></p><div class="cl-fila">' + l.map(tarjeta).join('') + '</div></div>';
+  }
+  function tira() {
+    var L = ordenadas(), sig = L.filter(function (c) { return estadoC(c) === 'sig'; })[0], hechasL = L.filter(function (c) { return estadoC(c) === 'ok'; }), tot = L.reduce(function (t, c) { return t + c.min; }, 0), vis = hechasL.reduce(function (t, c) { return t + c.min; }, 0), pct = Math.round(hechasL.length / L.length * 100);
+    var h = '<section class="panel cl-cont" id="clTira">';
+    if (sig) { var m = modDe(sig.mod); h += '<button type="button" class="cl-cont-v" data-clase="' + sig.id + '" aria-label="Ver la clase ' + esc(sig.t) + '">' + avatar('', 120) + '<i>▶</i><em class="cl-dur">' + sig.min + ' min</em></button><div class="cl-cont-t"><p class="sobre">Tu siguiente clase · ' + (L.indexOf(sig) + 1) + ' de ' + L.length + '</p><h2>' + esc(sig.t) + '</h2><p class="nota">' + esc(m.titulo) + ' · ' + sig.esc.length + ' partes · examen de ' + sig.quiz.length + ' preguntas · +30 BLD</p><button type="button" class="btn btn-acento" data-clase="' + sig.id + '">▶ Ver ahora</button></div>'; }
+    else h += '<div class="cl-cont-t"><p class="sobre">Academia completada</p><h2>Aprobaste las ' + L.length + ' clases</h2><p class="nota">Puedes volver a ver cualquiera desde su módulo.</p></div>';
+    return h + '<div class="cl-prog"><span>' + hechasL.length + ' de ' + L.length + ' clases</span><div class="barra"><i style="width:' + pct + '%"></i></div><span>' + horas(vis) + ' de ' + horas(tot) + ' de video</span></div></section>';
+  }
+  function extra(n0) {
+    var ST_ = ST(), h = '';
+    MODS_EXTRA.forEach(function (m, i) {
+      var l = CLASES.filter(function (c) { return c.mod === m.id; }); if (!l.length) return;
+      var ok = l.filter(function (c) { return estadoC(c) === 'ok'; }).length, fin = ok === l.length;
+      h += '<section class="panel mod' + (fin ? ' hecho' : '') + '"><header class="mod-h">' + ST_.anillo(ok / l.length * 100, 52, fin ? '✓' : ok + '/' + l.length, fin ? 'verde' : 'oro') + '<div><span class="chip">' + esc(m.nivel) + '</span><h2>' + (n0 + i + 1) + '. ' + esc(m.titulo) + '</h2><p>' + esc(m.resumen) + '</p></div></header>' + boton(m.id) + '</section>';
+    });
+    return h;
+  }
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-clase]'); if (b) abrir(b.dataset.clase); });
-  window.Clases = { tira: tira, boton: boton, abrir: abrir, lista: CLASES, cerrar: cerrar, clave: clave };
+  window.Clases = { tira: tira, boton: boton, abrir: abrir, lista: CLASES, mods: mods, extra: extra, estado: estadoC, ordenadas: ordenadas, cerrar: cerrar, clave: clave, dibuja: function (s) { return E[s.e](s.p); } };
 })();
