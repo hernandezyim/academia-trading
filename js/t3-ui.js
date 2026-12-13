@@ -64,8 +64,8 @@
         '<div class="bx-cab-d"><button type="button" class="bx-btn" id="tTut" aria-haspopup="menu">' + ic('info', 14) + '<span>Tutoriales</span>' + ic('chev', 12) + '</button><button type="button" class="bx-ic" id="tMas" aria-label="Más opciones" aria-haspopup="menu">' + ic('puntos') + '</button></div>' +
       '</header>' +
       '<section class="bx-p bx-libro" id="tLibro"><div class="bx-h"><h3>Order Book</h3><div class="bx-lbt"><button type="button" data-lbt="l">Order Book</button><button type="button" data-lbt="t">Trades</button></div><button type="button" class="bx-ic" id="tLbInfo" aria-label="Tutorial: cómo leer el libro de órdenes" title="Cómo leer el libro">' + ic('info') + '</button></div>' +
-        '<div class="bx-lb-bar"><div class="bx-lb-modos" id="tLbModos" role="group" aria-label="Vista del libro">' + ['Compras y ventas', 'Solo compras', 'Solo ventas'].map(function (t, i) { return '<button type="button" data-m="' + i + '" title="' + t + '" aria-label="' + t + '">' + ic('lb' + i) + '</button>'; }).join('') + '</div><button type="button" class="bx-selb" id="tLbPrec" aria-haspopup="menu" title="Agrupar precios"></button></div>' +
-        '<div class="bx-cols"><span>Price (USDT)</span><span id="tLbA">Amount</span><span>Total</span></div>' +
+        '<div class="bx-lb-bar"><div class="bx-lb-modos" id="tLbModos" role="group" aria-label="Vista del libro">' + ['Compras y ventas', 'Solo compras', 'Solo ventas'].map(function (t, i) { return '<button type="button" data-m="' + i + '" title="' + t + '" aria-label="' + t + '">' + ic('lb' + i) + '</button>'; }).join('') + '</div><span class="bx-lbsel"><button type="button" class="bx-selb bx-solofut" id="tLbU" aria-haspopup="menu" title="Unidad de las cantidades"></button><button type="button" class="bx-selb" id="tLbPrec" aria-haspopup="menu" title="Agrupar precios"></button></span></div>' +
+        '<div class="bx-cols"><span>Price (USDT)</span><span id="tLbA">Amount</span><span id="tLbT">Total</span></div>' +
         '<div class="bx-lb-c" id="tLbC"><div class="bx-fs asks" id="tAsks"></div><div class="bx-mid" id="tMid"><b id="tMidP">—</b><span id="tMidF"></span><small id="tMidU"></small></div><div class="bx-fs bids" id="tBids"></div><div class="bx-lb-tip" id="tLbTip" hidden></div></div>' +
         '<div class="bx-ratio" id="tRatio"></div></section>' +
       '<div class="bx-centro">' +
@@ -89,6 +89,7 @@
           '<div class="bx-fs bx-pares" id="tPares"></div></section>' +
         '<section class="bx-p bx-cinta" id="tCinta"><div class="bx-lbt bx-lbt2"><button type="button" data-lbt="l">Order Book</button><button type="button" data-lbt="t">Trades</button></div><div class="bx-tabs" id="tCTabs"><button type="button" data-ct="m" class="on">Market Trades</button><button type="button" data-ct="y">My Trades</button></div>' +
           '<div class="bx-cols"><span>Price (USDT)</span><span id="tCA">Amount</span><span>Time</span></div><div class="bx-fs" id="tOps"></div></section>' +
+        '<section class="bx-p bx-mr" id="tMR"></section>' +
         '<section class="bx-p bx-mov" id="tMov"><div class="bx-h"><h3>Top Movers</h3><div class="bx-chips" id="tMTabs"><button type="button" data-mt="all" class="on">All</button><button type="button" data-mt="ch">Change</button><button type="button" data-mt="hl">New High/Low</button></div></div><div class="bx-movs" id="tMovs"></div></section>' +
       '</div>' +
       '<section class="bx-p bx-abajo" id="tAbajo"><div class="bx-tabs" id="tTabs"></div><div class="bx-tabla" id="tTabla"></div></section>' +
@@ -109,7 +110,7 @@
     var sym = st.sym, b = base(sym), f = favs().indexOf(sym) >= 0;
     $('#tPar').textContent = b + '/USDT'; var cta = aj().cu; $('#tParS').textContent = (NOMBRES[b] || b) + ' Price ↗'; $('#tCta').textContent = cta === 'spot' ? 'Spot' : cta === 'futuros' ? 'Perp' : 'Fondeo'; pintarTags();
     $('#tCoin').innerHTML = moneda(sym); $('#tFav').classList.toggle('on', f); $('#tFav').setAttribute('aria-pressed', f);
-    $('#tSd3').textContent = '24h Vol(' + b + ')'; $('#tLbA').textContent = 'Amount (' + b + ')'; $('#tCA').textContent = 'Amount (' + b + ')';
+    $('#tSd3').textContent = '24h Vol(' + b + ')'; $('#tLbA').textContent = 'Amount (' + b + ')'; $('#tCA').textContent = 'Amount (' + b + ')'; colsLibro.f = '';
     $('#tMini').innerHTML = moneda(sym) + '<b>' + esc(b) + '/USDT</b><span id="tMiniP"></span>';
     prevUlt = 0;
   }
@@ -160,19 +161,26 @@
   function decLibro() { var f = TT.infos[st.sym]; if (!f) return TT.dp(st.sym); return Math.max(0, f.dp - Math.round(Math.log10(ui.lbMult))); }
   function pintarPrec() { var f = TT.infos[st.sym], el = $('#tLbPrec'); el.innerHTML = '<span>' + (f && f.tick ? TT.nf(f.tick * ui.lbMult, decLibro()) : 'Auto') + '</span>' + ic('chev', 12); }
   function fTot(v) { return v >= 1000 ? TT.fk(v) : TT.nf(v, v >= 100 ? 3 : 5); }
+  function colsLibro() {
+    var bx = $('#bx'), fut = bx && bx.classList.contains('fut'), u = ui.lbU !== 'base', b = base(st.sym), firma = fut + '|' + u + '|' + b;
+    if (colsLibro.f === firma) return fut ? (u ? 2 : 1) : 0; colsLibro.f = firma;
+    $('#tLbA').textContent = fut ? 'Size (' + (u ? 'USDT' : b) + ')' : 'Amount (' + b + ')'; $('#tLbT').textContent = fut ? 'Sum (' + (u ? 'USDT' : b) + ')' : 'Total';
+    $('#tLbU').innerHTML = '<span>' + (u ? 'USDT' : esc(b)) + '</span>' + ic('chev', 12); prevLb = null;
+    return fut ? (u ? 2 : 1) : 0;
+  }
   function pintarLibro() {
-    var cont = $('#tLbC'), h = cont.clientHeight, n = Math.max(3, Math.floor((h - 42) / 20 / (ui.lbModo ? 1 : 2)));
+    var fm = colsLibro(), cont = $('#tLbC'), h = cont.clientHeight, n = Math.max(3, Math.floor((h - 42) / 20 / (ui.lbModo ? 1 : 2)));
     var lv = TT.libroVista(n, ui.lbMult > 1 ? paso() : 0), elA = $('#tAsks'), elB = $('#tBids');
     elA.hidden = ui.lbModo === 1; elB.hidden = ui.lbModo === 2;
     if (!lv) { if (!elA.dataset.c) { elA.dataset.c = '1'; elA.innerHTML = elB.innerHTML = '<p class="bx-nota bx-carga-t">Cargando el libro…</p>'; } pintarMid(); return; }
     elA.dataset.c = '';
-    var d = decLibro(), sym = st.sym, ca = 0, cb = 0, set = {}, nuevo = prevLb, hv = ui.hov;
-    var A_ = ui.lbModo === 1 ? [] : lv.asks.slice(0, n).map(function (r) { ca += r[1]; return [r[0], r[1], ca]; });
-    var B = ui.lbModo === 2 ? [] : lv.bids.slice(0, n).map(function (r) { cb += r[1]; return [r[0], r[1], cb]; });
+    var d = decLibro(), sym = st.sym, ca = 0, cb = 0, cua = 0, cub = 0, set = {}, nuevo = prevLb, hv = ui.hov;
+    var A_ = ui.lbModo === 1 ? [] : lv.asks.slice(0, n).map(function (r) { ca += r[1]; cua += r[0] * r[1]; return [r[0], r[1], ca, cua]; });
+    var B = ui.lbModo === 2 ? [] : lv.bids.slice(0, n).map(function (r) { cb += r[1]; cub += r[0] * r[1]; return [r[0], r[1], cb, cub]; });
     var mx = Math.max(ca, cb) || 1;
     var fila = function (r, l, i) {
       var key = l + r[0]; set[key] = 1;
-      return '<div class="bx-f ' + (l === 'a' ? 'ask' : 'bid') + (nuevo && !nuevo[key] ? ' nv' : '') + (hv && hv.l === l && i <= hv.i ? ' hv' : '') + (hv && hv.l === l && i === hv.i ? ' hvu' : '') + '" data-l="' + l + '" data-i="' + i + '" data-px="' + r[0] + '"><i style="width:' + (r[2] / mx * 100).toFixed(1) + '%"></i><span class="' + (l === 'a' ? 'baja' : 'sube') + '">' + TT.nf(r[0], d) + '</span><span>' + TT.fq(r[1], sym) + '</span><span>' + fTot(r[0] * r[1]) + '</span></div>';
+      return '<div class="bx-f ' + (l === 'a' ? 'ask' : 'bid') + (nuevo && !nuevo[key] ? ' nv' : '') + (hv && hv.l === l && i <= hv.i ? ' hv' : '') + (hv && hv.l === l && i === hv.i ? ' hvu' : '') + '" data-l="' + l + '" data-i="' + i + '" data-px="' + r[0] + '"><i style="width:' + (r[2] / mx * 100).toFixed(1) + '%"></i><span class="' + (l === 'a' ? 'baja' : 'sube') + '">' + TT.nf(r[0], d) + '</span><span>' + (fm === 2 ? fTot(r[0] * r[1]) : TT.fq(r[1], sym)) + '</span><span>' + (fm === 2 ? fTot(r[3]) : fm === 1 ? TT.fq(r[2], sym) : fTot(r[0] * r[1])) + '</span></div>';
     };
     elA.innerHTML = A_.map(function (r, i) { return fila(r, 'a', i); }).reverse().join('');
     elB.innerHTML = B.map(function (r, i) { return fila(r, 'b', i); }).join('');
@@ -408,6 +416,7 @@
     $('#tMas').addEventListener('click', function () {
       U.menu($('#tMas'), [{ v: 'sim', t: 'Práctica acelerada', d: 'Mercado simulado que avanzas tú, para practicar rápido.' }, { v: 'diario', t: 'Abrir el diario de operaciones' }], { alinear: 'der', clase: 'bx-menu-g', alElegir: function (v) { if (v === 'sim') a.cambiarModo('sim'); else if (v === 'tema') U.tema(U.temaActual() === 'light' ? 'dark' : 'light'); else a.ir('diario'); } });
     });
+    $('#tLbU').addEventListener('click', function () { var b = base(st.sym); U.menu($('#tLbU'), [{ v: 'usdt', t: 'USDT', sel: ui.lbU !== 'base' }, { v: 'base', t: b, sel: ui.lbU === 'base' }], { alinear: 'der', clase: 'bx-menu-c', alElegir: function (v) { ui.lbU = v; pintarLibro(); } }); });
     $('#tLbInfo').addEventListener('click', function () { ui.tour('libro'); });
     $('#tLbModos').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; ui.lbModo = +b.dataset.m; $$('#tLbModos button').forEach(function (x) { x.classList.toggle('on', x === b); }); prevLb = null; ui.hov = null; pintarLibro(); });
     $('#tLbPrec').addEventListener('click', function () {

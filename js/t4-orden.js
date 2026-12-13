@@ -36,7 +36,7 @@
   }
   function campo(id, l, tit, uni, o) {
     o = o || {};
-    return '<label class="bx-in' + (o.dis ? ' dis' : '') + '"><span>' + tit + '</span><input id="t' + id + l + '" inputmode="decimal" autocomplete="off" data-c="' + id + '"' + (o.ph ? ' placeholder="' + o.ph + '"' : '') + (o.dis ? ' disabled value="' + o.dis + '"' : '') + '><em>' + uni + '</em>' +
+    return '<label class="bx-in c-' + id + (o.dis ? ' dis' : '') + '"><span>' + tit + '</span><input id="t' + id + l + '" inputmode="decimal" autocomplete="off" data-c="' + id + '"' + (o.ph ? ' placeholder="' + o.ph + '"' : '') + (o.dis ? ' disabled value="' + o.dis + '"' : '') + '><em>' + (o.uni ? '<button type="button" class="bx-uni" data-uni="1" title="Cambiar la unidad del tamaño">' + uni + ic('chev', 10) + '</button>' : uni) + '</em>' +
       (o.dis || o.sinPasos ? '' : '<span class="bx-step"><button type="button" tabindex="-1" data-st="1" aria-label="Subir ' + tit + '"><svg viewBox="0 0 8 5" width="8" height="5"><path d="M4 0l4 5H0z" fill="currentColor"/></svg></button><button type="button" tabindex="-1" data-st="-1" aria-label="Bajar ' + tit + '"><svg viewBox="0 0 8 5" width="8" height="5"><path d="M4 5L0 0h8z" fill="currentColor"/></svg></button></span>') + '</label>';
   }
   function deslizador(l) { return '<div class="bx-sl" data-l="' + l + '" role="slider" tabindex="0" aria-label="Porcentaje de tu disponible" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="bx-sl-t"></i><i class="bx-sl-f"></i>' + [0, 25, 50, 75, 100].map(function (m) { return '<b data-m="' + m + '" style="left:' + m + '%"></b>'; }).join('') + '<span class="bx-sl-th" style="left:0%"><em>0%</em></span></div>'; }
@@ -47,9 +47,10 @@
     if (t === 'market' || t === 'stopmkt') h += campo('M', l, 'Price', 'USDT', { dis: 'Market' });
     if (t === 'oco') h += campo('P', l, 'Price', 'USDT') + campo('S', l, 'Stop', 'USDT') + campo('L', l, 'Limit', 'USDT', { ph: 'Opcional' });
     if (t === 'trail') h += campo('D', l, 'Trailing Delta', '%', { ph: '0.1 – 20' }) + '<div class="bx-minis">' + [0.5, 1, 2, 5].map(function (v) { return '<button type="button" data-delta="' + v + '">' + v + '%</button>'; }).join('') + '</div>' + campo('A', l, 'Activation', 'USDT', { ph: 'Opcional' });
-    h += campo('Q', l, 'Amount', b) + deslizador(l) + campo('T', l, 'Total', 'USDT', { ph: 'Minimum 5', sinPasos: true });
+    if (spot) h += campo('Q', l, 'Amount', b) + deslizador(l) + campo('T', l, 'Total', 'USDT', { ph: 'Minimum 5', sinPasos: true });
+    else h += campo('Q', l, 'Size', b, { uni: 1 }) + campo('T', l, 'Size', 'USDT', { uni: 1, sinPasos: true }) + deslizador(l) + (l === 'b' ? '<div class="bx-avbl"><span>Avbl</span><b id="tAvF">—</b>' + (c === 'fondeo' ? '' : '<button type="button" class="bx-ic" data-sitio="@transfer" title="Transferir entre Spot y Futures" aria-label="Transferir">' + ic('cambio', 14) + '</button>') + '</div>' : '');
     if (abre && t !== 'oco') h += '<label class="bx-chk"><input type="checkbox" data-tpsl="1"' + (ui.tpsl ? ' checked' : '') + '><i></i><span>TP/SL</span></label>' + (ui.tpsl ? campo('TP', l, 'Take Profit', 'USDT') + campo('SL', l, 'Stop Loss', 'USDT') + '<div class="bx-ayu"><span class="bx-tag" title="Ayudas de tu academia. Binance no las tiene.">Academia</span><button type="button" data-ay="sl">SL a 2%</button><button type="button" data-ay="tp">TP 1:2</button><button type="button" data-ay="r1">Tamaño para arriesgar 1%</button></div>' : '');
-    if (!spot) h += '<label class="bx-chk"><input type="checkbox" data-red="1"' + (ui.red ? ' checked' : '') + '><i></i><span>Reduce-Only</span></label>';
+    if (!spot) h += '<div class="bx-fila2"><label class="bx-chk"><input type="checkbox" data-red="1"' + (ui.red ? ' checked' : '') + '><i></i><span>Reduce-Only</span></label><span class="bx-tif" title="Good Till Cancel: la orden queda abierta hasta que se ejecute o la canceles">TIF <b>GTC</b></span></div>';
     if (!spot) return h + '<div class="bx-res" id="tRes' + l + '"></div></div>';
     h += '<dl class="bx-inf" id="tInf' + l + '"></dl><div class="bx-res" id="tRes' + l + '"></div>';
     return h + '<button type="button" class="bx-go ' + (l === 'b' ? 'buy' : 'sell') + '" data-go="' + l + '">' + (spot ? (l === 'b' ? 'Buy ' : 'Sell ') + b : (l === 'b' ? 'Buy/Long' : 'Sell/Short')) + '</button></div>';
@@ -63,7 +64,7 @@
   }
   /* Panel de margen de futuros: ratio, margen de mantenimiento y balance */
   function margenFut() {
-    var el = $('#tMR'); if (!el) return; var a = A(), c = k(), cu = S().cu[c], bal = a.equidad(c), mm = 0;
+    var el = $('#tMR'); if (!el) return; if (k() === 'spot') { if (el._h) { el._h = ''; el.innerHTML = ''; } return; } var a = A(), c = k(), cu = S().cu[c], bal = a.equidad(c), mm = 0;
     cu.pos.forEach(function (p) { var px = TT.precio[p.m] || p.e; mm += p.q * px * 0.004; });
     var r = bal > 0 ? mm / bal * 100 : 0, cl = r >= 80 ? 'baja' : r >= 50 ? 'oro' : 'sube';
     var h = '<h4>Margin Ratio</h4><dl class="bx-inf"><div title="Margen de mantenimiento ÷ balance. Al 100% te liquidan."><dt>Margin Ratio</dt><dd class="' + cl + '">' + r.toFixed(2) + '%</dd></div><div title="Lo mínimo que deben conservar tus posiciones abiertas"><dt>Maintenance Margin</dt><dd>' + TT.nf(mm, 4) + ' USDT</dd></div><div title="Tu dinero más la ganancia o pérdida abierta"><dt>Margin Balance</dt><dd>' + TT.nf(bal, 4) + ' USDT</dd></div></dl>' +
@@ -79,9 +80,9 @@
     if (!spot && !ab) { el.innerHTML = '<div class="bx-lock">' + ic('candado', 28) + '<h3>Finish Quiz to Get Started</h3><p>Igual que en Binance, antes de operar con apalancamiento hay que aprobar un cuestionario corto. Son 5 preguntas sobre liquidación, Long, Short y Stop Loss.</p><button type="button" class="btn btn-acento" data-sitio="@quiz">Hacer el cuestionario</button><button type="button" class="btn btn-min" data-ir="academia">Prefiero estudiar primero</button></div>'; return; }
     if (c === 'fondeo' && cu.fase !== 'reto') { el.innerHTML = '<div class="bx-lock"><h3>' + (cu.fase === 'aprobado' ? 'Reto aprobado' : 'Reto fallado') + '</h3><p>' + (cu.fase === 'aprobado' ? 'Cumpliste el objetivo respetando las reglas.' : esc(cu.motivo) + '. En una empresa real habrías perdido lo que pagaste por el examen.') + ' Intento número ' + cu.intentos + '.</p><button type="button" class="btn btn-acento" id="tReto">Empezar un reto nuevo</button></div>'; return; }
     var esCond = COND.indexOf(ui.tipo) >= 0;
-    el.innerHTML = '<div class="bx-tipos" id="tTipos"><button type="button" data-tipo="limit" class="' + (ui.tipo === 'limit' ? 'on' : '') + '">Limit</button><button type="button" data-tipo="market" class="' + (ui.tipo === 'market' ? 'on' : '') + '">Market</button><button type="button" data-tipo="cond" class="bx-tcond' + (esCond ? ' on' : '') + '" aria-haspopup="menu"><span>' + TT.NOMBRE[ui.cond] + '</span>' + ic('chev', 12) + '</button><button type="button" class="bx-ic" id="tTipoInfo" aria-label="Qué hace este tipo de orden" title="Qué hace este tipo de orden">' + ic('info', 14) + '</button><span class="bx-esp"></span>' +
-      (spot ? '' : '<button type="button" class="bx-chipb" id="tMargen" title="Modo de margen">Isolated</button><button type="button" class="bx-chipb" id="tLevB" aria-haspopup="dialog" title="Ajustar el apalancamiento">' + lev() + 'x</button>') + '</div><div class="bx-cols2' + (spot ? '' : ' bx-uno') + '">' + columna('b') + columna('s') + '</div>' +
-      (spot ? '' : '<div class="bx-gos"><button type="button" class="bx-go buy" data-go="b">Buy/Long</button><button type="button" class="bx-go sell" data-go="s">Sell/Short</button></div><div class="bx-infs"><dl class="bx-inf" id="tInfb"></dl><dl class="bx-inf" id="tInfs"></dl></div><div class="bx-mr" id="tMR"></div>');
+    el.innerHTML = (spot ? '' : '<div class="bx-mrow"><button type="button" class="bx-chipb" id="tMargen" title="Modo de margen">Isolated</button><button type="button" class="bx-chipb" id="tLevB" aria-haspopup="dialog" title="Ajustar el apalancamiento">' + lev() + 'x</button></div>') + '<div class="bx-tipos" id="tTipos"><button type="button" data-tipo="limit" class="' + (ui.tipo === 'limit' ? 'on' : '') + '">Limit</button><button type="button" data-tipo="market" class="' + (ui.tipo === 'market' ? 'on' : '') + '">Market</button><button type="button" data-tipo="cond" class="bx-tcond' + (esCond ? ' on' : '') + '" aria-haspopup="menu" title="' + TT.NOMBRE[ui.cond] + '"><span>' + (spot ? TT.NOMBRE[ui.cond] : 'Conditional') + '</span>' + ic('chev', 12) + '</button><button type="button" class="bx-ic" id="tTipoInfo" aria-label="Qué hace este tipo de orden" title="Qué hace este tipo de orden">' + ic('info', 14) + '</button><span class="bx-esp"></span>' +
+      '</div><div class="bx-cols2' + (spot ? '' : ' bx-uno u-' + (ui.uni || 'usdt')) + '">' + columna('b') + columna('s') + '</div>' +
+      (spot ? '' : '<div class="bx-gos"><button type="button" class="bx-go buy" data-go="b">Buy/Long</button><button type="button" class="bx-go sell" data-go="s">Sell/Short</button></div><div class="bx-infs"><dl class="bx-inf" id="tInfb"></dl><dl class="bx-inf" id="tInfs"></dl></div><p class="bx-feel" title="Comisión por cada orden en esta cuenta de práctica">% Fee level <b>' + (C.fee * 100).toFixed(2) + '%</b></p>');
     var bx = $('#bx'); if (bx) { var era = bx.classList.contains('fut'); bx.classList.toggle('fut', !spot); if (!spot && !era && ui.datosFut) ui.datosFut(); }
     pct.b = pct.s = 0;
     var p = TT.precio[st.sym];
@@ -97,6 +98,12 @@
     var fila = function (t, v, tit) { return '<div' + (tit ? ' title="' + tit + '"' : '') + '><dt>' + t + '</dt><dd>' + v + '</dd></div>'; };
     ['b', 's'].forEach(function (l) {
       var dir = l === 'b' ? 1 : -1, p = ref(l), q = num('tQ' + l), mq = maxQ(l), vende = spot && dir < 0, h = '';
+      if (!spot) {
+        h = fila('Liq Price', (q && p && !ui.red && lv > 1 ? TT.fx(p * (1 - dir / lv), sym) : '--') + ' USDT', 'Si el precio llega aquí pierdes toda la garantía de la posición') + fila('Cost', TT.nf(q && p ? q * p / lv : 0, 2) + ' USDT', 'Garantía que se aparta para esta posición') + fila('Max', TT.nf(mq * (p || 0), 2) + ' USDT', 'Tamaño máximo con tu disponible y este apalancamiento');
+        var ef = $('#tInf' + l); if (ef._h !== h) { ef._h = h; ef.innerHTML = h; }
+        if (l === 'b') { var av = $('#tAvF'); if (av) av.textContent = TT.nf(a.disponible(c), 2) + ' USDT'; }
+        return;
+      }
       h += fila('Avbl', vende ? TT.fq(TT.tenenciaLibre(c, sym), sym) + ' ' + b : TT.nf(a.disponible(c), 2) + ' USDT', 'Lo que tienes libre para esta orden');
       if (spot) h += fila(vende ? 'Max Sell' : 'Max Buy', vende ? TT.nf(mq * p, 2) + ' USDT' : TT.fq(TT.rQ(mq, sym), sym) + ' ' + b, vende ? 'Lo que recibirías vendiendo todo' : 'Lo máximo que puedes comprar');
       else h += fila('Max', TT.fq(TT.rQ(mq, sym), sym) + ' ' + b, 'Tamaño máximo con tu disponible y este apalancamiento') + fila('Cost', q && p ? TT.nf(q * p / lv, 2) + ' USDT' : '—', 'Garantía que se aparta para esta posición') + (q && p && !ui.red && lv > 1 ? fila('Liq. Price', TT.fx(p * (1 - dir / lv), sym), 'Si el precio llega aquí pierdes toda la garantía de la posición') : '');
@@ -198,6 +205,7 @@
       if (b.dataset.tipo) { if (b.dataset.tipo !== 'cond') return setTipo(b.dataset.tipo); if (ui.tipo === ui.cond || e.target.closest('svg')) return menuCond(b); return setTipo(ui.cond); }
       if (b.id === 'tTipoInfo') { var ay = AYUDA[ui.tipo]; U.pop(b, '<div class="bx-ayuda"><b>' + ay[0] + '</b><p>' + ay[1] + '</p><button type="button" class="btn btn-min" data-tour-t="' + (ui.tipo === 'market' ? 'market' : ui.tipo === 'limit' ? 'limit' : ui.tipo === 'oco' || ui.tipo === 'trail' ? 'oco' : 'stop') + '">Ver el tutorial guiado</button></div>', { clase: 'bx-popc' }).addEventListener('click', function (ev) { var x = ev.target.closest('[data-tour-t]'); if (x) { U.cerrar(); ui.tour(x.dataset.tourT); } }); return; }
       if (b.id === 'tLevB') return modalLev();
+      if (b.dataset.uni) { ui.uni = ui.uni === 'base' ? 'usdt' : 'base'; var cc = $('.bx-uno'); if (cc) { cc.classList.toggle('u-base', ui.uni === 'base'); cc.classList.toggle('u-usdt', ui.uni !== 'base'); } return; }
       if (b.id === 'tMargen') return a.toast('En esta práctica cada posición usa margen aislado: solo arriesga su propia garantía.');
       if (b.id === 'tReto') { var n = St.cu.fondeo.intentos + 1; St.cu.fondeo = a.nueva('fondeo'); St.cu.fondeo.intentos = n; a.guardar(true); ui.pintarForm(); ui.pintarAbajo(true); return; }
       if (b.dataset.st) {
