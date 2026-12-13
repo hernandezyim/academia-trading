@@ -20,7 +20,7 @@
   libs.catch(function () { N.error = 'red'; N.lista = true; avisa(); });
 
   function ref() { return F.fs.doc(db, 'usuarios', N.user.uid); }
-  function vacio(S) { return !S.perfil && !Object.keys(S.lec || {}).length && !A().ORDEN.some(function (k) { return S.cu[k].hist.length || S.cu[k].pos.length; }); }
+  function vacio(S) { return (!S.perfil || S.perfil.auto) && !Object.keys(S.lec || {}).length && !A().ORDEN.some(function (k) { return S.cu[k].hist.length || S.cu[k].pos.length; }); }
   function adoptar(txt) {
     var o; try { o = JSON.parse(txt); } catch (e) { return; } if (!o || typeof o !== 'object' || !o.cu) return;
     o.nube = N.user.uid; N.bloqueo = true; try { localStorage.setItem(A().KEY, JSON.stringify(o)); } catch (e) { } location.reload();

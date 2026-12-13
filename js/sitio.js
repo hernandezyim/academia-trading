@@ -62,7 +62,7 @@
   var BN = 0;
   function bld(t) { var id = 'bc' + (++BN); return '<svg class="bld" viewBox="0 0 32 32" width="' + t + '" height="' + t + '" aria-hidden="true"><defs><radialGradient id="' + id + '" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff7a88"/><stop offset=".5" stop-color="#c8102e"/><stop offset="1" stop-color="#4a0510"/></radialGradient></defs><circle cx="16" cy="16" r="15" fill="url(#' + id + ')" stroke="#f0c24a" stroke-width="1.6"/><circle cx="16" cy="16" r="11.5" fill="none" stroke="#f0c24a" stroke-width=".7" opacity=".7"/><path d="M16 7.5c3.6 5 5.6 7.8 5.6 10.6a5.6 5.6 0 0 1-11.2 0c0-2.8 2-5.6 5.6-10.6z" fill="#fff" opacity=".92"/><path d="M13.6 18.4c0 1.4.8 2.5 2 3" stroke="#c8102e" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg>'; }
   var DESTINOS = [['USDT', 'USDT', 'Tether'], ['BTC', 'BTCUSDT', 'Bitcoin'], ['ETH', 'ETHUSDT', 'Ethereum'], ['SOL', 'SOLUSDT', 'Solana'], ['BNB', 'BNBUSDT', 'BNB']];
-  function puntos() { return Math.max(0, xpTotal() - (G().canje || 0)); }
+  function puntos() { return Math.max(0, xpTotal() + (G().bonus || 0) - (G().canje || 0)); }
   function canjear() {
     var a = A(), p = puntos(), mx = Math.floor(p / TASA) * TASA, dst = DESTINOS[0], TT = window.TT || {};
     var px = function (d) { return d[0] === 'USDT' ? 1 : (TT.precio && TT.precio[d[1]] && TT.precio[d[1]].c) || (TT.precio && +TT.precio[d[1]]) || 0; };
@@ -110,30 +110,64 @@
     if (ahora.n > antes) setTimeout(function () { A().toast((ahora.liga > nivelDe(NIV[antes - 1][0]).liga ? '¡Ascenso de liga! Ahora eres ' : 'Subiste de división: ') + ahora.nom + '.', 'ok'); confeti(null); }, 700);
   }
   function anillo(pct, tam, txt, cls) { var r = tam / 2 - 5, c = 2 * Math.PI * r; return '<span class="anillo ' + (cls || '') + '" style="width:' + tam + 'px;height:' + tam + 'px"><svg viewBox="0 0 ' + tam + ' ' + tam + '" width="' + tam + '" height="' + tam + '" aria-hidden="true"><circle cx="' + tam / 2 + '" cy="' + tam / 2 + '" r="' + r + '" class="a0"/><circle cx="' + tam / 2 + '" cy="' + tam / 2 + '" r="' + r + '" class="a1" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + (c * (1 - Math.min(100, pct) / 100)).toFixed(1) + '"/></svg><b>' + txt + '</b></span>'; }
-  /* Logros: [id, nombre, descripción, conseguido, categoría, progreso, meta] */
-  function logros() {
-    var St = S(), a = A(), lec = Object.keys(St.lec).length, tot = a.todasLec().length, r = racha(), mods = C.MODULOS.filter(function (m) { return a.modHecho(m.id); }).length, cl = Object.keys(G().clases || {}).length, totCl = window.Clases ? window.Clases.lista.length : 47, ops = [], liga = nivelDe(xpTotal()).liga, retos = Object.keys(G().reto).length;
-    a.ORDEN.forEach(function (k) { St.cu[k].hist.forEach(function (x) { ops.push(x); }); });
-    var gan = ops.filter(function (x) { return x.pnl > 0; }), conSL = ops.filter(function (x) { return x.rp != null; }).length, sum = function (l) { return l.reduce(function (t, x) { return t + Math.abs(x.pnl); }, 0); }, per = sum(ops.filter(function (x) { return x.pnl < 0; })), fb = per ? sum(gan) / per : gan.length ? 9 : 0, cortos = ops.filter(function (x) { return x.dir < 0; }).length;
-    var L = [
-      ['lec1', 'Primera mordida', 'Completa tu primera lección', lec, 1, 'Academia'], ['lecmed', 'Medio camino', 'Completa la mitad de las lecciones', lec, Math.ceil(tot / 2), 'Academia'], ['lectot', 'Erudito de la cripta', 'Completa todas las lecciones', lec, tot, 'Academia'], ['mod1', 'Módulo cerrado', 'Termina un módulo completo', mods, 1, 'Academia'], ['mod5', 'Biblioteca oscura', 'Termina 5 módulos', mods, 5, 'Academia'],
-      ['cl1', 'Primera lección del Conde', 'Aprueba tu primera clase en video', cl, 1, 'Clases'], ['cl5', 'Alumno de la noche', 'Aprueba 5 clases', cl, 5, 'Clases'], ['cl15', 'Discípulo', 'Aprueba 15 clases', cl, 15, 'Clases'], ['cl30', 'Heredero de sangre', 'Aprueba 30 clases', cl, 30, 'Clases'], ['clall', 'Maestro de la cripta', 'Aprueba todas las clases', cl, totCl, 'Clases'],
-      ['op1', 'Primer pacto', 'Cierra tu primera operación', ops.length, 1, 'Trading'], ['op10', 'Cazador activo', 'Cierra 10 operaciones', ops.length, 10, 'Trading'], ['op50', 'Veterano de mil noches', 'Cierra 50 operaciones', ops.length, 50, 'Trading'], ['gan1', 'Primera sangre', 'Cierra una operación en ganancia', gan.length, 1, 'Trading'], ['short', 'Del otro lado', 'Cierra un short en Futures', cortos, 1, 'Trading'], ['metodo', 'Método probado', 'Factor de beneficio mayor que 1.5 con 20 operaciones', ops.length >= 20 && fb > 1.5 ? 1 : 0, 1, 'Trading'],
-      ['sl1', 'Con cinturón', 'Cierra una operación que tenía Stop Loss', conSL, 1, 'Disciplina'], ['sl20', 'Guardián del capital', 'Cierra 20 operaciones con Stop Loss', conSL, 20, 'Disciplina'], ['fut', 'Licencia de futuros', 'Aprueba el cuestionario de futuros', St.aj.quizFut ? 1 : 0, 1, 'Disciplina'], ['canje', 'Alquimista', 'Cambia tu BloodCoin por primera vez', (G().canje || 0) > 0 ? 1 : 0, 1, 'Disciplina'],
-      ['r3', 'Tres noches', 'Racha de 3 días', r, 3, 'Constancia'], ['r7', 'Semana inmortal', 'Racha de 7 días', r, 7, 'Constancia'], ['r30', 'Luna llena', 'Racha de 30 días', r, 30, 'Constancia'], ['reto5', 'Memoria fresca', 'Completa 5 retos del día', retos, 5, 'Constancia'], ['reto30', 'Memoria eterna', 'Completa 30 retos del día', retos, 30, 'Constancia'],
-      ['noble', 'Sangre noble', 'Alcanza el rango Noble', liga, 3, 'Rangos'], ['conde', 'Título de Conde', 'Alcanza el rango Conde', liga, 5, 'Rangos'], ['principe', 'Príncipe de la noche', 'Alcanza el rango Príncipe', liga, 7, 'Rangos'], ['primi', 'Primigenio', 'Alcanza el rango más alto', liga, 9, 'Rangos']
-    ];
-    return L.map(function (x) { return [x[1], x[2], x[3] >= x[4], x[5], Math.min(x[3], x[4]), x[4], x[0]]; });
+  /* Iconos de logros (24x24, trazo blanco) */
+  var LGI = {
+    libro: '<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5A1.5 1.5 0 0 1 4 17.5zM20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5-.7 1.5-1.5z"/>',
+    play: '<circle cx="12" cy="12" r="8.5"/><path d="M10 8.5l6 3.5-6 3.5z" fill="currentColor"/>',
+    vela: '<path d="M8 3v4M8 15v6M16 5v3M16 17v3"/><rect x="5.5" y="7" width="5" height="8" rx="1"/><rect x="13.5" y="8" width="5" height="9" rx="1" fill="currentColor"/>',
+    gota: '<path d="M12 3c4 5.5 6 8.6 6 11.5a6 6 0 0 1-12 0C6 11.6 8 8.5 12 3z"/>',
+    escudo: '<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12l2.2 2.2 4.4-4.6"/>',
+    llama: '<path d="M12 3c1 3.5 5 5.4 5 10a5 5 0 0 1-10 0c0-2.4 1.2-3.8 2.4-5 .2 1.6.9 2.6 2 3 0-3 .2-5.6.6-8z"/>',
+    luna: '<path d="M19 14.5A8 8 0 1 1 9.5 5a6.5 6.5 0 0 0 9.5 9.5z"/>',
+    corona: '<path d="M4 18h16M5 18L3.5 8l5 4L12 5l3.5 7 5-4L19 18z"/>',
+    murc: '<path d="M12 9c-1 0-1.6-1.4-1.6-1.4L9.6 9C7 7.6 4.2 8 2 10c2 0 3 1.4 3 3 1.4-1 3-1 4 .5.6-1 1.8-1.4 3-1.4s2.4.4 3 1.4c1-1.5 2.6-1.5 4-.5 0-1.6 1-3 3-3-2.2-2-5-2.4-7.6-1l-.8-1.4S13 9 12 9z" fill="currentColor"/>',
+    colm: '<path d="M4 7c2.5 1.5 5.2 2.2 8 2.2S17.5 8.5 20 7"/><path d="M8 8.6l1.4 7 1.4-6.6M13.2 9l1.4 6.6 1.4-7" fill="currentColor"/>',
+    copa: '<path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4.5c0 2.6 1.4 4 3 4M17 6h2.5c0 2.6-1.4 4-3 4M12 13v4M8.5 20h7M10 17h4v3h-4z"/>',
+    reloj: '<path d="M6.5 3h11M6.5 21h11M7.5 3c0 5 4.5 6 4.5 9s-4.5 4-4.5 9M16.5 3c0 5-4.5 6-4.5 9s4.5 4 4.5 9"/>',
+    diana: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+    baja: '<path d="M3 6l6 6 4-4 8 8M15 16h6v-6"/>',
+    calav: '<path d="M12 3a7.5 7.5 0 0 0-7.5 7.5c0 2.6 1.3 4.3 3 5.2V19h9v-3.3c1.7-.9 3-2.6 3-5.2A7.5 7.5 0 0 0 12 3z"/><circle cx="9" cy="11" r="1.6" fill="currentColor"/><circle cx="15" cy="11" r="1.6" fill="currentColor"/><path d="M10.5 19v-2M13.5 19v-2"/>',
+    ataud: '<path d="M9 2.5h6l3 5-3 14H9L6 7.5z"/><path d="M12 7v7M9.8 9.5h4.4"/>',
+    moneda: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5c2 2.8 3 4.3 3 5.6a3 3 0 0 1-6 0c0-1.3 1-2.8 3-5.6z" fill="currentColor"/>',
+    rayo: '<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/>',
+    cerebro: '<path d="M9 4.5a3 3 0 0 0-3 3 3 3 0 0 0-1.5 5.4A3 3 0 0 0 9 18.5h.5V4.6zM15 4.5a3 3 0 0 1 3 3 3 3 0 0 1 1.5 5.4 3 3 0 0 1-4.5 5.6h-.5V4.6z"/>'
+  };
+  function medalla(ico, rew, on, t) {
+    var tier = rew > 250 ? 'sangre' : rew > 100 ? 'oro' : rew > 30 ? 'plata' : 'bronce';
+    return '<span class="md md-' + tier + (on ? ' on' : '') + '" style="width:' + t + 'px;height:' + t + 'px"><svg viewBox="0 0 24 24" width="' + Math.round(t * .55) + '" height="' + Math.round(t * .55) + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (LGI[ico] || LGI.copa) + '</svg></span>';
   }
-  /* Da 15 puntos la primera vez que se consigue cada logro. */
+  /* Logros: [nombre, descripción, conseguido, categoría, progreso, meta, id, BloodCoin, icono] */
+  function logros() {
+    var St = S(), a = A(), lec = Object.keys(St.lec).length, tot = a.todasLec().length, r = racha(), mods = C.MODULOS.filter(function (m) { return a.modHecho(m.id); }).length, nM = C.MODULOS.length, cl = Object.keys(G().clases || {}).length, totCl = window.Clases ? window.Clases.lista.length : 47, ops = [], liga = nivelDe(xpTotal()).liga, retos = Object.keys(G().reto).length;
+    a.ORDEN.forEach(function (k) { St.cu[k].hist.forEach(function (x) { ops.push(x); }); });
+    ops.sort(function (x, y) { return (x.msC || x.tC || 0) - (y.msC || y.tC || 0); });
+    var gan = ops.filter(function (x) { return x.pnl > 0; }), conSL = ops.filter(function (x) { return x.rp != null; }).length, sum = function (l) { return l.reduce(function (t, x) { return t + Math.abs(x.pnl); }, 0); }, per = sum(ops.filter(function (x) { return x.pnl < 0; })), fb = per ? sum(gan) / per : gan.length ? 9 : 0, cortos = ops.filter(function (x) { return x.dir < 0; }).length;
+    var rachaG = 0, rg = 0; ops.forEach(function (x) { rg = x.pnl > 0 ? rg + 1 : 0; rachaG = Math.max(rachaG, rg); });
+    var fut = St.cu.futuros ? St.cu.futuros.hist.length : 0, fond = St.cu.fondeo && St.cu.fondeo.fase === 'aprobado' ? 1 : 0, eqS = a.equidad ? (a.equidad('spot') - a.CU.spot.ini - (St.cu.spot.tr || 0)) / a.CU.spot.ini * 100 : 0;
+    var L = [
+      ['lec1', 'Primera mordida', 'Completa tu primera lección', lec, 1, 'Academia', 20, 'gota'], ['lec5', 'Sed de saber', 'Completa 5 lecciones', lec, 5, 'Academia', 30, 'libro'], ['lec10', 'Lector nocturno', 'Completa 10 lecciones', lec, 10, 'Academia', 50, 'libro'], ['lec20', 'Biblioteca de la cripta', 'Completa 20 lecciones', lec, 20, 'Academia', 80, 'libro'], ['lecmed', 'Medio camino', 'Completa la mitad de las lecciones', lec, Math.ceil(tot / 2), 'Academia', 100, 'luna'], ['lectot', 'Erudito inmortal', 'Completa todas las lecciones', lec, tot, 'Academia', 300, 'cerebro'],
+      ['mod1', 'Módulo cerrado', 'Termina un módulo completo', mods, 1, 'Academia', 40, 'ataud'], ['mod3', 'Tres sellos', 'Termina 3 módulos', mods, 3, 'Academia', 80, 'ataud'], ['mod5', 'Llave de Spot', 'Termina los primeros 5 módulos', mods, 5, 'Academia', 120, 'escudo'], ['mod8', 'Archivista', 'Termina 8 módulos', mods, 8, 'Academia', 160, 'ataud'], ['modtot', 'Maestro de los sellos', 'Termina todos los módulos', mods, nM, 'Academia', 300, 'corona'],
+      ['cl1', 'Primera clase del Conde', 'Aprueba tu primera clase en video', cl, 1, 'Clases', 30, 'play'], ['cl3', 'Oyente fiel', 'Aprueba 3 clases', cl, 3, 'Clases', 40, 'play'], ['cl5', 'Alumno de la noche', 'Aprueba 5 clases', cl, 5, 'Clases', 60, 'play'], ['cl10', 'Diez noches en vela', 'Aprueba 10 clases', cl, 10, 'Clases', 100, 'luna'], ['cl15', 'Discípulo', 'Aprueba 15 clases', cl, 15, 'Clases', 120, 'murc'], ['cl20', 'Aprendiz de sangre', 'Aprueba 20 clases', cl, 20, 'Clases', 150, 'gota'], ['cl30', 'Heredero', 'Aprueba 30 clases', cl, 30, 'Clases', 200, 'colm'], ['cl40', 'Casi inmortal', 'Aprueba 40 clases', cl, 40, 'Clases', 250, 'calav'], ['clall', 'Maestro de la cripta', 'Aprueba todas las clases', cl, totCl, 'Clases', 500, 'corona'],
+      ['op1', 'Primer pacto', 'Cierra tu primera operación', ops.length, 1, 'Trading', 20, 'vela'], ['op5', 'Cazador novato', 'Cierra 5 operaciones', ops.length, 5, 'Trading', 30, 'vela'], ['op10', 'Cazador activo', 'Cierra 10 operaciones', ops.length, 10, 'Trading', 50, 'vela'], ['op25', 'Merodeador', 'Cierra 25 operaciones', ops.length, 25, 'Trading', 80, 'vela'], ['op50', 'Veterano de mil noches', 'Cierra 50 operaciones', ops.length, 50, 'Trading', 120, 'reloj'], ['op100', 'Centenario', 'Cierra 100 operaciones', ops.length, 100, 'Trading', 200, 'reloj'],
+      ['gan1', 'Primera sangre', 'Cierra una operación en ganancia', gan.length, 1, 'Trading', 25, 'gota'], ['gan10', 'Diez presas', 'Cierra 10 operaciones en ganancia', gan.length, 10, 'Trading', 60, 'colm'], ['gan25', 'Depredador', 'Cierra 25 operaciones en ganancia', gan.length, 25, 'Trading', 120, 'colm'], ['rg3', 'Noche redonda', 'Gana 3 operaciones seguidas', rachaG, 3, 'Trading', 60, 'rayo'],
+      ['short', 'Del otro lado', 'Cierra un short', cortos, 1, 'Trading', 40, 'baja'], ['fut5', 'Alas de murciélago', 'Cierra 5 operaciones en Futures', fut, 5, 'Trading', 80, 'murc'], ['spot10', 'Capital que crece', 'Lleva tu cuenta Spot a +10%', eqS >= 10 ? 1 : 0, 1, 'Trading', 200, 'moneda'], ['metodo', 'Método probado', 'Factor de beneficio mayor que 1.5 con 20 operaciones', ops.length >= 20 && fb > 1.5 ? 1 : 0, 1, 'Trading', 250, 'diana'], ['fondeo', 'Cuenta fondeada', 'Aprueba el reto de fondeo', fond, 1, 'Trading', 400, 'copa'],
+      ['sl1', 'Con cinturón', 'Cierra una operación que tenía Stop Loss', conSL, 1, 'Disciplina', 20, 'escudo'], ['sl10', 'Prudente', 'Cierra 10 operaciones con Stop Loss', conSL, 10, 'Disciplina', 60, 'escudo'], ['sl20', 'Guardián del capital', 'Cierra 20 operaciones con Stop Loss', conSL, 20, 'Disciplina', 100, 'escudo'], ['sl50', 'Muralla de la cripta', 'Cierra 50 operaciones con Stop Loss', conSL, 50, 'Disciplina', 200, 'escudo'], ['fut', 'Licencia de futuros', 'Aprueba el cuestionario de futuros', St.aj.quizFut ? 1 : 0, 1, 'Disciplina', 100, 'cerebro'], ['canje', 'Alquimista', 'Cambia tu BloodCoin por primera vez', (G().canje || 0) > 0 ? 1 : 0, 1, 'Disciplina', 20, 'moneda'],
+      ['r3', 'Tres noches', 'Racha de 3 días', r, 3, 'Constancia', 30, 'llama'], ['r7', 'Semana inmortal', 'Racha de 7 días', r, 7, 'Constancia', 80, 'llama'], ['r14', 'Dos lunas', 'Racha de 14 días', r, 14, 'Constancia', 150, 'luna'], ['r30', 'Luna llena', 'Racha de 30 días', r, 30, 'Constancia', 300, 'luna'], ['r60', 'Noche eterna', 'Racha de 60 días', r, 60, 'Constancia', 500, 'calav'],
+      ['reto1', 'Primer reto', 'Completa un reto del día', retos, 1, 'Constancia', 15, 'rayo'], ['reto5', 'Memoria fresca', 'Completa 5 retos del día', retos, 5, 'Constancia', 40, 'rayo'], ['reto15', 'Memoria de vampiro', 'Completa 15 retos del día', retos, 15, 'Constancia', 80, 'cerebro'], ['reto30', 'Memoria eterna', 'Completa 30 retos del día', retos, 30, 'Constancia', 150, 'cerebro'], ['reto60', 'Oráculo', 'Completa 60 retos del día', retos, 60, 'Constancia', 250, 'cerebro'],
+      ['acolito', 'Acólito', 'Alcanza el rango Acólito', liga, 1, 'Rangos', 30, 'gota'], ['cazador', 'Cazador', 'Alcanza el rango Cazador', liga, 2, 'Rangos', 50, 'murc'], ['noble', 'Sangre noble', 'Alcanza el rango Noble', liga, 3, 'Rangos', 80, 'gota'], ['baron', 'Barón', 'Alcanza el rango Barón', liga, 4, 'Rangos', 120, 'escudo'], ['conde', 'Título de Conde', 'Alcanza el rango Conde', liga, 5, 'Rangos', 160, 'colm'], ['duque', 'Duque', 'Alcanza el rango Duque', liga, 6, 'Rangos', 200, 'corona'], ['principe', 'Príncipe de la noche', 'Alcanza el rango Príncipe', liga, 7, 'Rangos', 250, 'corona'], ['antiguo', 'Antiguo', 'Alcanza el rango Antiguo', liga, 8, 'Rangos', 300, 'calav'], ['primi', 'Primigenio', 'Alcanza el rango más alto', liga, 9, 'Rangos', 500, 'corona']
+    ];
+    return L.map(function (x) { return [x[1], x[2], x[3] >= x[4], x[5], Math.min(x[3], x[4]), x[4], x[0], x[6], x[7]]; });
+  }
+  /* Cada logro paga su BloodCoin una sola vez. No suma XP: el rango solo sube estudiando. */
   var revisando = false;
   function revisarLogros() {
     if (revisando || !S().perfil) return; revisando = true;
-    try { var g = G(), ya = g.logros || (g.logros = {}), nuevos = logros().filter(function (x) { return x[2] && !ya[x[6]]; }), primera = !Object.keys(ya).length;
-      nuevos.forEach(function (x) { ya[x[6]] = Date.now(); });
-      if (nuevos.length && !primera) nuevos.forEach(function (x, i) { setTimeout(function () { premio(15, 'Logro: ' + x[0], null); }, 900 * i + 400); });
-      if (nuevos.length) A().guardar(); } finally { revisando = false; }
+    try { var g = G(), ya = g.logros || (g.logros = {}), pag = g.lgPag || (g.lgPag = {}), nuevos = logros().filter(function (x) { return x[2] && !pag[x[6]]; }), tot = 0;
+      nuevos.forEach(function (x) { pag[x[6]] = ya[x[6]] = ya[x[6]] || Date.now(); tot += x[7]; });
+      if (nuevos.length) { g.bonus = (g.bonus || 0) + tot; A().guardar(); confeti(null); A().toast(nuevos.length === 1 ? 'Logro: ' + nuevos[0][0] + ' · +' + tot + ' BLD' : nuevos.length + ' logros nuevos · +' + tot + ' BLD', 'ok'); pintarDer(); }
+    } finally { revisando = false; }
   }
+
 
 
   /* ---------- Cabecera y menús ---------- */
@@ -145,6 +179,7 @@
   function accion(v) {
     var a = A(); if (cerrado()) return registro(true);
     if (v === '@reto') return retoDia(); if (v === '@cartas') return tarjetas(); if (v === '@quiz') return quizFut(); if (v === '@transfer') return transferir(); if (v === '@canje') return canjear(); if (v === '@clases') { a.ir('academia'); return setTimeout(function () { var e = $('#clTira'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 250); }
+    if (v === 'academia') { var bq = $('#bloqueo'); if (bq) bq.remove(); return a.ir('academia'); }
     if (v === '@sim') { a.cambiarModo('sim'); return a.ir('simulador'); }
     if (v === '@tour') { if (S().modo !== 'real') a.cambiarModo('real'); a.ir('spot'); return setTimeout(function () { var b = $('#tTut'); if (b) b.click(); }, 600); }
     if (a.CU[v] && S().modo !== 'real') a.cambiarModo('real');
@@ -162,23 +197,39 @@
     var nv = nivelDe(xpTotal()), r = racha();
     el.innerHTML = '<button type="button" class="chip-xp" data-acc="inicio" title="Tu liga y tu experiencia">' + emblema(nv, 18) + '<b>' + nv.nom + '</b><span>' + xpTotal() + ' XP</span></button><button type="button" class="chip-xp chip-pts" data-acc="canje" title="Tu BloodCoin: cámbialo por USDT o cripto">' + bld(16) + '<b>' + puntos() + '</b><span>BLD</span></button><span class="chip-racha' + (r ? ' on' : '') + '" title="Días seguidos aprendiendo">' + ic('llama', 14) + '<b>' + r + '</b></span><button type="button" class="top-ic" data-acc="cartera" aria-label="Cartera" title="Cartera">' + ic('cartera', 20) + '</button><button type="button" class="avatar av-v" data-acc="perfil" aria-label="Tu perfil" aria-haspopup="menu" title="' + esc(window.Vamp ? window.Vamp.nombre(avNum(p)) : '') + '">' + avSvg(p, 34) + '</button>';
   }
+  /* Spot se abre al terminar los módulos 1 a 5; Futures y fondeo, con riesgo y futuros. Se puede mirar, pero no tocar. */
+  var MOD_SPOT = ['m1', 'm2', 'm3', 'm4', 'm5'], tBloq = null;
+  function spotAbierto() { var a = A(); return MOD_SPOT.every(function (m) { return a.modHecho(m); }); }
+  function bloqueo() {
+    var a = A(), el = $('#bloqueo'), k = S().aj.cu, en = a.vista() === 'simulador' && !cerrado(), lock = en && (k === 'spot' ? !spotAbierto() : !a.avanzadoAbierto());
+    if (!lock) { if (el) el.remove(); return; }
+    var mods = k === 'spot' ? MOD_SPOT : ['m8', 'm11'], lecs = [], hechas = 0;
+    C.MODULOS.forEach(function (m) { if (mods.indexOf(m.id) >= 0) m.lecciones.forEach(function (l) { lecs.push(l); if (S().lec[l.id]) hechas++; }); });
+    var nom = k === 'spot' ? 'Spot' : a.CU[k].nombre, firma = k + hechas;
+    if (el && el.dataset.f === firma) return; if (!el) { el = document.createElement('div'); el.id = 'bloqueo'; el.className = 'bloqueo'; document.body.appendChild(el); }
+    el.dataset.f = firma;
+    el.innerHTML = '<div class="bq-card">' + ic('candado', 34) + '<h2>' + esc(nom) + ' está sellado</h2><p>' + (k === 'spot' ? 'Termina los módulos <b>1 a 5</b> de la academia para abrirlo y recibir tu capital de <b>1,000 USDT</b>.' : 'Termina los módulos <b>Gestión del riesgo</b> y <b>Futuros, forex y fondeo</b>, o aprueba el cuestionario de futuros, para operar hasta <b>150x</b>.') + '</p>' +
+      '<div class="bq-bar"><i style="width:' + Math.round(hechas / Math.max(1, lecs.length) * 100) + '%"></i></div><p class="nota">' + hechas + ' de ' + lecs.length + ' lecciones</p><div class="bq-acc"><button type="button" class="btn btn-acento" data-sitio="academia">Ir a aprender</button>' + (k !== 'spot' ? '<button type="button" class="btn" data-sitio="@quiz">Cuestionario</button>' : '') + '</div></div>';
+  }
   function nav(h) {
     var cu = S().aj.cu, grupo = h === 'simulador' ? (cu === 'spot' || S().modo !== 'real' ? 'trade' : 'futuros') : (h === 'academia' || h === 'glosario' || h === 'diario') ? 'aprender' : h;
     $$('#nav [data-menu], #nav a').forEach(function (b) { b.classList.toggle('activo', (b.dataset.menu || (b.getAttribute('href') || '').slice(1)) === grupo); });
     document.documentElement.classList.toggle('en-portada', h === 'bienvenida');
+    if (NB.user && !S().perfil) perfilAuto();
     if (h !== 'bienvenida') revisarLogros();
-    pintarDer();
+    pintarDer(); bloqueo(); clearInterval(tBloq); if (h === 'simulador') tBloq = setInterval(bloqueo, 800);
+    if (h === 'academia' && !cerrado()) setTimeout(preguntas, 300);
   }
+  function verTops() { if (cerrado()) return registro(true); A().ir('inicio'); setTimeout(function () { var e = $('#topPanel'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300); }
   function eventosCab() {
-    $('#nav').addEventListener('click', function (e) { var b = e.target.closest('[data-menu]'); if (b) abrirMenu(b); });
+    $('#nav').addEventListener('click', function (e) { var t = e.target.closest('[data-tops]'); if (t) return verTops(); var b = e.target.closest('[data-menu]'); if (b) abrirMenu(b); });
     $('#navDer').addEventListener('click', function (e) {
       var b = e.target.closest('[data-acc]'); if (!b) return; var a = b.dataset.acc;
       if (a === 'registro' || a === 'entrar') return registro(a === 'entrar');
       if (a === 'inicio') return A().ir('inicio'); if (a === 'cartera') return A().ir('cartera'); if (a === 'canje') return canjear();
-      var it = [{ v: 'inicio', t: 'Mi progreso' }, { v: 'tops', t: 'Clasificación' }, { v: 'cartera', t: 'Cartera' }, { v: 'editar', t: 'Editar perfil' }, { sep: 1 }];
+      var it = [{ v: 'inicio', t: 'Mi progreso' }, { v: 'editar', t: 'Editar perfil' }, { sep: 1 }];
       if (NB.activa && !NB.user) it.push({ v: 'cuenta', t: 'Crear cuenta o iniciar sesión', d: 'Para tener tu progreso en cualquier dispositivo.' }, { sep: 1 });
       if (NB.user && !NB.user.verificado) it.push({ v: 'verif', t: 'Reenviar correo de verificación' });
-      it.push({ v: 'exp', t: 'Guardar copia de mi progreso', d: 'Descarga un archivo con todo tu avance.' }, { v: 'imp', t: 'Cargar una copia' }, { sep: 1 });
       if (NB.user) it.push({ v: 'salir', t: 'Cerrar sesión' }, { v: 'borrar', t: 'Eliminar mi cuenta' }); else it.push({ v: 'salir', t: 'Cerrar perfil en este navegador' });
       U.menu(b, it, { alinear: 'der', clase: 'bx-menu-g', titulo: esc(NB.user ? NB.user.email : (S().perfil || {}).n || ''), alElegir: function (v) {
         if (v === 'inicio' || v === 'cartera') A().ir(v); else if (v === 'tops') { A().ir('inicio'); setTimeout(function () { var e = $('#topPanel'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300); } else if (v === 'editar') perfilLocal(); else if (v === 'cuenta') cuenta(); else if (v === 'verif') NB.reenviar().then(function () { A().toast('Te enviamos el correo de verificación.', 'ok'); }, function (e) { A().toast(NB.texto(e), 'mal'); }); else if (v === 'exp') exportar(); else if (v === 'imp') importar(); else if (v === 'borrar') borrarCuenta(); else salir();
@@ -194,15 +245,15 @@
   var COLS = ['#b3261e', '#f0b90b', '#2ebd85', '#4c9aff', '#9a7bf7', '#f159b5'];
   /* Con cuentas activas, SuPro solo se usa con sesión iniciada. Mientras Firebase responde, se confía en que quien ya sincronizó sigue dentro. */
   function cerrado() { return NB.activa && !NB.user && !(!NB.lista && S().nube); }
-  function registro(entrar) { if (!NB.activa || NB.user) return perfilLocal(entrar); if (NB.error === 'red') return A().toast('No se pudo conectar con el servicio de cuentas. Revisa tu conexión y recarga la página.', 'mal'); cuenta(entrar); }
+  function registro(entrar) { if (NB.user) { perfilAuto(); pintarDer(); if (A().vista() === 'bienvenida') A().ir('inicio'); return; } if (!NB.activa) return perfilLocal(entrar); if (NB.error === 'red') return A().toast('No se pudo conectar con el servicio de cuentas. Revisa tu conexión y recarga la página.', 'mal'); cuenta(entrar); }
   function perfilLocal(entrar) {
     var p = S().perfil || {}, nuevo = !S().perfil; if (NB.user) { entrar = false; if (!p.n) p = { n: NB.user.nombre || '' }; }
     var avIni = p.av != null ? +p.av : (window.Vamp ? window.Vamp.azar() : 0);
     var op = function (n, l, v) { return l.map(function (x) { return '<label class="opc"><input type="radio" name="' + n + '" value="' + x[0] + '"' + (String(v) === String(x[0]) ? ' checked' : '') + '><span>' + x[1] + '</span></label>'; }).join(''); };
     var m = U.modal('<form class="reg" id="fReg" novalidate>' + (entrar ? '<p class="nota">' + (NB.activa ? 'Ahora mismo no se pudo conectar con el servicio de cuentas. Puedes seguir con un perfil guardado en este navegador y crear tu cuenta después, sin perder el progreso.' : 'Tu perfil se guarda en este navegador. Si ya tienes una copia de tu progreso, cárgala. Si no, crea un perfil.') + '</p><button type="button" class="btn ancho" id="rImp">Cargar una copia de mi progreso</button><p class="reg-o">o crea un perfil nuevo</p>' : '') +
       '<label class="campo"><span>¿Cómo te llamamos?</span><input id="rNom" maxlength="24" autocomplete="nickname" placeholder="Tu nombre o apodo" value="' + esc(p.n || '') + '"></label>' +
-      '<fieldset><legend>¿Cuánto sabes de inversión?</legend><div class="opcs">' + op('niv', [['0', 'Empiezo de cero'], ['1', 'Conozco lo básico'], ['2', 'Ya he operado']], p.niv == null ? 0 : p.niv) + '</div></fieldset>' +
-      '<fieldset><legend>Meta diaria</legend><div class="opcs">' + op('meta', [['20', 'Suave · 20 XP'], ['40', 'Normal · 40 XP'], ['60', 'Intensa · 60 XP']], p.meta || 40) + '</div></fieldset>' +
+      (p.niv == null ? '' : '<fieldset><legend>¿Cuánto sabes de inversión?</legend><div class="opcs">' + op('niv', [['0', 'Empiezo de cero'], ['1', 'Conozco lo básico'], ['2', 'Ya he operado']], p.niv == null ? 0 : p.niv) + '</div></fieldset>' +
+      '<fieldset><legend>Meta diaria</legend><div class="opcs">' + op('meta', [['20', 'Suave · 20 XP'], ['40', 'Normal · 40 XP'], ['60', 'Intensa · 60 XP']], p.meta || 40) + '</div></fieldset>') +
       '<label class="chk"><input type="checkbox" id="rPub"' + (p.pub === false ? '' : ' checked') + '> Mostrar mis métricas de trading en mi perfil público</label>' +
       (window.Vamp ? '<fieldset><legend>Tu vampiro <span class="nota" id="vNom">' + esc(window.Vamp.nombre(avIni)) + '</span></legend><div class="vgal">' + Array.apply(null, Array(window.Vamp.total)).map(function (_, i) { return '<label class="vop" title="' + esc(window.Vamp.nombre(i)) + '"><input type="radio" name="av" value="' + i + '"' + (i === avIni ? ' checked' : '') + ' aria-label="' + esc(window.Vamp.nombre(i)) + '">' + window.Vamp.svg(i, 48) + '</label>'; }).join('') + '</div></fieldset>' : '') +
       '<p class="nota">' + (NB.user ? 'Tu perfil y tu progreso se guardan en tu cuenta y te siguen a cualquier dispositivo.' : 'Sin correo ni contraseña. Tu perfil y tu progreso se guardan solo en este navegador; puedes descargar una copia desde tu avatar.') + '</p><button type="submit" class="btn btn-acento ancho">' + (nuevo ? 'Crear mi perfil' : 'Guardar') + '</button></form>', { titulo: NB.user ? 'Tu perfil' : nuevo ? 'Perfil en este navegador' : 'Tu perfil' });
@@ -212,7 +263,7 @@
     f.addEventListener('submit', function (e) {
       e.preventDefault(); var n = f.querySelector('#rNom').value.trim(); if (!n) { f.querySelector('#rNom').focus(); return A().toast('Escribe un nombre o apodo.', 'mal'); }
       var v = function (k) { var x = f.querySelector('input[name="' + k + '"]:checked'); return x ? x.value : ''; };
-      S().perfil = { n: n, niv: +v('niv'), meta: +v('meta') || 40, col: p.col || COLS[0], av: v('av') === '' ? avIni : +v('av'), pub: !!f.querySelector('#rPub').checked, ts: p.ts || Date.now() }; A().guardar(true); U.cerrarModal(); pintarDer();
+      S().perfil = { n: n, niv: v('niv') === '' ? p.niv : +v('niv'), meta: +v('meta') || p.meta || 40, col: p.col || COLS[0], av: v('av') === '' ? avIni : +v('av'), pub: !!f.querySelector('#rPub').checked, ts: p.ts || Date.now() }; A().guardar(true); U.cerrarModal(); pintarDer();
       if (nuevo) { A().toast('Listo, ' + n + '. Tu primera lección te espera.', 'ok'); if (A().vista() === 'bienvenida') A().ir('inicio'); else A().pintarVista(); confeti(null); } else A().pintarVista();
     });
   }
@@ -229,7 +280,7 @@
     var f = m.querySelector('#fCta'), q = function (s) { return f.querySelector(s); }, err = q('#cErr'), ok = q('#cOk');
     var pinta = function () { ok.textContent = modo === 'crear' ? 'Crear cuenta' : 'Iniciar sesión'; q('#cCambia').textContent = modo === 'crear' ? 'Ya tengo cuenta' : 'Crear una cuenta nueva'; q('#cOlvido').hidden = modo === 'crear'; q('#cClave').autocomplete = modo === 'crear' ? 'new-password' : 'current-password'; err.hidden = true; };
     var falla = function (e) { ok.disabled = false; q('#cGoogle').disabled = false; err.textContent = typeof e === 'string' ? e : NB.texto(e); err.hidden = false; };
-    var hecho = function (creada) { U.cerrarModal(); A().toast(creada ? 'Cuenta creada. Te enviamos un correo para verificarla.' : 'Sesión iniciada. Sincronizando tu progreso…', 'ok'); if (A().vista() === 'bienvenida') A().ir('inicio'); if (creada && !S().perfil) setTimeout(function () { perfilLocal(); }, 400); };
+    var hecho = function (creada) { U.cerrarModal(); A().toast(creada ? 'Cuenta creada. Te enviamos un correo para verificarla.' : 'Sesión iniciada. Sincronizando tu progreso…', 'ok'); if (A().vista() === 'bienvenida') A().ir('inicio'); perfilAuto(); pintarDer(); };
     pinta();
     f.addEventListener('submit', function (e) {
       e.preventDefault(); var c = q('#cCorreo').value.trim(), k = q('#cClave').value;
@@ -239,7 +290,7 @@
     f.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       if (b.id === 'cCambia') { modo = modo === 'crear' ? 'entrar' : 'crear'; pinta(); }
-      else if (b.id === 'cGoogle') { b.disabled = true; err.hidden = true; NB.google().then(function (r) { var nueva = false; try { nueva = r.user.metadata.creationTime === r.user.metadata.lastSignInTime; } catch (x) { } U.cerrarModal(); A().toast('Sesión iniciada con Google.', 'ok'); if (A().vista() === 'bienvenida') A().ir('inicio'); if (nueva && !S().perfil) setTimeout(function () { perfilLocal(); }, 400); }, falla); }
+      else if (b.id === 'cGoogle') { b.disabled = true; err.hidden = true; NB.google().then(function (r) { var nueva = false; try { nueva = r.user.metadata.creationTime === r.user.metadata.lastSignInTime; } catch (x) { } U.cerrarModal(); A().toast('Sesión iniciada con Google.', 'ok'); if (A().vista() === 'bienvenida') A().ir('inicio'); perfilAuto(); pintarDer(); }, falla); }
       else if (b.id === 'cOlvido') { var c = q('#cCorreo').value.trim(); if (!c) return falla('Escribe tu correo arriba y vuelve a tocar aquí.'); NB.recuperar(c).then(function () { err.hidden = true; A().toast('Si hay una cuenta con ese correo, te llegará un enlace para cambiar la contraseña.', 'ok'); }, falla); }
       else if (b.id === 'cSin') { U.cerrarModal(); perfilLocal(); }
     });
@@ -274,14 +325,14 @@
     var f = function (i, t, d, v) { return '<button type="button" class="lp-card" data-sitio="' + v + '">' + ic(i, 26) + '<h3>' + t + '</h3><p>' + d + '</p><span>Abrir ' + ic('flecha', 14) + '</span></button>'; };
     var CLS = window.Clases ? window.Clases.lista.length : 0, maxU = Math.floor((tot * 20 + CLS * 30 + a.misiones().length * 25 + 50) / TASA), top = nivelDe(1e9), ini = nivelDe(0);
     $('#v-bienvenida').innerHTML =
-      '<section class="lp-hero"><div class="lp-txt"><p class="lp-tag">' + ic('gema', 14) + ' Gratis · en español · sin depósitos</p><h1>Empieza con <em>1,000 USDT</em>.<br>Demuestra que sabes operar.</h1><p class="lp-sub">Opera Bitcoin, Ethereum y muchos pares más con precios reales de mercado, sin arriesgar un peso. Aprende con un profesor vampiro animado, sube de liga y gana <b>BloodCoin</b> por estudiar: cámbialo por USDT, BTC o la moneda que quieras.</p><div class="lp-cta">' + cta + '</div><ul class="lp-pts"><li>' + ic('check', 16) + (NB.activa ? 'Tu progreso en cualquier dispositivo' : 'Sin correo ni contraseña') + '</li><li>' + ic('check', 16) + 'Sin tarjeta ni depósitos</li><li>' + ic('check', 16) + 'Sin señales ni promesas de ganancia</li></ul></div>' +
+      '<section class="lp-hero"><div class="lp-txt"><h1>Aprende con un Conde.<br><em>Gánate tu capital.</em><br>Demuestra que sabes operar.</h1><p class="lp-sub">Clases en video, retos, rangos y logros. Lo que aprendes se convierte en <b>BloodCoin</b> y en capital para operar Bitcoin, Ethereum y muchos pares más con precios reales de mercado, sin arriesgar un peso.</p><div class="lp-cta">' + cta + '</div><ul class="lp-pts"><li>' + ic('check', 16) + (NB.activa ? 'Tu progreso en cualquier dispositivo' : 'Sin correo ni contraseña') + '</li><li>' + ic('check', 16) + 'Sin tarjeta ni depósitos</li><li>' + ic('check', 16) + 'Sin señales ni promesas de ganancia</li></ul></div>' +
       '<div class="lp-logo"><img id="lpImg" src="img/logo.jpg" width="420" height="420" alt="Emblema de SuPro: una gota roja dentro de un aro"></div></section>' +
       '<div class="lp-tira" id="lpTira" aria-hidden="true"></div>' +
-      '<section class="lp-ofertas"><button type="button" class="lp-of" data-sitio="spot"><small>Al entrar</small><b>1,000 USDT</b><span>en tu cuenta Spot para operar desde el primer minuto</span></button><button type="button" class="lp-of" data-sitio="@clases"><small>Por aprender</small><b class="lp-bld">' + bld(30) + 'BloodCoin</b><span>Gánalo con cada clase y cámbialo por USDT, BTC, ETH y más</span></button><button type="button" class="lp-of" data-sitio="futuros"><small>Futures</small><b>Hasta 150x</b><span>Long o short con el mismo apalancamiento máximo que los grandes exchanges</span></button><button type="button" class="lp-of" data-sitio="fondeo"><small>Reto de fondeo</small><b>10,000 USDT</b><span>Supera el reto: gana 8% sin romper las reglas de pérdida</span></button></section>' +
+      '<section class="lp-ofertas"><button type="button" class="lp-of" data-sitio="spot"><small>Desbloquea Spot</small><b>1,000 USDT</b><span>de capital para operar al terminar los primeros 5 módulos</span></button><button type="button" class="lp-of" data-sitio="@clases"><small>Por aprender</small><b class="lp-bld">' + bld(30) + 'BloodCoin</b><span>Gánalo con cada clase y cámbialo por USDT, BTC, ETH y más</span></button><button type="button" class="lp-of" data-sitio="futuros"><small>Futures</small><b>Hasta 150x</b><span>Long o short con el mismo apalancamiento máximo que los grandes exchanges</span></button><button type="button" class="lp-of" data-sitio="fondeo"><small>Reto de fondeo</small><b>10,000 USDT</b><span>Supera el reto: gana 8% sin romper las reglas de pérdida</span></button></section>' +
       '<section class="lp-sec lp-liga"><div><h2>De ' + ini.nom.split(' ')[0] + ' a ' + top.nom + '</h2><p class="lp-sub">Diez ligas con divisiones. Cada lección, cada clase y cada reto diario te suben. ¿Hasta dónde llegas?</p>' + cta + '</div>' + escalera(p ? nivelDe(xpTotal()) : { liga: -1 }) + '</section>' +
       '<section class="lp-sec"><h2>Aprende sin aburrirte</h2><div class="lp-cards">' + f('play', CLS + ' clases en video', 'El Conde Carmesí, tu profesor vampiro, explica con voz y ejemplos. Pregunta a mitad y examen al final.', '@clases') + f('libro', tot + ' lecciones cortas', 'Dinero, cripto, gráficos, riesgo y método. Cinco minutos cada una, con preguntas.', 'academia') + f('rayo', 'Retos y racha diaria', 'Tres preguntas al día y tarjetas de repaso para no perder la racha ni la liga.', '@reto') + f('fut', 'Tu rentabilidad, medida', 'Curva de resultados, acierto, caída máxima y calendario diario de tus operaciones.', 'cartera') + '</div></section>' +
       '<section class="lp-nums"><div><b>' + tot + '</b><span>lecciones con preguntas</span></div><div><b>' + CLS + '</b><span>clases animadas con voz</span></div><div><b>6</b><span>tipos de orden para practicar</span></div><div><b>150x</b><span>apalancamiento máximo en Futures</span></div></section>' +
-      '<section class="lp-sec"><h2>Cómo funciona</h2><ol class="lp-pasos"><li><b>1</b><h3>Entra y recibe tu saldo</h3><p>1,000 USDT en Spot. Nada que pagar, nada que depositar.</p></li><li><b>2</b><h3>Aprende y gana BloodCoin</h3><p>Clases, lecciones, retos y logros te dan BLD que cambias por USDT o cripto.</p></li><li><b>3</b><h3>Opera y mide tu resultado</h3><p>Precios reales, tu historial y tu curva de rentabilidad te dicen si tienes un método.</p></li></ol></section>' +
+      '<section class="lp-sec"><h2>Cómo funciona</h2><ol class="lp-pasos"><li><b>1</b><h3>Aprende con el Conde</h3><p>Clases con voz, preguntas y examen. Cada clase, lección y logro te da BloodCoin.</p></li><li><b>2</b><h3>Desbloquea tu capital</h3><p>Termina los primeros módulos y Spot se abre con 1,000 USDT. Más adelante, Futures hasta 150x.</p></li><li><b>3</b><h3>Opera y mide tu resultado</h3><p>Precios reales, tu historial y tu curva de rentabilidad te dicen si tienes un método.</p></li></ol></section>' +
       '<section class="lp-fin"><h2>La mayoría pierde por empezar con dinero real. Empieza aquí.</h2>' + cta + '</section>';
     tira();
     var im = $('#lpImg'), mov = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -352,8 +403,8 @@
     h += '<section class="panel"><h2>Tus cuentas de práctica</h2><div class="tiles">' + a.ORDEN.map(function (k) { var e = a.equidad(k), d = e - a.CU[k].ini - (St.cu[k].tr || 0); return '<button type="button" class="tile tile-b" data-sitio="' + k + '"><span>' + ['Spot', 'Futures', 'Reto de fondeo'][a.ORDEN.indexOf(k)] + '</span><b class="num">' + a.usd(e) + '</b><em class="num ' + a.cls(d) + '">' + a.sg(d) + '</em></button>'; }).join('') + '</div><p><button type="button" class="btn btn-min" data-ir="cartera">' + ic('cartera', 14) + ' Abrir la cartera</button></p><p class="nota">Fondos virtuales. Ninguna cuenta se conecta a un exchange real.</p></section></div>';
     h += '<section class="panel"><h2>Ligas <span class="nota">sube aprendiendo: lecciones, clases, retos y misiones</span></h2>' + escalera(nivelDe(xpTotal())) + '</section>';
     h += '<section class="panel" id="topPanel"><div class="ct-h"><h2>Clasificación <span class="nota">compite con otros aprendices</span></h2><div class="seg" id="topSeg">' + [['xp', 'Liga'], ['pct', 'Rentabilidad'], ['lec', 'Academia']].map(function (x) { return '<button type="button" data-top="' + x[0] + '" class="' + (topCampo === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div></div><div id="topLista" class="top-l"><p class="nota">Cargando…</p></div><p class="nota">Tu nombre de perfil, tu liga y tus números de práctica aparecen aquí para los demás usuarios. La rentabilidad es de fondos virtuales y exige al menos 5 operaciones cerradas.</p></section>'; setTimeout(tops, 0);
-    var cats = []; lg.forEach(function (x) { if (cats.indexOf(x[3]) < 0) cats.push(x[3]); });
-    h += '<section class="panel"><h2>Logros <span class="nota">' + lg.filter(function (x) { return x[2]; }).length + ' de ' + lg.length + ' · +15 BLD cada uno</span></h2>' + cats.map(function (c) { return '<h3 class="lg-cat">' + c + '</h3><div class="logros">' + lg.filter(function (x) { return x[3] === c; }).map(function (x) { return '<div class="logro' + (x[2] ? ' on' : '') + '" title="' + esc(x[1]) + '">' + ic(x[2] ? 'copa' : 'candado', 22) + '<b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small>' + (x[5] > 1 && !x[2] ? '<span class="lg-bar"><i style="width:' + Math.round(x[4] / x[5] * 100) + '%"></i></span><em class="lg-n">' + x[4] + ' / ' + x[5] + '</em>' : '') + '</div>'; }).join('') + '</div>'; }).join('') + '</section>';
+    var cats = []; lg.forEach(function (x) { if (cats.indexOf(x[3]) < 0) cats.push(x[3]); }); var lgOn = lg.filter(function (x) { return x[2]; }), lgBld = lgOn.reduce(function (t, x) { return t + x[7]; }, 0), lgTot = lg.reduce(function (t, x) { return t + x[7]; }, 0);
+    h += '<section class="panel" id="logrosPanel"><h2>Logros <span class="nota">' + lgOn.length + ' de ' + lg.length + ' · ' + lgBld + ' de ' + lgTot + ' BLD ganados</span></h2>' + cats.map(function (c) { return '<h3 class="lg-cat">' + c + '</h3><div class="logros">' + lg.filter(function (x) { return x[3] === c; }).map(function (x) { return '<div class="logro' + (x[2] ? ' on' : '') + '" title="' + esc(x[1]) + '">' + medalla(x[8], x[7], x[2], 46) + '<b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small><em class="lg-r">' + bld(12) + ' +' + x[7] + '</em>' + (x[5] > 1 && !x[2] ? '<span class="lg-bar"><i style="width:' + Math.round(x[4] / x[5] * 100) + '%"></i></span><em class="lg-n">' + x[4] + ' / ' + x[5] + '</em>' : '') + '</div>'; }).join('') + '</div>'; }).join('') + '</section>';
     h += '<div class="rej2"><section class="panel"><h2>Misiones de práctica <span class="nota">+25 BLD cada una</span></h2><ul class="check">' + mi.map(function (m) { return '<li class="' + (m[1] ? 'ok' : '') + '">' + m[0] + '</li>'; }).join('') + '</ul></section><section class="panel"><h2>¿Listo para evaluar dinero real?</h2><ul class="check">' + cr.map(function (c) { return '<li class="' + (c[1] ? 'ok' : '') + '">' + c[0] + ' <span class="num">' + c[2] + '</span></li>'; }).join('') + '</ul><p class="nota">Cumplir los cinco criterios no garantiza ganancias: solo indica que tienes un método probado con datos. Si algún día pasas a dinero real, que sea un monto pequeño que puedas perder completo, en Spot y sin apalancamiento.</p></section></div>';
     $('#v-inicio').innerHTML = h; registrarEq();
   }
@@ -497,10 +548,27 @@
 
   function pintar(h) { if (h === 'bienvenida') portada(); else cartera(); }
   eventosCab();
+  /* Al entrar con una cuenta, el perfil se crea solo: nombre de la cuenta y un vampiro al azar. */
+  function perfilAuto() {
+    if (!NB.user || S().perfil) return;
+    var n = String(NB.user.nombre || (NB.user.email || '').split('@')[0] || 'Aprendiz').trim().slice(0, 24);
+    S().perfil = { n: n, meta: 40, col: COLS[0], av: window.Vamp ? window.Vamp.azar() : 0, pub: true, auto: 1, ts: Date.now() }; A().guardar(true);
+  }
+  function preguntas() {
+    var p = S().perfil; if (!p || p.niv != null || $('#fPreg')) return;
+    var op = function (n, l, v) { return l.map(function (x) { return '<label class="opc"><input type="radio" name="' + n + '" value="' + x[0] + '"' + (String(v) === String(x[0]) ? ' checked' : '') + '><span>' + x[1] + '</span></label>'; }).join(''); };
+    var m = U.modal('<form class="reg" id="fPreg"><p class="nota">Dos preguntas rápidas para que el Conde sepa por dónde llevarte.</p><fieldset><legend>¿Cuánto sabes de inversión?</legend><div class="opcs">' + op('niv', [['0', 'Empiezo de cero'], ['1', 'Conozco lo básico'], ['2', 'Ya he operado']], 0) + '</div></fieldset>' +
+      '<fieldset><legend>Meta diaria</legend><div class="opcs">' + op('meta', [['20', 'Suave · 20 XP'], ['40', 'Normal · 40 XP'], ['60', 'Intensa · 60 XP']], p.meta || 40) + '</div></fieldset><button type="submit" class="btn btn-acento ancho">Empezar a aprender</button></form>', { titulo: 'Antes de empezar' });
+    var f = m.querySelector('#fPreg');
+    f.addEventListener('submit', function (e) { e.preventDefault(); var v = function (k) { var x = f.querySelector('input[name="' + k + '"]:checked'); return x ? +x.value : 0; }; p.niv = v('niv'); p.meta = v('meta') || 40; delete p.auto; A().guardar(true); U.cerrarModal(); pintarDer(); });
+  }
+  if (NB.activa) NB.alCambiar(function () {
+    if (NB.user) { perfilAuto(); var fc = $('#fCta'); if (fc) { U.cerrarModal(); A().toast('Sesión iniciada.', 'ok'); if (A().vista() === 'bienvenida') A().ir('inicio'); } }
+  });
   if (NB.activa) NB.alCambiar(function () { if (cerrado() && A().vista() !== 'bienvenida') A().pintarVista(); else { pintarDer(); if (A().vista() === 'bienvenida') portada(); } });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-ct],[data-cv],[data-rc],[data-rd]'); if (!b || !b.closest('#v-cartera')) return;
     if (b.dataset.ct) cTab = b.dataset.ct; else if (b.dataset.cv) cVista = b.dataset.cv; else if (b.dataset.rc) rCta = b.dataset.rc; else rDias = +b.dataset.rd; cartera();
   });
-  window.Sitio = { bld: bld, cerrado: cerrado, logros: logros, revisarLogros: revisarLogros, resumen: resumen, nav: nav, pintar: pintar, inicio: inicio, academia: academia, premio: premio, transferir: transferir, quizFut: quizFut, registro: registro, elegirProgreso: elegirProgreso, ronda: ronda, anillo: anillo, ic: ic, puntos: puntos, canjear: canjear };
+  window.Sitio = { bld: bld, spotAbierto: spotAbierto, medalla: medalla, cerrado: cerrado, logros: logros, revisarLogros: revisarLogros, resumen: resumen, nav: nav, pintar: pintar, inicio: inicio, academia: academia, premio: premio, transferir: transferir, quizFut: quizFut, registro: registro, elegirProgreso: elegirProgreso, ronda: ronda, anillo: anillo, ic: ic, puntos: puntos, canjear: canjear };
 })();

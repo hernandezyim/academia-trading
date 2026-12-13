@@ -384,7 +384,7 @@
     $('#tParS').addEventListener('click', function () { var b = $('#tVTabs [data-v="info"]'); if (b) b.click(); });
     $('#tTut').addEventListener('click', function () { $('#tTut').classList.remove('pista'); aj().tvisto = 1; U.menu($('#tTut'), ui.TOURS.map(function (t) { return { v: t.id, t: t.t, d: t.d }; }), { titulo: 'Tutoriales guiados', alinear: 'der', clase: 'bx-menu-g', alElegir: function (v) { ui.tour(v); } }); });
     $('#tMas').addEventListener('click', function () {
-      U.menu($('#tMas'), [{ v: 'sim', t: 'Práctica acelerada', d: 'Mercado simulado que avanzas tú, para practicar rápido.' }, { v: 'tema', t: U.temaActual() === 'light' ? 'Tema oscuro' : 'Tema claro' }, { v: 'diario', t: 'Abrir el diario de operaciones' }], { alinear: 'der', clase: 'bx-menu-g', alElegir: function (v) { if (v === 'sim') a.cambiarModo('sim'); else if (v === 'tema') U.tema(U.temaActual() === 'light' ? 'dark' : 'light'); else a.ir('diario'); } });
+      U.menu($('#tMas'), [{ v: 'sim', t: 'Práctica acelerada', d: 'Mercado simulado que avanzas tú, para practicar rápido.' }, { v: 'diario', t: 'Abrir el diario de operaciones' }], { alinear: 'der', clase: 'bx-menu-g', alElegir: function (v) { if (v === 'sim') a.cambiarModo('sim'); else if (v === 'tema') U.tema(U.temaActual() === 'light' ? 'dark' : 'light'); else a.ir('diario'); } });
     });
     $('#tLbInfo').addEventListener('click', function () { ui.tour('libro'); });
     $('#tLbModos').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; ui.lbModo = +b.dataset.m; $$('#tLbModos button').forEach(function (x) { x.classList.toggle('on', x === b); }); prevLb = null; ui.hov = null; pintarLibro(); });
