@@ -173,7 +173,7 @@
   /* ---------- Cabecera y menús ---------- */
   var MENUS = {
     aprender: [['Aprender', [['academia', 'libro', 'Academia', 'Lecciones cortas con preguntas, de cero a operar con método'], ['@clases', 'play', 'Clases en video', 'Profesores animados con voz, ejemplos y examen'], ['@reto', 'rayo', 'Reto del día', 'Tres preguntas para repasar lo que ya viste'], ['@cartas', 'cartas', 'Tarjetas de repaso', 'Empareja cada término con su definición'], ['@relampago', 'rayo', 'Relámpago', '60 segundos para acertar todas las que puedas'], ['@velas', 'fut', 'Lee las velas', 'Gráficos reales del pasado: ¿qué pasó después?']]], ['Consultar', [['glosario', 'abc', 'Glosario', 'Cada término explicado en una línea'], ['diario', 'diario', 'Diario de operaciones', 'Tus operaciones, tus notas y tus estadísticas'], ['@tour', 'quiz', 'Tutoriales guiados', 'Recorridos paso a paso por la terminal']]]],
-    trade: [['Basic', [['spot', 'spot', 'Spot', 'Compra y vende con precios reales y fondos virtuales'], ['@sim', 'reloj', 'Práctica acelerada', 'Mercado simulado que avanzas tú, para practicar rápido']]], ['Advanced', [['futuros', 'fut', 'Futures', 'Long y short con apalancamiento, en práctica'], ['fondeo', 'copa', 'Reto de fondeo', 'Simula el examen de una cuenta de fondeo']]]],
+    trade: [['Basic', [['spot', 'spot', 'Spot', 'Compra y vende con precios reales y fondos virtuales'], ['@sim', 'reloj', 'Práctica acelerada', 'Mercado simulado que avanzas tú, para practicar rápido']]], ['Advanced', [['futuros', 'fut', 'Futures', 'Long y short con apalancamiento, en práctica'], ['fondeo', 'copa', 'Reto de fondeo', 'Simula el examen de una cuenta de fondeo'], ['@quiz', 'quiz', 'Cuestionario de futuros', 'Apruébalo para desbloquear el apalancamiento'], ['@transfer', 'mover', 'Transfer', 'Mueve fondos virtuales entre Spot y Futures']]]],
     futuros: [['Futures', [['futuros', 'fut', 'USDⓈ-M Futures', 'Contratos perpetuos con apalancamiento, fondos virtuales'], ['fondeo', 'copa', 'Reto de fondeo', 'Gana 8% sin romper las reglas de pérdida'], ['@quiz', 'quiz', 'Cuestionario de futuros', 'Apruébalo para desbloquear el apalancamiento'], ['@transfer', 'mover', 'Transfer', 'Mueve fondos virtuales entre Spot y Futures']]]]
   };
   function accion(v) {
@@ -222,7 +222,7 @@
       '<div class="bq-bar"><i style="width:' + Math.round(hechas / Math.max(1, lecs.length) * 100) + '%"></i></div><p class="nota">' + hechas + ' de ' + lecs.length + ' lecciones</p><div class="bq-acc"><button type="button" class="btn btn-acento" data-sitio="academia">Ir a aprender</button>' + (k !== 'spot' ? '<button type="button" class="btn" data-sitio="@quiz">Cuestionario</button>' : '') + '</div></div>';
   }
   function nav(h) {
-    var cu = S().aj.cu, grupo = h === 'clasificacion' || h === 'noticias' ? h : h === 'simulador' ? (cu === 'spot' || S().modo !== 'real' ? 'trade' : 'futuros') : (h === 'academia' || h === 'glosario' || h === 'diario') ? 'aprender' : h;
+    var cu = S().aj.cu, grupo = h === 'clasificacion' || h === 'noticias' ? h : h === 'simulador' ? 'trade' : (h === 'academia' || h === 'glosario' || h === 'diario') ? 'aprender' : h;
     $$('#nav [data-menu], #nav a').forEach(function (b) { b.classList.toggle('activo', (b.dataset.menu || (b.getAttribute('href') || '').slice(1)) === grupo); });
     document.documentElement.classList.toggle('en-portada', h === 'bienvenida');
     if (NB.user && !S().perfil) perfilAuto();
@@ -359,10 +359,20 @@
     tira();
   }
   function tira() {
-    var el = $('#lpTira'); if (!el) return; var tk = window.TT && window.TT.tk, l = tk ? Object.keys(tk).filter(function (s) { return s.slice(-4) === 'USDT' && tk[s].q > 0; }).sort(function (x, y) { return tk[y].q - tk[x].q; }).slice(0, 14) : [];
-    if (!l.length) { if (A().vista() === 'bienvenida') setTimeout(tira, 2500); return; }
-    var uno = l.map(function (s) { var t = tk[s], c = (t.c / t.o - 1) * 100; return '<span><b>' + esc(s.slice(0, -4)) + '</b>' + window.TT.nf(t.c, window.TT.dp(s)) + '<em class="' + (c >= 0 ? 'sube' : 'baja') + '">' + (c >= 0 ? '+' : '−') + Math.abs(c).toFixed(2) + '%</em></span>'; }).join('');
-    el.innerHTML = '<div>' + uno + uno + '</div>'; if (A().vista() === 'bienvenida') setTimeout(tira, 8000);
+    var el = $('#lpTira'); if (!el) return; var tk = window.TT && window.TT.tk;
+    if (A().vista() !== 'bienvenida') return;
+    var cont = el.firstChild;
+    if (!cont || !cont.dataset.l) {
+      var l = tk ? Object.keys(tk).filter(function (s) { return s.slice(-4) === 'USDT' && tk[s].q > 0 && !/^(USDC|FDUSD|TUSD|USDP|DAI|EUR|BUSD)USDT$/.test(s); }).sort(function (x, y) { return tk[y].q - tk[x].q; }).slice(0, 14) : [];
+      if (!l.length) return setTimeout(tira, 1500);
+      var uno = l.map(function (s) { return '<span data-s="' + esc(s) + '"><b>' + esc(s.slice(0, -4)) + '</b><i></i><em></em></span>'; }).join('');
+      el.innerHTML = '<div data-l="' + l.join(',') + '" style="animation-duration:' + l.length * 5 + 's">' + uno + uno + '</div>'; cont = el.firstChild;
+    }
+    Array.prototype.forEach.call(cont.querySelectorAll('span[data-s]'), function (sp) {
+      var t = tk[sp.dataset.s]; if (!t) return; var c = (t.c / t.o - 1) * 100, txt = window.TT.nf(t.c, window.TT.dp(sp.dataset.s)), e = sp.lastChild, cl = c >= 0 ? 'sube' : 'baja', pc = (c >= 0 ? '+' : '−') + Math.abs(c).toFixed(2) + '%';
+      if (sp.children[1].textContent !== txt) sp.children[1].textContent = txt; if (e.textContent !== pc) e.textContent = pc; if (e.className !== cl) e.className = cl;
+    });
+    setTimeout(tira, 2000);
   }
 
   /* ---------- Panel de progreso (inicio) ---------- */
