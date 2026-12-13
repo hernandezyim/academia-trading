@@ -314,5 +314,32 @@
     return h;
   }
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-clase]'); if (b) abrir(b.dataset.clase); });
+  /* Las secciones 12 en adelante tenían solo clases en video. Cada clase genera aquí su lección escrita
+     (mismo contenido que narra el Conde, en texto) para que todas las secciones tengan lecciones. */
+  (function lecturas() {
+    var K = window.CONTENIDO; if (!K || !K.MODULOS) return;
+    var limpia = function (t, i, ult) {
+      t = String(t || '');
+      if (i === 0) { var b = t.search(/(^|[.!?] )Hoy /); if (b > 0) t = t.slice(b + 2); else { b = t.search(/aprendiz[.!] /i); if (b >= 0) t = t.slice(b + 10); } }
+      if (ult) { var n = t.search(/Nos vemos|Hasta la próxima|En la próxima clase/); if (n > 0) t = t.slice(0, n); }
+      return t.trim();
+    };
+    MODS_EXTRA.forEach(function (m) {
+      var l = CLASES.filter(function (c) { return c.mod === m.id; });
+      m.lecciones = l.map(function (c, k) {
+        var h = '', ant = '';
+        c.esc.forEach(function (e, i) {
+          var p = e.p || {}, ult = i === c.esc.length - 1, t = limpia(e.v, i, ult);
+          if (i === 0) { if (p.s) h += '<p><b>' + esc(p.s) + '.</b></p>'; return; }
+          if (ult && e.e === 'lista' && p.items) { h += '<h4>Resumen</h4><ul>' + p.items.map(function (x) { return '<li>' + esc(x[1]) + '</li>'; }).join('') + '</ul>'; return; }
+          if (i > 0 && p.t && p.t !== ant) { h += '<h4>' + esc(p.t) + '</h4>'; ant = p.t; }
+          if (t) h += '<p>' + esc(t) + '</p>';
+        });
+        return { id: m.id + 'l' + (k + 1), titulo: c.t, html: h, quiz: (c.quiz || []).slice(0, 2) };
+      });
+      if (m.lecciones.length) K.MODULOS.push(m);
+    });
+    for (var i = MODS_EXTRA.length - 1; i >= 0; i--) if (MODS_EXTRA[i].lecciones && MODS_EXTRA[i].lecciones.length) MODS_EXTRA.splice(i, 1);
+  })();
   window.Clases = { avatar: avatar, MODS_EXTRA: MODS_EXTRA, tira: tira, boton: boton, abrir: abrir, lista: CLASES, mods: mods, extra: extra, estado: estadoC, ordenadas: ordenadas, cerrar: cerrar, clave: clave, dibuja: function (s) { return E[s.e](s.p); } };
 })();

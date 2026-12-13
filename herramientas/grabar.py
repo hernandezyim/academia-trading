@@ -1,10 +1,10 @@
-"""Graba la voz del Conde Carmesí para todas las clases.
+"""Graba la voz natural del Conde (Andrew multilingüe, sin eco) para todas las clases.
 Uso: python grabar.py textos.json carpeta_voz   (textos.json lo genera volcar.js)
 Necesita edge-tts (pip) y ffmpeg. Borra los audios que ya no se usan."""
 import asyncio, json, os, subprocess, sys, tempfile
 import edge_tts
-VOZ, TONO, RITMO = 'es-DO-EmilioNeural', '-4Hz', '-5%'
-FILTRO = 'aecho=0.85:0.6:45|90:0.16|0.08,volume=3dB,alimiter=limit=0.95'
+VOZ, TONO, RITMO = 'en-US-AndrewMultilingualNeural', '+0Hz', '+0%'
+FILTRO = 'volume=2dB,alimiter=limit=0.95'
 src, dest = sys.argv[1], sys.argv[2]
 os.makedirs(dest, exist_ok=True)
 T = json.load(open(src))

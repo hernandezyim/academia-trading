@@ -279,7 +279,7 @@
       var hechas = m.lecciones.filter(function (l) { return S.lec[l.id]; }).length;
       h += '<section class="panel mod"><header><span class="chip">' + esc(m.nivel) + '</span><h2>' + (i + 1) + '. ' + esc(m.titulo) + '</h2><p>' + esc(m.resumen) + '</p><span class="num cuenta">' + hechas + '/' + m.lecciones.length + '</span></header><ol>';
       m.lecciones.forEach(function (l) { h += '<li><button class="lec ' + (S.lec[l.id] ? 'ok' : '') + '" data-lec="' + l.id + '">' + esc(l.titulo) + '</button></li>'; });
-      h += '</ol><div class="repaso"><label for="rep-' + m.id + '"><b>Repaso con tus palabras.</b> ' + esc(C.REPASOS[m.id]) + '</label><textarea id="rep-' + m.id + '" data-rep="' + m.id + '" rows="3" placeholder="Escríbelo aquí. Luego puedes copiarlo y pegárselo a Claude para que te lo corrija.">' + esc(S.rep[m.id] || '') + '</textarea><button class="btn btn-min" data-copiar="' + m.id + '">Copiar para Claude</button></div></section>';
+      h += '</ol></section>';
     });
     el.innerHTML = h + '</div>';
   }

@@ -278,3 +278,5 @@ html:not(.bx-on) .bx-pie { display: none; }
 .bx-uno .bx-conbbo .bx-bbo { background: var(--panel2); border-color: transparent; } .bx-uno .bx-conbbo .bx-bbo:hover { border-color: var(--acento-h); }
 .bx-ult b, .bx-mid, .bx-mid b { background: none !important; }
 .bx .bx-st:not(.on) { color: var(--suave); } .bx .bx-st:not(.on):hover { color: var(--tinta); }
+/* Favoritos en rojo Vampex */
+.bx .bx-st.on, .bx-cab > .bx-st.on, .bx-st.on { color: #e0242f; } .bx-st.on .st-p { fill: currentColor; }

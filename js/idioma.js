@@ -2,7 +2,7 @@
    Traduce los textos de la interfaz (menús, terminal, botones). Las lecciones y clases quedan en español. */
 (function () {
   var D = [
-    ['Games', 'Juegos'], ['More', 'Más'], ['Tools', 'Herramientas'], ['Help', 'Ayuda'], ['Every day', 'Cada día'], ['Weekly leagues', 'Ligas semanales'], ['Redeem BloodCoin', 'Canjear BloodCoin'], ['Pattern hunt', 'Caza el patrón'], ['Read the candles', 'Lee las velas'], ['Review cards', 'Tarjetas de repaso'], ['Daily challenge', 'Reto del día'], ['Trading journal', 'Diario de operaciones'], ['Glossary', 'Glosario'], ['Guided tours', 'Tutoriales guiados'], 
+    ['Terms and conditions', 'Términos y condiciones'], ['Privacy policy', 'Política de privacidad'], ['Legal notice', 'Aviso legal'], ['Games', 'Juegos'], ['More', 'Más'], ['Tools', 'Herramientas'], ['Help', 'Ayuda'], ['Every day', 'Cada día'], ['Weekly leagues', 'Ligas semanales'], ['Redeem BloodCoin', 'Canjear BloodCoin'], ['Pattern hunt', 'Caza el patrón'], ['Read the candles', 'Lee las velas'], ['Review cards', 'Tarjetas de repaso'], ['Daily challenge', 'Reto del día'], ['Trading journal', 'Diario de operaciones'], ['Glossary', 'Glosario'], ['Guided tours', 'Tutoriales guiados'], 
     // Menú y cabecera
     ['Learn', 'Aprender'], ['Leaderboard', 'Clasificación'], ['News', 'Noticias'], ['Wallet', 'Cartera'], ['Log In', 'Iniciar sesión'], ['Sign Up', 'Crear cuenta'], ['Create profile', 'Crear perfil'], ['Start', 'Iniciar'],
     ['Academy', 'Academia'], ['Short lessons with questions, from zero to trading with a method', 'Lecciones cortas con preguntas, de cero a operar con método'],
