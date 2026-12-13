@@ -192,7 +192,7 @@
       var fr = partes[i++].trim(); if (!fr) return sig(); o.frase && o.frase(fr);
       var espera = Math.max(1400, fr.length * 68) / (o.vel || 1);
       if (!o.sonido || !vozOk || !voz) { t = setTimeout(sig, espera); o.t = function () { clearTimeout(t); }; return; }
-      var u = new SpeechSynthesisUtterance(fr), hecho = false, fin = function () { if (hecho) return; hecho = true; clearTimeout(t); sig(); };
+      var u = new SpeechSynthesisUtterance(fr.replace(/Grymm/g, "Grim")), hecho = false, fin = function () { if (hecho) return; hecho = true; clearTimeout(t); sig(); };
       u.voice = voz; u.lang = voz.lang; u.rate = (o.vel || 1) * (o.ritmo || 1); u.pitch = o.tono || 1; u.onend = fin; u.onerror = fin; t = setTimeout(fin, espera * 2.2 + 2500); speechSynthesis.speak(u);
     };
     /* Si hay voz grabada para este texto se usa; los subtítulos avanzan en proporción al audio. Si falla, se usa la voz del navegador. */
