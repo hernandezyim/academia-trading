@@ -277,3 +277,4 @@ html:not(.bx-on) .bx-pie { display: none; }
 .bx-bbo, .bx-bbo:hover { background: none; border: 1px solid var(--linea2); color: var(--tinta); } .bx-bbo:hover { border-color: var(--acento-h); }
 .bx-uno .bx-conbbo .bx-bbo { background: var(--panel2); border-color: transparent; } .bx-uno .bx-conbbo .bx-bbo:hover { border-color: var(--acento-h); }
 .bx-ult b, .bx-mid, .bx-mid b { background: none !important; }
+.bx .bx-st:not(.on) { color: var(--suave); } .bx .bx-st:not(.on):hover { color: var(--tinta); }

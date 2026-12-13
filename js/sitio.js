@@ -861,5 +861,5 @@
     var b = e.target.closest('[data-ct],[data-cv],[data-rc],[data-rd]'); if (!b || !b.closest('#v-cartera')) return;
     if (b.dataset.ct) cTab = b.dataset.ct; else if (b.dataset.cv) cVista = b.dataset.cv; else if (b.dataset.rc) rCta = b.dataset.rc; else rDias = +b.dataset.rd; cartera();
   });
-  window.Sitio = { semXP: semXP, verTops: verTops, pagarFondeo: pagarFondeo, bld: bld, spotAbierto: spotAbierto, medalla: medalla, cerrado: cerrado, logros: logros, revisarLogros: revisarLogros, resumen: resumen, nav: nav, pintar: pintar, inicio: inicio, academia: academia, premio: premio, transferir: transferir, quizFut: quizFut, registro: registro, elegirProgreso: elegirProgreso, ronda: ronda, anillo: anillo, ic: ic, puntos: puntos, canjear: canjear };
+  window.Sitio = { pintarDer: pintarDer, semXP: semXP, verTops: verTops, pagarFondeo: pagarFondeo, bld: bld, spotAbierto: spotAbierto, medalla: medalla, cerrado: cerrado, logros: logros, revisarLogros: revisarLogros, resumen: resumen, nav: nav, pintar: pintar, inicio: inicio, academia: academia, premio: premio, transferir: transferir, quizFut: quizFut, registro: registro, elegirProgreso: elegirProgreso, ronda: ronda, anillo: anillo, ic: ic, puntos: puntos, canjear: canjear };
 })();
