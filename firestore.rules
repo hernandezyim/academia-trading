@@ -23,6 +23,43 @@ service cloud.firestore {
         && request.resource.data.nombre is string
         && request.resource.data.nombre.size() <= 40;
     }
+    // Liga semanal de la app: la lee cualquiera con sesión; cada quien escribe la suya.
+    match /liga/{uid} {
+      allow read: if request.auth != null;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['n', 'xp', 'sem', 'lg', 'dis', 'cr', 't'])
+        && request.resource.data.n is string && request.resource.data.n.size() <= 40
+        && request.resource.data.xp is number && request.resource.data.xp >= 0 && request.resource.data.xp < 100000
+        && request.resource.data.sem is string && request.resource.data.sem.size() == 10
+        && request.resource.data.lg is number && request.resource.data.lg >= 0 && request.resource.data.lg <= 9
+        && request.resource.data.dis is number
+        && request.resource.data.cr is string && request.resource.data.cr.size() <= 8
+        && request.resource.data.t is number;
+    }
+    // Criptas (clanes): solo nombre y dueño.
+    match /criptas/{code} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.dueno == request.auth.uid
+        && request.resource.data.keys().hasOnly(['n', 'dueno', 't'])
+        && request.resource.data.n is string && request.resource.data.n.size() >= 3 && request.resource.data.n.size() <= 30
+        && code.size() == 6;
+      allow delete: if request.auth != null && resource.data.dueno == request.auth.uid;
+    }
+    // Duelos 1 contra 1: el creador es «a»; el rival entra como «b»; cada uno solo escribe sus puntos.
+    match /duelos/{code} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && code.size() == 5
+        && request.resource.data.keys().hasOnly(['seed', 'a', 'b', 't'])
+        && request.resource.data.a.uid == request.auth.uid && request.resource.data.b == null
+        && request.resource.data.seed is number;
+      allow update: if request.auth != null && (
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['b'])
+          && request.resource.data.b.uid == request.auth.uid
+          && (resource.data.b == null || resource.data.b.uid == request.auth.uid))
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['a'])
+          && resource.data.a.uid == request.auth.uid && request.resource.data.a.uid == request.auth.uid));
+    }
     // Ficha pública para la clasificación: la lee cualquier usuario con sesión; solo su dueño la escribe.
     match /tabla/{uid} {
       allow read: if request.auth != null;
