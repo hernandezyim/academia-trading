@@ -218,3 +218,27 @@ html:not(.bx-on) .bx-pie { display: none; }
 .bx-cta-chip { font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: var(--panel3); color: var(--suave); }
 .bx-ult b { font-size: 24px; font-weight: 600; } .bx-ult small { font-size: 13px; color: var(--tinta); }
 .bx-tags { color: var(--acento-tx); display: flex; gap: 6px; } .bx-tags i { font-style: normal; color: var(--linea2); } .bx-tags span { cursor: help; }
+
+/* ===== Futures con la distribución de Binance: gráfico | libro | formulario alto ===== */
+.bx-fst, .bx-lbt { display: none; }
+.bx.fut .bx-fst { display: flex; } .bx.fut .bx-spt { display: none; }
+.bx-uno { grid-template-columns: 1fr !important; } .bx-uno .bx-col[data-l="s"] { display: none; }
+.bx-gos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 16px 0; } .bx-gos .bx-go { margin-top: 0; }
+.bx-infs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 8px 16px 0; }
+.bx-mr { margin: 14px 16px 0; padding-top: 12px; border-top: 1px solid var(--linea); } .bx-mr:empty { display: none; }
+.bx-mr h4 { margin: 0 0 8px; font-size: 13px; font-weight: 500; } .bx-mr dd.sube { color: var(--sube); } .bx-mr dd.oro { color: var(--oro, #f0b90b); } .bx-mr dd.baja { color: var(--baja); }
+.bx-mr-n { margin: 10px 0 8px; padding: 8px 10px; border-radius: 6px; background: var(--panel2); color: var(--suave); font-size: 11.5px; }
+.bx-mr-b { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .bx-mr-b .bx-chipb { justify-content: center; }
+.bx-lbt { gap: 4px; } .bx-lbt button { height: 28px; padding: 0 10px; border: 0; border-radius: 6px; background: none; color: var(--suave); font-size: 13px; font-weight: 500; cursor: pointer; }
+.bx-lbt button:hover { color: var(--tinta); }
+@media (min-width: 1081px) {
+  .bx.fut { grid-template-columns: minmax(0, 1fr) 300px 320px; grid-template-areas: "cab cab form" "chart libro form" "abajo abajo form"; }
+  .bx.fut .bx-centro, .bx.fut .bx-der { display: contents; }
+  .bx.fut #tChartP { grid-area: chart; } .bx.fut #tForm { grid-area: form; padding-bottom: 16px; } .bx.fut #tLista, .bx.fut #tMov { display: none; }
+  .bx.fut #tLibro, .bx.fut #tCinta { grid-area: libro; contain: size; min-height: 0; }
+  .bx.fut:not(.ver-t) #tCinta, .bx.fut.ver-t #tLibro { display: none; }
+  .bx.fut .bx-lbt { display: flex; } .bx.fut #tLibro .bx-h h3 { display: none; } .bx.fut .bx-lbt2 { padding: 10px 16px 0; }
+  .bx.fut:not(.ver-t) [data-lbt="l"], .bx.fut.ver-t [data-lbt="t"] { background: var(--panel3); color: var(--tinta); }
+  .bx.fut .bx-cinta .bx-tabs { min-height: 32px; } .bx.fut .bx-cinta .bx-tabs > button { height: 32px; font-size: 12px; }
+}
+@media (max-width: 1280px) and (min-width: 1081px) { .bx.fut { grid-template-columns: minmax(0, 1fr) 270px 300px; } }

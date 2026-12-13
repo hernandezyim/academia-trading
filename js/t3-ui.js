@@ -60,10 +60,10 @@
         '<button type="button" class="bx-ic bx-st" id="tFav" aria-label="Marcar como favorito">' + ic('star') + '</button><span id="tCoin"></span>' +
         '<div class="bx-par"><button type="button" id="tParB" title="Buscar otro par"><b id="tPar"></b>' + ic('chev', 14) + '</button><span class="bx-cta-chip" id="tCta"></span><button type="button" class="bx-pinfo" id="tParS" title="Ver la ficha de esta moneda"></button></div>' +
         '<div class="bx-ult"><b id="tUlt">—</b><small id="tUsd"></small></div>' +
-        '<dl class="bx-stats">' + ['24h Chg', '24h High', '24h Low', '24h Vol', '24h Vol(USDT)'].map(function (t, i) { return '<div><dt id="tSd' + i + '">' + t + '</dt><dd id="tS' + i + '">—</dd></div>'; }).join('') + '<div><dt>Token Tags</dt><dd class="bx-tags" id="tTags">—</dd></div></dl>' +
+        '<dl class="bx-stats">' + ['24h Chg', '24h High', '24h Low', '24h Vol', '24h Vol(USDT)'].map(function (t, i) { return '<div><dt id="tSd' + i + '">' + t + '</dt><dd id="tS' + i + '">—</dd></div>'; }).join('') + '<div class="bx-fst"><dt>Mark</dt><dd id="tFM">—</dd></div><div class="bx-fst"><dt>Index</dt><dd id="tFI">—</dd></div><div class="bx-fst"><dt>Funding (8h) / Countdown</dt><dd id="tFF">—</dd></div><div class="bx-fst"><dt>Open Interest(USDT)</dt><dd id="tFO">—</dd></div><div class="bx-spt"><dt>Token Tags</dt><dd class="bx-tags" id="tTags">—</dd></div></dl>' +
         '<div class="bx-cab-d"><button type="button" class="bx-btn" id="tTut" aria-haspopup="menu">' + ic('info', 14) + '<span>Tutoriales</span>' + ic('chev', 12) + '</button><button type="button" class="bx-ic" id="tMas" aria-label="Más opciones" aria-haspopup="menu">' + ic('puntos') + '</button></div>' +
       '</header>' +
-      '<section class="bx-p bx-libro" id="tLibro"><div class="bx-h"><h3>Order Book</h3><button type="button" class="bx-ic" id="tLbInfo" aria-label="Tutorial: cómo leer el libro de órdenes" title="Cómo leer el libro">' + ic('info') + '</button></div>' +
+      '<section class="bx-p bx-libro" id="tLibro"><div class="bx-h"><h3>Order Book</h3><div class="bx-lbt"><button type="button" data-lbt="l">Order Book</button><button type="button" data-lbt="t">Trades</button></div><button type="button" class="bx-ic" id="tLbInfo" aria-label="Tutorial: cómo leer el libro de órdenes" title="Cómo leer el libro">' + ic('info') + '</button></div>' +
         '<div class="bx-lb-bar"><div class="bx-lb-modos" id="tLbModos" role="group" aria-label="Vista del libro">' + ['Compras y ventas', 'Solo compras', 'Solo ventas'].map(function (t, i) { return '<button type="button" data-m="' + i + '" title="' + t + '" aria-label="' + t + '">' + ic('lb' + i) + '</button>'; }).join('') + '</div><button type="button" class="bx-selb" id="tLbPrec" aria-haspopup="menu" title="Agrupar precios"></button></div>' +
         '<div class="bx-cols"><span>Price (USDT)</span><span id="tLbA">Amount</span><span>Total</span></div>' +
         '<div class="bx-lb-c" id="tLbC"><div class="bx-fs asks" id="tAsks"></div><div class="bx-mid" id="tMid"><b id="tMidP">—</b><span id="tMidF"></span><small id="tMidU"></small></div><div class="bx-fs bids" id="tBids"></div><div class="bx-lb-tip" id="tLbTip" hidden></div></div>' +
@@ -87,7 +87,7 @@
           '<div class="bx-chips" id="tLTabs"><button type="button" data-lt="fav" aria-label="Favoritos" title="Favoritos">' + ic('star', 14) + '</button><button type="button" data-lt="all" class="on">All</button><button type="button" data-lt="gan">Gainers</button><button type="button" data-lt="per">Losers</button><button type="button" data-lt="vol">Volume</button></div>' +
           '<div class="bx-cols bx-cols-l" id="tLCols"><button type="button" data-ord="n">Name' + ic('orden', 10) + '</button><button type="button" data-ord="p">Last Price' + ic('orden', 10) + '</button><span><button type="button" data-ord="c" id="tLCh">24h Chg' + ic('orden', 10) + '</button><button type="button" class="bx-ic" id="tLVol" title="Cambiar entre cambio 24h y volumen" aria-label="Cambiar entre cambio 24h y volumen">' + ic('cambio', 12) + '</button></span></div>' +
           '<div class="bx-fs bx-pares" id="tPares"></div></section>' +
-        '<section class="bx-p bx-cinta" id="tCinta"><div class="bx-tabs" id="tCTabs"><button type="button" data-ct="m" class="on">Market Trades</button><button type="button" data-ct="y">My Trades</button></div>' +
+        '<section class="bx-p bx-cinta" id="tCinta"><div class="bx-lbt bx-lbt2"><button type="button" data-lbt="l">Order Book</button><button type="button" data-lbt="t">Trades</button></div><div class="bx-tabs" id="tCTabs"><button type="button" data-ct="m" class="on">Market Trades</button><button type="button" data-ct="y">My Trades</button></div>' +
           '<div class="bx-cols"><span>Price (USDT)</span><span id="tCA">Amount</span><span>Time</span></div><div class="bx-fs" id="tOps"></div></section>' +
         '<section class="bx-p bx-mov" id="tMov"><div class="bx-h"><h3>Top Movers</h3><div class="bx-chips" id="tMTabs"><button type="button" data-mt="all" class="on">All</button><button type="button" data-mt="ch">Change</button><button type="button" data-mt="hl">New High/Low</button></div></div><div class="bx-movs" id="tMovs"></div></section>' +
       '</div>' +
@@ -113,6 +113,28 @@
     $('#tMini').innerHTML = moneda(sym) + '<b>' + esc(b) + '/USDT</b><span id="tMiniP"></span>';
     prevUlt = 0;
   }
+  /* Futures: Mark, Index, Funding y Open Interest reales de Binance Futures (cada 5 s mientras se ve) */
+  var fut = { sym: '', next: 0, t: 0 };
+  function datosFut() {
+    var bx = $('#bx'); if (!bx || !bx.classList.contains('fut') || document.hidden) return;
+    var sym = st.sym, base = 'https://fapi.binance.com/fapi/v1/';
+    if (fut.sym !== sym) { fut.sym = sym; fut.next = 0; ['tFM', 'tFI', 'tFF', 'tFO'].forEach(function (id) { var e = $('#' + id); if (e) e.textContent = '—'; }); }
+    Promise.all([fetch(base + 'premiumIndex?symbol=' + sym).then(function (r) { return r.ok ? r.json() : null; }), fetch(base + 'openInterest?symbol=' + sym).then(function (r) { return r.ok ? r.json() : null; })]).then(function (d) {
+      if (st.sym !== sym) return; var pi = d[0], oi = d[1];
+      if (!pi || !pi.markPrice) { $('#tFM').textContent = '—'; $('#tFF').textContent = 'Sin contrato perpetuo'; return; }
+      $('#tFM').textContent = TT.fx(+pi.markPrice, sym); $('#tFI').textContent = TT.fx(+pi.indexPrice, sym);
+      fut.rate = +pi.lastFundingRate * 100; fut.next = +pi.nextFundingTime; cuentaFut();
+      if (oi && oi.openInterest) $('#tFO').textContent = TT.nf(+oi.openInterest * +pi.markPrice, 2);
+    }).catch(function () { });
+  }
+  function cuentaFut() {
+    var e = $('#tFF'); if (!e || !fut.next) return; var s = Math.max(0, Math.floor((fut.next - Date.now()) / 1000)), dos = function (n) { return (n < 10 ? '0' : '') + n; };
+    e.innerHTML = '<span class="' + (fut.rate >= 0 ? 'sube' : 'baja') + '">' + fut.rate.toFixed(5) + '%</span> / ' + dos(Math.floor(s / 3600)) + ':' + dos(Math.floor(s / 60) % 60) + ':' + dos(s % 60);
+  }
+  ui.datosFut = datosFut;
+  setInterval(datosFut, 5000); setInterval(cuentaFut, 1000);
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-lbt]'); if (!b) return; var bx = $('#bx'); if (bx) bx.classList.toggle('ver-t', b.dataset.lbt === 't'); });
+
   function pintarCab() {
     var sym = st.sym, p = TT.precio[sym], q = TT.t24 && TT.t24.s === sym ? TT.t24 : null, k = TT.tk[sym];
     var t = q ? { P: +q.P, p: +q.p, h: +q.h, l: +q.l, v: +q.v, q: +q.q } : k ? { P: (k.c / k.o - 1) * 100, p: k.c - k.o, h: k.h, l: k.l, v: k.v, q: k.q } : null;

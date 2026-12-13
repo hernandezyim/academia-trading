@@ -50,8 +50,25 @@
     h += campo('Q', l, 'Amount', b) + deslizador(l) + campo('T', l, 'Total', 'USDT', { ph: 'Minimum 5', sinPasos: true });
     if (abre && t !== 'oco') h += '<label class="bx-chk"><input type="checkbox" data-tpsl="1"' + (ui.tpsl ? ' checked' : '') + '><i></i><span>TP/SL</span></label>' + (ui.tpsl ? campo('TP', l, 'Take Profit', 'USDT') + campo('SL', l, 'Stop Loss', 'USDT') + '<div class="bx-ayu"><span class="bx-tag" title="Ayudas de tu academia. Binance no las tiene.">Academia</span><button type="button" data-ay="sl">SL a 2%</button><button type="button" data-ay="tp">TP 1:2</button><button type="button" data-ay="r1">Tamaño para arriesgar 1%</button></div>' : '');
     if (!spot) h += '<label class="bx-chk"><input type="checkbox" data-red="1"' + (ui.red ? ' checked' : '') + '><i></i><span>Reduce-Only</span></label>';
+    if (!spot) return h + '<div class="bx-res" id="tRes' + l + '"></div></div>';
     h += '<dl class="bx-inf" id="tInf' + l + '"></dl><div class="bx-res" id="tRes' + l + '"></div>';
     return h + '<button type="button" class="bx-go ' + (l === 'b' ? 'buy' : 'sell') + '" data-go="' + l + '">' + (spot ? (l === 'b' ? 'Buy ' : 'Sell ') + b : (l === 'b' ? 'Buy/Long' : 'Sell/Short')) + '</button></div>';
+  }
+  /* Futures usa un solo juego de campos (como Binance): lo escrito se copia al lado vendedor, que está oculto */
+  var CAMPOS = ['P', 'Q', 'T', 'S', 'L', 'D', 'A', 'TP', 'SL'];
+  function espejo() {
+    if (k() === 'spot' || !$('.bx-uno')) return;
+    CAMPOS.forEach(function (x) { var a = $('#t' + x + 'b'), b = $('#t' + x + 's'); if (a && b && !b.disabled) b.value = a.value; });
+    pct.s = pct.b; pintaSl('s'); resumen('s');
+  }
+  /* Panel de margen de futuros: ratio, margen de mantenimiento y balance */
+  function margenFut() {
+    var el = $('#tMR'); if (!el) return; var a = A(), c = k(), cu = S().cu[c], bal = a.equidad(c), mm = 0;
+    cu.pos.forEach(function (p) { var px = TT.precio[p.m] || p.e; mm += p.q * px * 0.004; });
+    var r = bal > 0 ? mm / bal * 100 : 0, cl = r >= 80 ? 'baja' : r >= 50 ? 'oro' : 'sube';
+    var h = '<h4>Margin Ratio</h4><dl class="bx-inf"><div title="Margen de mantenimiento ÷ balance. Al 100% te liquidan."><dt>Margin Ratio</dt><dd class="' + cl + '">' + r.toFixed(2) + '%</dd></div><div title="Lo mínimo que deben conservar tus posiciones abiertas"><dt>Maintenance Margin</dt><dd>' + TT.nf(mm, 4) + ' USDT</dd></div><div title="Tu dinero más la ganancia o pérdida abierta"><dt>Margin Balance</dt><dd>' + TT.nf(bal, 4) + ' USDT</dd></div></dl>' +
+      '<p class="bx-mr-n">Margen aislado: cada posición arriesga solo su propia garantía.</p><div class="bx-mr-b">' + (c === 'fondeo' ? '' : '<button type="button" class="bx-chipb" data-sitio="@transfer">Transfer</button>') + '<button type="button" class="bx-chipb" data-ir="cartera">Cartera</button><button type="button" class="bx-chipb" data-ir="diario">Diario</button></div>';
+    if (el._h !== h) { el._h = h; el.innerHTML = h; }
   }
   ui.pintarForm = function (conservar) {
     if (!ui.listo) return;
@@ -63,7 +80,9 @@
     if (c === 'fondeo' && cu.fase !== 'reto') { el.innerHTML = '<div class="bx-lock"><h3>' + (cu.fase === 'aprobado' ? 'Reto aprobado' : 'Reto fallado') + '</h3><p>' + (cu.fase === 'aprobado' ? 'Cumpliste el objetivo respetando las reglas.' : esc(cu.motivo) + '. En una empresa real habrías perdido lo que pagaste por el examen.') + ' Intento número ' + cu.intentos + '.</p><button type="button" class="btn btn-acento" id="tReto">Empezar un reto nuevo</button></div>'; return; }
     var esCond = COND.indexOf(ui.tipo) >= 0;
     el.innerHTML = '<div class="bx-tipos" id="tTipos"><button type="button" data-tipo="limit" class="' + (ui.tipo === 'limit' ? 'on' : '') + '">Limit</button><button type="button" data-tipo="market" class="' + (ui.tipo === 'market' ? 'on' : '') + '">Market</button><button type="button" data-tipo="cond" class="bx-tcond' + (esCond ? ' on' : '') + '" aria-haspopup="menu"><span>' + TT.NOMBRE[ui.cond] + '</span>' + ic('chev', 12) + '</button><button type="button" class="bx-ic" id="tTipoInfo" aria-label="Qué hace este tipo de orden" title="Qué hace este tipo de orden">' + ic('info', 14) + '</button><span class="bx-esp"></span>' +
-      (spot ? '' : '<button type="button" class="bx-chipb" id="tMargen" title="Modo de margen">Isolated</button><button type="button" class="bx-chipb" id="tLevB" aria-haspopup="dialog" title="Ajustar el apalancamiento">' + lev() + 'x</button>') + '</div><div class="bx-cols2">' + columna('b') + columna('s') + '</div>';
+      (spot ? '' : '<button type="button" class="bx-chipb" id="tMargen" title="Modo de margen">Isolated</button><button type="button" class="bx-chipb" id="tLevB" aria-haspopup="dialog" title="Ajustar el apalancamiento">' + lev() + 'x</button>') + '</div><div class="bx-cols2' + (spot ? '' : ' bx-uno') + '">' + columna('b') + columna('s') + '</div>' +
+      (spot ? '' : '<div class="bx-gos"><button type="button" class="bx-go buy" data-go="b">Buy/Long</button><button type="button" class="bx-go sell" data-go="s">Sell/Short</button></div><div class="bx-infs"><dl class="bx-inf" id="tInfb"></dl><dl class="bx-inf" id="tInfs"></dl></div><div class="bx-mr" id="tMR"></div>');
+    var bx = $('#bx'); if (bx) { var era = bx.classList.contains('fut'); bx.classList.toggle('fut', !spot); if (!spot && !era && ui.datosFut) ui.datosFut(); }
     pct.b = pct.s = 0;
     var p = TT.precio[st.sym];
     if (p && ui.tipo !== 'oco') ['b', 's'].forEach(function (l) { pon('tP' + l, p, dp()); });
@@ -84,6 +103,7 @@
       h += fila('Est. Fee', q && p ? TT.nf(q * p * C.fee, 4) + ' USDT' : '—', 'Comisión estimada de esta orden');
       var el = $('#tInf' + l); if (el._h !== h) { el._h = h; el.innerHTML = h; }
     });
+    margenFut();
   };
   function resumen(l) {
     var el = $('#tRes' + l); if (!el) return;
@@ -107,18 +127,21 @@
   function sincSl(l) { var m = maxQ(l), q = num('tQ' + l); pct[l] = m > 0 ? Math.min(100, q / m * 100) : 0; pintaSl(l); }
   function setPct(l, v) {
     var m = maxQ(l), p = ref(l), q = TT.rQ(m * v / 100, st.sym); pct[l] = v; pintaSl(l);
-    pon('tQ' + l, q, dq()); pon('tT' + l, q * p, 2); resumen(l); ui.vivoForm();
+    pon('tQ' + l, q, dq()); pon('tT' + l, q * p, 2); resumen(l); espejo(); ui.vivoForm();
     if (v > 0 && !(m > 0)) A().toast(k() === 'spot' && l === 's' ? 'No tienes ' + TT.base(st.sym) + ' para vender todavía.' : ui.red ? 'No hay posición abierta que reducir.' : 'No tienes disponible en esta cuenta.');
   }
   function setTipo(t) { ui.tipo = t; aj().ttipo = t; if (COND.indexOf(t) >= 0) { ui.cond = t; aj().tcond = t; } A().guardar(); ui.pintarForm(); }
   function sacudir(el) { if (el && el.animate) el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }], { duration: 220 }); }
   function enviar(l) {
     var c = k(), spot = c === 'spot', btn = $('.bx-go[data-go="' + l + '"]');
+    if (!spot) {
+      espejo();
+      if (l === 's' && ui.tpsl) { var rp = ref('s'), sl0 = num('tSLs'), tp0 = num('tTPs'); if (rp && sl0 && sl0 < rp) pon('tSLs', TT.rP(2 * rp - sl0, st.sym), dp()); if (rp && tp0 && tp0 > rp) pon('tTPs', TT.rP(2 * rp - tp0, st.sym), dp()); }
+    }
     var o = { k: c, sym: st.sym, dir: l === 'b' ? 1 : -1, tipo: ui.tipo, q: num('tQ' + l), p: num('tP' + l), stop: num('tS' + l), lp2: num('tL' + l), delta: num('tD' + l), actp: num('tA' + l), sl: ui.tpsl ? num('tSL' + l) : 0, tp: ui.tpsl ? num('tTP' + l) : 0, lev: lev(), red: !spot && ui.red };
     var antes = S().cu[c].ord.length;
     if (!TT.colocar(o)) { sacudir(btn); return; }
-    ['Q', 'T', 'SL', 'TP', 'S', 'L', 'A'].forEach(function (x) { var el = $('#t' + x + l); if (el) el.value = ''; });
-    pct[l] = 0; pintaSl(l);
+    (spot ? [l] : ['b', 's']).forEach(function (m) { ['Q', 'T', 'SL', 'TP', 'S', 'L', 'A'].forEach(function (x) { var el = $('#t' + x + m); if (el) el.value = ''; }); pct[m] = 0; pintaSl(m); });
     ui.tab = S().cu[c].ord.length > antes ? 'ord' : spot ? 'hold' : 'pos'; ui.edit = 0;
     resumen(l); ui.vivoForm(); ui.pintarAbajo(true);
     if (btn && btn.animate) btn.animate([{ filter: 'brightness(1.5)' }, { filter: 'brightness(1)' }], { duration: 450 });
@@ -151,7 +174,7 @@
       if (id === 'Q') pon('tT' + l, num('tQ' + l) * p, 2);
       else if (id === 'T') { if (p) pon('tQ' + l, TT.rQ(num('tT' + l) / p, st.sym), dq()); }
       else if ((id === 'P' || id === 'S' || id === 'A') && num('tQ' + l)) pon('tT' + l, num('tQ' + l) * p, 2);
-      sincSl(l); resumen(l); ui.vivoForm();
+      sincSl(l); resumen(l); espejo(); ui.vivoForm();
     });
     f.addEventListener('change', function (e) {
       var t = e.target;
@@ -190,7 +213,7 @@
         else if (!sl) return a.toast('Primero pon el Stop Loss. Lo demás se calcula a partir de él.', 'mal');
         else if (b.dataset.ay === 'tp') pon('tTP' + l, TT.rP(p + dir * 2 * Math.abs(p - sl), st.sym), dp());
         else { var q = a.equidad(k()) * 0.01 / Math.abs(p - sl), mx = maxQ(l); if (q > mx) { q = mx; a.toast('Con ese Stop Loss tan cerca, el tamaño ideal supera tu disponible. Se ajustó al máximo.'); } q = TT.rQ(q, st.sym); pon('tQ' + l, q, dq()); pon('tT' + l, q * p, 2); sincSl(l); }
-        resumen(l); ui.vivoForm(); return;
+        resumen(l); espejo(); ui.vivoForm(); return;
       }
       if (b.dataset.go) enviar(b.dataset.go);
     });
