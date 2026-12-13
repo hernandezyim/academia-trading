@@ -27,8 +27,19 @@
   /* Ligas: siete ligas con cuatro divisiones (IV a I) y tres ligas finales. Se sube con XP. */
   var LIGAS = [['Hierro', '#8a8f98'], ['Bronce', '#c0834f'], ['Plata', '#b9c4d0'], ['Oro', '#f0b90b'], ['Platino', '#3fd0c9'], ['Esmeralda', '#2ebd85'], ['Diamante', '#7aa7ff'], ['Maestro', '#c77dff'], ['Gran Maestro', '#ff5d5d'], ['Retador', '#ffd76a']], DIV = ['IV', 'III', 'II', 'I'], PASO = 50, NIV = [];
   LIGAS.forEach(function (l, k) { if (k < 7) DIV.forEach(function (d, j) { NIV.push([(k * 4 + j) * PASO, l[0] + ' ' + d, k, d]); }); else NIV.push([28 * PASO + (k - 7) * 450, l[0], k, '']); });
-  function emblema(nv, t) { var c = LIGAS[nv.liga][1]; return '<svg class="emb" viewBox="0 0 48 52" width="' + t + '" height="' + (t * 52 / 48) + '" aria-hidden="true"><path d="M24 2l19 7v16c0 12-8 20-19 25C13 45 5 37 5 25V9z" fill="' + c + '" opacity=".2"/><path d="M24 2l19 7v16c0 12-8 20-19 25C13 45 5 37 5 25V9z" fill="none" stroke="' + c + '" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 10l11 4.5v10c0 8-5 13-11 16.5-6-3.5-11-8.5-11-16.5v-10z" fill="' + c + '" opacity=".85"/>' + (nv.div ? '<text x="24" y="31" text-anchor="middle" font-size="' + (nv.div.length > 2 ? 11 : 13) + '" font-weight="800" fill="#0b0e11" font-family="inherit">' + nv.div + '</text>' : '<path d="M24 17l2.5 5.2 5.7.7-4.2 3.9 1.1 5.6L24 29.6l-5.1 2.8 1.1-5.6-4.2-3.9 5.7-.7z" fill="#0b0e11"/>') + '</svg>'; }
-  function escalera(nv) { return '<div class="ligas">' + LIGAS.map(function (l, k) { return '<div class="liga' + (k === nv.liga ? ' on' : k < nv.liga ? ' ok' : '') + '" style="--c:' + l[1] + '">' + emblema({ liga: k, div: k === nv.liga ? nv.div : '' }, 34) + '<b>' + l[0] + '</b><small>' + (k < 7 ? k * 4 * PASO : 28 * PASO + (k - 7) * 450) + ' XP</small></div>'; }).join('') + '</div>'; }
+  var embN = 0;
+  /* Emblema de liga: escudo metálico con gema; alas desde Oro, corona desde Diamante, resplandor desde Maestro y rombos de división. */
+  function emblema(nv, t) {
+    var k = nv.liga, c = LIGAS[k][1], id = 'eg' + (++embN), mix = function (p, con) { return 'color-mix(in srgb,' + c + ' ' + p + '%,' + con + ')'; }, ala = 'M15 20C8 15 3 17 1 23c4-1 6 0 8 2-4-1-7 1-8 5 4-2 7-1 9 1-3 0-5 2-5 5 3-2 6-2 10 1z', nd = nv.div ? 4 - DIV.indexOf(nv.div) : 0, h = '';
+    h += '<svg class="emb" viewBox="0 0 64 68" width="' + t + '" height="' + (t * 68 / 64) + '" aria-hidden="true"' + (k >= 7 ? ' style="filter:drop-shadow(0 0 ' + Math.max(2, t / 9) + 'px ' + c + ')"' : '') + '><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:' + mix(45, '#fff') + '"/><stop offset=".5" style="stop-color:' + c + '"/><stop offset="1" style="stop-color:' + mix(45, '#000') + '"/></linearGradient></defs>';
+    if (k >= 3) h += '<path d="' + ala + '" fill="url(#' + id + ')" stroke="' + mix(50, '#000') + '" stroke-width=".8"/><path d="' + ala + '" transform="translate(64) scale(-1 1)" fill="url(#' + id + ')" stroke="' + mix(50, '#000') + '" stroke-width=".8"/>';
+    if (k >= 6) h += '<path d="M22 11l4 4 6-10 6 10 4-4-2 9H24z" fill="url(#' + id + ')" stroke="' + mix(50, '#000') + '" stroke-width=".8" stroke-linejoin="round"/>' + (k >= 8 ? '<circle cx="32" cy="5" r="2" fill="#fff"/>' : '');
+    h += '<path d="M32 12l18 6v16c0 12-8 19-18 24-10-5-18-12-18-24V18z" fill="url(#' + id + ')" stroke="' + mix(45, '#000') + '" stroke-width="1.2" stroke-linejoin="round"/><path d="M32 17l13 4.500v12.500c0 9-6 14.500-13 18.500-7-4-13-9.500-13-18.500V21.500z" fill="#12141a" opacity=".72"/><path d="M32 12l18 6v4L32 16 14 22v-4z" fill="#fff" opacity=".22"/>';
+    h += k >= 7 ? '<path d="M32 23c5 7 8 10.500 8 14.500a8 8 0 0 1-16 0c0-4 3-7.500 8-14.500z" fill="url(#' + id + ')"/><path d="M29 36c0 2 1 3.500 3 4" stroke="#fff" stroke-width="1.200" fill="none" opacity=".6" stroke-linecap="round"/>' : '<path d="M32 23l8 10-8 13-8-13z" fill="url(#' + id + ')"/><path d="M24 33h16M32 23l-3 10 3 13 3-13z" stroke="#fff" stroke-width=".7" fill="none" opacity=".5"/>';
+    for (var i = 0; i < 4 && nv.div; i++) h += '<path d="M' + (20 + i * 8) + ' 63l3-3 3 3-3 3z" fill="' + (i < nd ? c : '#3a3f4a') + '"' + (i < nd ? ' stroke="' + mix(50, '#fff') + '" stroke-width=".6"' : '') + '/>';
+    return (h + '</svg>').replace(/(\.\d)00/g, '$1');
+  }
+  function escalera(nv) { return '<div class="ligas">' + LIGAS.map(function (l, k) { return '<div class="liga' + (k === nv.liga ? ' on' : k < nv.liga ? ' ok' : '') + '" style="--c:' + l[1] + '">' + emblema({ liga: k, div: k === nv.liga ? nv.div : '' }, 52) + '<b>' + l[0] + '</b><small>' + (k < 7 ? k * 4 * PASO : 28 * PASO + (k - 7) * 450) + ' XP</small></div>'; }).join('') + '</div>'; }
   /* Puntos SuPro: se gana 1 punto por cada XP y se canjean por USDT virtual para practicar. */
   var TASA = 10;
   function puntos() { return Math.max(0, xpTotal() - (G().canje || 0)); }
@@ -76,7 +87,7 @@
     futuros: [['Futures', [['futuros', 'fut', 'USDⓈ-M Futures', 'Contratos perpetuos con apalancamiento, fondos virtuales'], ['fondeo', 'copa', 'Reto de fondeo', 'Gana 8% sin romper las reglas de pérdida'], ['@quiz', 'quiz', 'Cuestionario de futuros', 'Apruébalo para desbloquear el apalancamiento'], ['@transfer', 'mover', 'Transfer', 'Mueve fondos virtuales entre Spot y Futures']]]]
   };
   function accion(v) {
-    var a = A();
+    var a = A(); if (cerrado()) return registro(true);
     if (v === '@reto') return retoDia(); if (v === '@cartas') return tarjetas(); if (v === '@quiz') return quizFut(); if (v === '@transfer') return transferir(); if (v === '@canje') return canjear(); if (v === '@clases') { a.ir('academia'); return setTimeout(function () { var e = $('#clTira'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 250); }
     if (v === '@sim') { a.cambiarModo('sim'); return a.ir('simulador'); }
     if (v === '@tour') { if (S().modo !== 'real') a.cambiarModo('real'); a.ir('spot'); return setTimeout(function () { var b = $('#tTut'); if (b) b.click(); }, 600); }
@@ -91,7 +102,7 @@
   function pintarDer() {
     var el = $('#navDer'); if (!el) return; var p = S().perfil;
     if (!p && NB.user) p = { n: NB.user.nombre || NB.user.email || '?', col: COLS[0] };
-    if (!p) { el.innerHTML = '<button type="button" class="btn btn-min" data-acc="entrar">' + (NB.activa ? 'Iniciar sesión' : 'Iniciar') + '</button><button type="button" class="btn btn-acento btn-min" data-acc="registro">' + (NB.activa ? 'Crear cuenta' : 'Crear perfil') + '</button>'; return; }
+    if (!p || cerrado()) { el.innerHTML = '<button type="button" class="btn btn-min" data-acc="entrar">' + (NB.activa ? 'Iniciar sesión' : 'Iniciar') + '</button><button type="button" class="btn btn-acento btn-min" data-acc="registro">' + (NB.activa ? 'Crear cuenta' : 'Crear perfil') + '</button>'; return; }
     var nv = nivelDe(xpTotal()), r = racha();
     el.innerHTML = '<button type="button" class="chip-xp" data-acc="inicio" title="Tu liga y tu experiencia">' + emblema(nv, 18) + '<b>' + nv.nom + '</b><span>' + xpTotal() + ' XP</span></button><button type="button" class="chip-xp chip-pts" data-acc="canje" title="Tus puntos: canjéalos por USDT virtual">' + ic('gema', 14) + '<b>' + puntos() + '</b><span>pts</span></button><span class="chip-racha' + (r ? ' on' : '') + '" title="Días seguidos aprendiendo">' + ic('llama', 14) + '<b>' + r + '</b></span><button type="button" class="top-ic" data-acc="cartera" aria-label="Cartera" title="Cartera">' + ic('cartera', 20) + '</button><button type="button" class="avatar" data-acc="perfil" aria-label="Tu perfil" aria-haspopup="menu" style="background:' + esc(p.col || '#b3261e') + '">' + esc((p.n || '?').charAt(0).toUpperCase()) + '</button>';
   }
@@ -121,7 +132,9 @@
 
   /* ---------- Perfil ---------- */
   var COLS = ['#b3261e', '#f0b90b', '#2ebd85', '#4c9aff', '#9a7bf7', '#f159b5'];
-  function registro(entrar) { if (NB.activa && !NB.user && NB.error !== 'red') cuenta(entrar); else perfilLocal(entrar); }
+  /* Con cuentas activas, SuPro solo se usa con sesión iniciada. Mientras Firebase responde, se confía en que quien ya sincronizó sigue dentro. */
+  function cerrado() { return NB.activa && !NB.user && !(!NB.lista && S().nube); }
+  function registro(entrar) { if (!NB.activa || NB.user) return perfilLocal(entrar); if (NB.error === 'red') return A().toast('No se pudo conectar con el servicio de cuentas. Revisa tu conexión y recarga la página.', 'mal'); cuenta(entrar); }
   function perfilLocal(entrar) {
     var p = S().perfil || {}, nuevo = !S().perfil; if (NB.user) { entrar = false; if (!p.n) p = { n: NB.user.nombre || '' }; }
     var op = function (n, l, v) { return l.map(function (x) { return '<label class="opc"><input type="radio" name="' + n + '" value="' + x[0] + '"' + (String(v) === String(x[0]) ? ' checked' : '') + '><span>' + x[1] + '</span></label>'; }).join(''); };
@@ -148,7 +161,7 @@
       '<p class="cta-err" id="cErr" role="alert" hidden></p><button type="submit" class="btn btn-acento ancho" id="cOk"></button>' +
       '<p class="cta-pie"><button type="button" class="enlace" id="cCambia"></button><button type="button" class="enlace" id="cOlvido">Olvidé mi contraseña</button></p>' +
       '<p class="nota">Guardamos tu correo y tu progreso en Firebase, un servicio de Google, solo para que puedas entrar desde cualquier dispositivo. Puedes eliminar tu cuenta desde tu avatar.</p>' +
-      (S().perfil ? '' : '<button type="button" class="enlace cta-sin" id="cSin">Seguir sin cuenta</button>') + '</form>', { titulo: 'Tu cuenta de SuPro' });
+      (S().perfil ? '<p class="nota">El progreso que ya tienes en este navegador se guardará en tu cuenta al entrar.</p>' : '') + '</form>', { titulo: 'Tu cuenta de SuPro' });
     var f = m.querySelector('#fCta'), q = function (s) { return f.querySelector(s); }, err = q('#cErr'), ok = q('#cOk');
     var pinta = function () { ok.textContent = modo === 'crear' ? 'Crear cuenta' : 'Iniciar sesión'; q('#cCambia').textContent = modo === 'crear' ? 'Ya tengo cuenta' : 'Crear una cuenta nueva'; q('#cOlvido').hidden = modo === 'crear'; q('#cClave').autocomplete = modo === 'crear' ? 'new-password' : 'current-password'; err.hidden = true; };
     var falla = function (e) { ok.disabled = false; q('#cGoogle').disabled = false; err.textContent = typeof e === 'string' ? e : NB.texto(e); err.hidden = false; };
@@ -192,17 +205,17 @@
 
   /* ---------- Portada ---------- */
   function portada() {
-    var a = A(), tot = a.todasLec().length, p = S().perfil || NB.user;
+    var a = A(), tot = a.todasLec().length, p = cerrado() ? null : (S().perfil || NB.user);
     var cta = p ? '<button type="button" class="btn btn-acento btn-xl" data-ir="inicio">Seguir aprendiendo</button>' : '<button type="button" class="btn btn-acento btn-xl" data-sitio="registro">' + (NB.activa ? 'Crear mi cuenta gratis' : 'Crear mi perfil gratis') + '</button>';
     var f = function (i, t, d, v) { return '<button type="button" class="lp-card" data-sitio="' + v + '">' + ic(i, 26) + '<h3>' + t + '</h3><p>' + d + '</p><span>Abrir ' + ic('flecha', 14) + '</span></button>'; };
     var CLS = window.Clases ? window.Clases.lista.length : 0, maxU = Math.floor((tot * 20 + CLS * 30 + a.misiones().length * 25 + 50) / TASA), top = nivelDe(1e9), ini = nivelDe(0);
     $('#v-bienvenida').innerHTML =
-      '<section class="lp-hero"><div class="lp-txt"><p class="lp-tag">' + ic('gema', 14) + ' Gratis · en español · sin depósitos</p><h1>Te damos <em>1,000 USDT virtuales</em>.<br>Demuestra que sabes operar.</h1><p class="lp-sub">Opera Bitcoin, Ethereum y muchos pares más con precios reales de mercado, sin arriesgar un peso. Aprende con profesores animados, sube de liga y gana hasta <b>' + maxU + ' USDT virtuales</b> extra por estudiar.</p><div class="lp-cta">' + cta + '<button type="button" class="btn btn-xl" data-sitio="spot">Ver la terminal</button></div><ul class="lp-pts"><li>' + ic('check', 16) + (NB.activa ? 'Tu progreso en cualquier dispositivo' : 'Sin correo ni contraseña') + '</li><li>' + ic('check', 16) + 'Sin tarjeta ni depósitos</li><li>' + ic('check', 16) + 'Sin señales ni promesas de ganancia</li></ul></div>' +
+      '<section class="lp-hero"><div class="lp-txt"><p class="lp-tag">' + ic('gema', 14) + ' Gratis · en español · sin depósitos</p><h1>Te damos <em>1,000 USDT virtuales</em>.<br>Demuestra que sabes operar.</h1><p class="lp-sub">Opera Bitcoin, Ethereum y muchos pares más con precios reales de mercado, sin arriesgar un peso. Aprende con un profesor vampiro animado, sube de liga y gana hasta <b>' + maxU + ' USDT virtuales</b> extra por estudiar.</p><div class="lp-cta">' + cta + '<button type="button" class="btn btn-xl" data-sitio="spot">Ver la terminal</button></div><ul class="lp-pts"><li>' + ic('check', 16) + (NB.activa ? 'Tu progreso en cualquier dispositivo' : 'Sin correo ni contraseña') + '</li><li>' + ic('check', 16) + 'Sin tarjeta ni depósitos</li><li>' + ic('check', 16) + 'Sin señales ni promesas de ganancia</li></ul></div>' +
       '<div class="lp-logo"><img id="lpImg" src="img/logo.jpg" width="420" height="420" alt="Emblema de SuPro: una gota roja dentro de un aro"></div></section>' +
       '<div class="lp-tira" id="lpTira" aria-hidden="true"></div>' +
       '<section class="lp-ofertas"><button type="button" class="lp-of" data-sitio="spot"><small>Al entrar</small><b>1,000 USDT</b><span>virtuales en tu cuenta Spot para operar desde el primer minuto</span></button><button type="button" class="lp-of" data-sitio="@clases"><small>Por aprender</small><b>+' + maxU + ' USDT</b><span>virtuales canjeando los puntos de lecciones, clases y misiones</span></button><button type="button" class="lp-of" data-sitio="futuros"><small>Si apruebas 5 preguntas</small><b>Hasta 50x</b><span>de apalancamiento de práctica en Futures, sin riesgo real</span></button><button type="button" class="lp-of" data-sitio="fondeo"><small>Reto de fondeo</small><b>10,000 USDT</b><span>virtuales: gana 8% sin romper las reglas, como en un examen real</span></button></section>' +
       '<section class="lp-sec lp-liga"><div><h2>De ' + ini.nom.split(' ')[0] + ' a ' + top.nom + '</h2><p class="lp-sub">Diez ligas con divisiones. Cada lección, cada clase y cada reto diario te suben. ¿Hasta dónde llegas?</p>' + cta + '</div>' + escalera(p ? nivelDe(xpTotal()) : { liga: -1 }) + '</section>' +
-      '<section class="lp-sec"><h2>Aprende sin aburrirte</h2><div class="lp-cards">' + f('play', CLS + ' clases en video', 'Profesores animados que explican con voz y ejemplos. Pregunta a mitad y examen al final.', '@clases') + f('libro', tot + ' lecciones cortas', 'Dinero, cripto, gráficos, riesgo y método. Cinco minutos cada una, con preguntas.', 'academia') + f('rayo', 'Retos y racha diaria', 'Tres preguntas al día y tarjetas de repaso para no perder la racha ni la liga.', '@reto') + f('fut', 'Tu rentabilidad, medida', 'Curva de resultados, acierto, caída máxima y calendario diario de tus operaciones.', 'cartera') + '</div></section>' +
+      '<section class="lp-sec"><h2>Aprende sin aburrirte</h2><div class="lp-cards">' + f('play', CLS + ' clases en video', 'El Conde Carmesí, tu profesor vampiro, explica con voz y ejemplos. Pregunta a mitad y examen al final.', '@clases') + f('libro', tot + ' lecciones cortas', 'Dinero, cripto, gráficos, riesgo y método. Cinco minutos cada una, con preguntas.', 'academia') + f('rayo', 'Retos y racha diaria', 'Tres preguntas al día y tarjetas de repaso para no perder la racha ni la liga.', '@reto') + f('fut', 'Tu rentabilidad, medida', 'Curva de resultados, acierto, caída máxima y calendario diario de tus operaciones.', 'cartera') + '</div></section>' +
       '<section class="lp-nums"><div><b>' + tot + '</b><span>lecciones con preguntas</span></div><div><b>' + CLS + '</b><span>clases animadas con voz</span></div><div><b>6</b><span>tipos de orden para practicar</span></div><div><b>US$0</b><span>de dinero real en juego</span></div></section>' +
       '<section class="lp-sec"><h2>Cómo funciona</h2><ol class="lp-pasos"><li><b>1</b><h3>Entra y recibe tu saldo</h3><p>1,000 USDT virtuales en Spot. Nada que pagar, nada que depositar.</p></li><li><b>2</b><h3>Aprende y gana puntos</h3><p>Clases, lecciones y retos dan puntos que canjeas por más saldo virtual.</p></li><li><b>3</b><h3>Opera y mide tu resultado</h3><p>Precios reales, tu historial y tu curva de rentabilidad te dicen si tienes un método.</p></li></ol></section>' +
       '<section class="lp-fin"><h2>La mayoría pierde por empezar con dinero real. Empieza aquí.</h2>' + cta + '<p class="nota">Todo el saldo de SuPro es virtual: no se puede retirar ni tiene valor real. SuPro es un sitio educativo independiente; usa datos públicos de mercado de Binance y no está afiliado a Binance. No ofrece asesoría financiera ni promete ganancias.</p></section>';
@@ -377,10 +390,10 @@
 
   function pintar(h) { if (h === 'bienvenida') portada(); else cartera(); }
   eventosCab();
-  if (NB.activa) NB.alCambiar(function () { pintarDer(); if (A().vista() === 'bienvenida') portada(); });
+  if (NB.activa) NB.alCambiar(function () { if (cerrado() && A().vista() !== 'bienvenida') A().pintarVista(); else { pintarDer(); if (A().vista() === 'bienvenida') portada(); } });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-ct],[data-cv],[data-rc],[data-rd]'); if (!b || !b.closest('#v-cartera')) return;
     if (b.dataset.ct) cTab = b.dataset.ct; else if (b.dataset.cv) cVista = b.dataset.cv; else if (b.dataset.rc) rCta = b.dataset.rc; else rDias = +b.dataset.rd; cartera();
   });
-  window.Sitio = { nav: nav, pintar: pintar, inicio: inicio, academia: academia, premio: premio, transferir: transferir, quizFut: quizFut, registro: registro, elegirProgreso: elegirProgreso, ronda: ronda, anillo: anillo, ic: ic, puntos: puntos, canjear: canjear };
+  window.Sitio = { cerrado: cerrado, nav: nav, pintar: pintar, inicio: inicio, academia: academia, premio: premio, transferir: transferir, quizFut: quizFut, registro: registro, elegirProgreso: elegirProgreso, ronda: ronda, anillo: anillo, ic: ic, puntos: puntos, canjear: canjear };
 })();

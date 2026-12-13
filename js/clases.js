@@ -6,16 +6,12 @@
   function hechas() { var g = A().S().gam; return g.clases || (g.clases = {}); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-  var PROFES = {
-    luna: { n: 'Profe Luna', de: 'Finanzas personales', col: '#f0b90b', tono: 1.15, vel: 1 },
-    byte: { n: 'Profe Byte', de: 'Cripto y exchanges', col: '#4c9aff', tono: 0.85, vel: 1.02 },
-    vela: { n: 'Profe Vela', de: 'Gráficos y riesgo', col: '#2ebd85', tono: 1, vel: 1 }
-  };
+  /* Un solo profesor: el Conde Carmesí, personaje propio de SuPro (un conde vampiro para quien el capital es sangre). */
+  var CONDE = { n: 'Conde Carmesí', col: '#e0263c', tono: 0.7, vel: 0.96 }, PROFES = {};
+  [['luna', 'Finanzas personales'], ['byte', 'Cripto y exchanges'], ['vela', 'Gráficos y riesgo']].forEach(function (x) { PROFES[x[0]] = { n: CONDE.n, de: x[1], col: CONDE.col, tono: CONDE.tono, vel: CONDE.vel }; });
   function avatar(k, t) {
-    var p = PROFES[k], s = t || 64;
-    return '<svg class="cl-av" viewBox="0 0 64 64" width="' + s + '" height="' + s + '" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="' + p.col + '" opacity=".18"/><path d="M10 64c2-14 10-20 22-20s20 6 22 20z" fill="' + p.col + '"/><circle cx="32" cy="27" r="15" fill="#f2c9a0"/>' +
-      (k === 'luna' ? '<path d="M16 27c-2-14 8-20 16-20s18 6 16 20c-3-8-8-11-16-11s-13 3-16 11z" fill="#3b2314"/><path d="M15 26c-3 8-2 16 1 20M49 26c3 8 2 16-1 20" stroke="#3b2314" stroke-width="5" fill="none" stroke-linecap="round"/>' : k === 'byte' ? '<path d="M17 22c0-10 7-15 15-15s15 5 15 15c-5-5-10-6-15-6s-10 1-15 6z" fill="#1c1c22"/><rect x="19" y="23" width="11" height="8" rx="3" fill="none" stroke="#1c1c22" stroke-width="2"/><rect x="34" y="23" width="11" height="8" rx="3" fill="none" stroke="#1c1c22" stroke-width="2"/><path d="M30 26h4" stroke="#1c1c22" stroke-width="2"/>' : '<path d="M16 24c-1-12 8-17 16-17s17 5 16 17c-4-6-9-8-16-8s-12 2-16 8z" fill="#6b4a2b"/><path d="M22 40c4 5 16 5 20 0v4c-4 5-16 5-20 0z" fill="#6b4a2b"/>') +
-      '<circle class="cl-ojo" cx="25" cy="27" r="1.8" fill="#1c1c22"/><circle class="cl-ojo" cx="39" cy="27" r="1.8" fill="#1c1c22"/><ellipse class="cl-boca" cx="32" cy="35" rx="4" ry="1.2" fill="#7a2e2e"/></svg>';
+    var s = t || 64;
+    return '<svg class="cl-av" viewBox="0 0 64 64" width="' + s + '" height="' + s + '" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#e0263c" opacity=".16"/><path d="M6 64c1-12 6-18 13-21l-7-19 13 13h14l13-13-7 19c7 3 12 9 13 21z" fill="#8f1022"/><path d="M12 24l13 13-3 27h-9c0-9 3-16 6-21z" fill="#5e0a17"/><path d="M52 24L39 37l3 27h9c0-9-3-16-6-21z" fill="#5e0a17"/><path d="M25 44l7 9 7-9v20H25z" fill="#15141a"/><path d="M32 49c2 3 3.400 4.600 3.400 6.400a3.400 3.400 0 0 1-6.800 0c0-1.800 1.400-3.400 3.400-6.400z" fill="#ff3b52"/><circle cx="32" cy="26" r="14" fill="#ece4e8"/><path d="M18 27c-3-14 5-21 14-21s17 7 14 21c-2-6-5-9-9-10l-5 6-5-6c-4 1-7 4-9 10z" fill="#17141a"/><path d="M22 22.500l6 1.500M42 22.500l-6 1.500" stroke="#17141a" stroke-width="1.600" stroke-linecap="round"/><circle class="cl-ojo" cx="26" cy="27" r="1.900" fill="#c2182e"/><circle class="cl-ojo" cx="38" cy="27" r="1.900" fill="#c2182e"/><ellipse class="cl-boca" cx="32" cy="34.500" rx="4" ry="1.200" fill="#5a0f1a"/><path d="M29.300 35.200l.900 2.600.900-2.600zM32.900 35.200l.900 2.600.900-2.600z" fill="#fff"/></svg>'.replace(/(\.\d)00/g, '$1');
   }
 
   /* ---------- Escenas: cada una devuelve SVG animado dentro de un lienzo de 640 x 300 ---------- */
@@ -73,7 +69,7 @@
   var S1 = [[100, 103, 99, 102], [102, 106, 101, 105], [105, 107, 102, 103], [103, 104, 98, 99], [99, 101, 96, 100], [100, 105, 99, 104], [104, 109, 103, 108], [108, 110, 104, 105], [105, 106, 100, 101], [101, 103, 97, 102], [102, 107, 101, 106], [106, 111, 105, 110]];
   var CLASES = [
     { id: 'c1', mod: 'm1', profe: 'luna', t: 'La inflación se come tu dinero', min: 2, esc: [
-      { e: 'titulo', p: { emoji: '💸', t: 'La inflación', s: 'Por qué 1,000 pesos de hoy no son 1,000 de mañana' }, v: 'Hola, soy la profe Luna. Hoy vamos a ver por qué el dinero guardado debajo del colchón pierde valor aunque nadie lo toque.' },
+      { e: 'titulo', p: { emoji: '💸', t: 'La inflación', s: 'Por qué 1,000 pesos de hoy no son 1,000 de mañana' }, v: 'Bienvenido, aprendiz. Soy el Conde Carmesí, y para mí tu capital es tu sangre. Hoy vamos a ver por qué el dinero guardado debajo del colchón pierde valor aunque nadie lo toque.' },
       { e: 'barras', p: { t: 'Lo que compras con RD$1,000', items: [['Hoy', 100, V, '10 libras'], ['En 5 años', 78, O, '8 libras'], ['En 10 años', 61, R, '6 libras']] }, v: 'Imagina que hoy con mil pesos compras diez libras de pollo. Si los precios suben cinco por ciento cada año, en cinco años esos mismos mil pesos compran unas ocho libras. Y en diez años, apenas seis. Tu billete es el mismo. Lo que cambió es cuánto puedes comprar con él.' },
       { e: 'cuenta', p: { t: 'Poder de compra de RD$100,000 en 10 años', de: 100000, a: 61000, pre: 'RD$', col: R, s: 'con inflación de 5% anual' }, v: 'A eso se le llama inflación: la subida general de los precios. Con cinco por ciento anual, cien mil pesos guardados equivalen a unos sesenta y un mil en diez años.', q: { p: 'Si los precios suben y tu dinero no crece, ¿qué pasa?', o: ['Compro más', 'Compro menos', 'Compro lo mismo'], c: 1, e: 'Exacto: el mismo dinero alcanza para menos cosas.' } },
       { e: 'lista', p: { t: 'Qué hacer con esto', items: [['1', 'Ten un fondo de emergencia primero'], ['2', 'Aprende antes de invertir'], ['3', 'Invertir tiene riesgo: puedes perder'], ['4', 'Nadie puede prometerte ganancias']] }, v: 'Por eso la gente busca que su dinero crezca. Pero ojo: primero un fondo de emergencia, y después aprender. Invertir tiene riesgo y puedes perder dinero. Quien te prometa ganancias seguras, te está mintiendo.' }],
@@ -85,7 +81,7 @@
       { e: 'cuenta', p: { t: 'Cuidado: también funciona al revés', de: 100, a: 50, suf: '%', col: R, s: 'si pierdes 50%, necesitas ganar 100% para volver' }, v: 'Un aviso importante. Las pérdidas también se componen. Si pierdes la mitad de tu cuenta, necesitas duplicar lo que queda solo para volver al inicio. Por eso cuidar el capital va antes que buscar ganancias.' }],
       quiz: [{ p: 'En el interés compuesto ganas intereses sobre…', o: ['Solo el capital inicial', 'El capital más los intereses acumulados', 'Las comisiones'], c: 1, e: 'Sobre todo lo acumulado.' }, { p: 'Si pierdes 50%, ¿cuánto debes ganar para recuperar?', o: ['50%', '75%', '100%'], c: 2, e: 'De 50 a 100 hay que duplicar.' }, { p: 'Una tasa "garantizada" de 5% diario es…', o: ['Una gran oportunidad', 'Señal clara de estafa', 'Normal en cripto'], c: 1, e: 'Nadie puede garantizar eso.' }] },
     { id: 'c3', mod: 'm4', profe: 'byte', t: 'Bitcoin en dos minutos', min: 2, esc: [
-      { e: 'titulo', p: { emoji: '₿', t: '¿Qué es Bitcoin?', s: 'Dinero digital sin banco central', col: '#f7931a' }, v: 'Qué tal, soy el profe Byte. Bitcoin es dinero digital que no depende de ningún banco ni gobierno. Te explico cómo.' },
+      { e: 'titulo', p: { emoji: '₿', t: '¿Qué es Bitcoin?', s: 'Dinero digital sin banco central', col: '#f7931a' }, v: 'Saludos, aprendiz. Bitcoin es dinero digital que no depende de ningún banco ni gobierno. Te explico cómo.' },
       { e: 'lista', p: { t: 'Cómo funciona', items: [['📒', 'Un libro contable público: la blockchain'], ['🌍', 'Miles de computadoras guardan una copia'], ['⛏️', 'Los mineros validan las transacciones'], ['🔑', 'Tu llave privada es tu propiedad']] }, v: 'Piensa en un cuaderno de cuentas que todo el mundo puede ver, llamado blockchain. Miles de computadoras guardan una copia, así que nadie puede borrar ni inventar movimientos. Los mineros validan cada transacción. Y lo que te hace dueño de tus bitcoins es una llave privada. Si la pierdes, nadie te la devuelve.' },
       { e: 'cuenta', p: { t: 'Nunca habrá más de', de: 0, a: 21000000, suf: ' BTC', col: '#f7931a', s: 'la cantidad máxima está fijada en el código' }, v: 'Hay un límite: nunca existirán más de veintiún millones de bitcoins. Esa escasez es una de las razones por las que la gente le da valor.', q: { p: '¿Cuántos bitcoins existirán como máximo?', o: ['21 millones', '100 millones', 'Infinitos'], c: 0, e: 'Veintiún millones, ni uno más.' } },
       { e: 'velas', p: { t: 'Su precio se mueve mucho', serie: [[100, 112, 96, 110], [110, 125, 108, 122], [122, 124, 95, 98], [98, 104, 80, 84], [84, 99, 82, 97], [97, 118, 95, 115], [115, 117, 90, 93], [93, 96, 70, 74], [74, 92, 72, 90], [90, 108, 88, 105]], paso: 0.5 }, v: 'Pero ojo: su precio es muy volátil. Puede subir veinte por ciento en una semana y caer treinta la siguiente. Eso es un hecho, no una opinión. Por eso aquí practicas con fondos virtuales antes de pensar en dinero real.' }],
@@ -98,7 +94,7 @@
       { e: 'lista', p: { t: 'Resumen', items: [['⚡', 'Market: rapidez, sin control de precio'], ['🎯', 'Limit: control de precio, sin garantía'], ['💰', 'Limit suele pagar menos comisión']] }, v: 'Resumen. Market es rapidez. Limit es control. Y en muchos exchanges, la orden Limit paga menos comisión. Ahora practícalo en la terminal con fondos virtuales.' }],
       quiz: [{ p: '¿Qué es el spread?', o: ['La comisión', 'La diferencia entre mejor compra y mejor venta', 'El apalancamiento'], c: 1, e: 'El hueco entre Bid y Ask.' }, { p: 'Quieres comprar solo si baja a 99.8. Usas…', o: ['Market', 'Limit', 'Ninguna'], c: 1, e: 'Limit: tú fijas el precio.' }, { p: 'El deslizamiento ocurre sobre todo con…', o: ['Órdenes Market grandes', 'Órdenes Limit', 'Transferencias'], c: 0, e: 'Al comerse varios niveles del libro.' }] },
     { id: 'c5', mod: 'm6', profe: 'vela', t: 'Cómo leer una vela', min: 3, esc: [
-      { e: 'titulo', p: { emoji: '🕯️', t: 'La vela japonesa', s: 'Cuatro precios en un solo dibujo', col: V }, v: 'Soy el profe Vela, y hoy vas a aprender a leer el dibujo más importante del trading: la vela japonesa.' },
+      { e: 'titulo', p: { emoji: '🕯️', t: 'La vela japonesa', s: 'Cuatro precios en un solo dibujo', col: V }, v: 'Hoy vas a aprender a leer el dibujo más importante del trading: la vela japonesa.' },
       { e: 'vela1', p: { t: 'Vela alcista (verde)' }, v: 'Cada vela resume un periodo de tiempo, por ejemplo una hora. La punta de arriba es el máximo. En una vela verde, el borde de arriba del cuerpo es el cierre. El borde de abajo es la apertura. Y la punta de abajo es el mínimo. El cuerpo grueso es la distancia entre apertura y cierre. Las líneas finas se llaman mechas.' },
       { e: 'vela1', p: { t: 'Vela bajista (roja)', baja: true }, v: 'En una vela roja es al revés: abrió arriba y cerró abajo. El precio terminó más bajo de lo que empezó.', q: { p: 'En una vela roja, el precio…', o: ['Cerró más alto que abrió', 'Cerró más bajo que abrió', 'No se movió'], c: 1, e: 'Roja: cerró por debajo de la apertura.' } },
       { e: 'velas', p: { t: 'Muchas velas cuentan una historia', serie: S1, paso: 0.45 }, v: 'Una vela sola dice poco. Muchas velas juntas muestran quién va ganando: compradores o vendedores. Cuerpos verdes grandes, fuerza compradora. Mechas largas, rechazo de un precio. Leer el gráfico no predice el futuro: te ayuda a decidir con un plan.' }],
@@ -121,7 +117,7 @@
       { e: 'lev', p: { t: 'Con 5x: liquidación a −20%', lev: 5 }, v: 'Con cinco equis, cien dólares de garantía controlan una posición de quinientos. Si el precio sube diez por ciento, ganas cincuenta. Pero si baja veinte por ciento, perdiste los cien completos. El exchange cierra tu posición a la fuerza. Eso es la liquidación.' },
       { e: 'lev', p: { t: 'Con 20x: liquidación a −5%', lev: 20 }, v: 'Ahora con veinte equis. Los mismos cien controlan dos mil. Basta una bajada de cinco por ciento para perderlo todo. Y cinco por ciento, en cripto, pasa en una tarde cualquiera.', q: { p: 'Con 10x, ¿qué caída del precio liquida un Long?', o: ['Cerca de 1%', 'Cerca de 10%', 'Cerca de 50%'], c: 1, e: 'Cien dividido entre diez: diez por ciento.' } },
       { e: 'barras', p: { t: 'Caída que te liquida', items: [['2x', 50, V, '−50%'], ['5x', 20, O, '−20%'], ['10x', 10, O, '−10%'], ['20x', 5, R, '−5%'], ['50x', 2, R, '−2%']], paso: 0.8 }, v: 'La regla es simple: cien dividido entre el apalancamiento. Con dos equis, cincuenta por ciento. Con cincuenta equis, solo dos por ciento. Más apalancamiento no te hace acertar más: solo acerca la liquidación.' },
-      { e: 'lista', p: { t: 'Si algún día lo usas', items: [['🛑', 'Stop Loss siempre, antes de la liquidación'], ['📏', 'El riesgo sigue siendo 1% de la cuenta'], ['🧪', 'Practica aquí hasta tener un método']] }, v: 'Mi consejo como profesor: como principiante, no uses apalancamiento con dinero real. Practica aquí. Y si algún día lo usas, Stop Loss siempre, y el mismo uno por ciento de riesgo.' }],
+      { e: 'lista', p: { t: 'Si algún día lo usas', items: [['🛑', 'Stop Loss siempre, antes de la liquidación'], ['📏', 'El riesgo sigue siendo 1% de la cuenta'], ['🧪', 'Practica aquí hasta tener un método']] }, v: 'Mi consejo, después de ver tantas cuentas desangrarse: como principiante, no uses apalancamiento con dinero real. Practica aquí. Y si algún día lo usas, Stop Loss siempre, y el mismo uno por ciento de riesgo.' }],
       quiz: [{ p: 'Con 20x, una bajada de 5% en un Long…', o: ['No hace nada', 'Te liquida', 'Te da ganancias'], c: 1, e: 'Pierdes toda la garantía.' }, { p: 'El apalancamiento aumenta…', o: ['La probabilidad de acertar', 'El tamaño de ganancias y pérdidas', 'La seguridad'], c: 1, e: 'Agranda el resultado, bueno o malo.' }, { p: 'Fórmula rápida de liquidación:', o: ['100 ÷ apalancamiento', 'Apalancamiento × 2', 'Siempre 50%'], c: 0, e: 'Cien entre el apalancamiento.' }] }
     ,{ id: 'c9', mod: 'm2', profe: 'luna', t: 'Presupuesto y fondo de emergencia', min: 2, esc: [
       { e: 'titulo', p: { emoji: '🧺', t: 'Ordena tu dinero', s: 'Antes de invertir un peso' }, v: 'Antes de hablar de inversiones hay que ordenar la casa. Hoy vemos dos cosas: el presupuesto y el fondo de emergencia.' },
@@ -167,12 +163,23 @@
       { e: 'lista', p: { t: 'Reglas que te protegen de ti', items: [['⏸️', 'Dos pérdidas seguidas: se acabó el día'], ['📏', 'El tamaño nunca sube tras perder'], ['✍️', 'Sin plan escrito, no hay operación']] }, v: 'Tres reglas sencillas. Dos pérdidas seguidas, se acabó el día. El tamaño nunca sube después de perder. Y sin plan escrito, no hay operación. Practícalas aquí hasta que sean costumbre.' }],
       quiz: [{ p: 'FOMO es…', o: ['Miedo a quedarse fuera', 'Un indicador', 'Una comisión'], c: 0, e: 'Fear of missing out.' }, { p: 'Tras una pérdida, el tamaño de la siguiente operación debe…', o: ['Subir para recuperar', 'Mantenerse o bajar', 'Triplicarse'], c: 1, e: 'Nunca subir por enojo.' }, { p: 'Una buena regla diaria es parar tras…', o: ['Dos pérdidas seguidas', 'Diez pérdidas', 'Nunca parar'], c: 0, e: 'Un límite protege la cuenta y la cabeza.' }] }
   ];
+  /* Añade la segunda parte (más a fondo) antes del resumen final y calcula la duración. */
+  var MAS = window.CLASES_MAS || {}, GRAB = window.SUPRO_VOZ === true;
+  CLASES.forEach(function (c) {
+    var m = MAS[c.id]; if (m) { var fin = c.esc.pop(); c.esc = c.esc.concat([{ e: 'titulo', p: { emoji: '🩸', t: 'Ahora, más a fondo', s: 'Ejemplos paso a paso', col: '#e0263c' }, v: 'Bien. Ya tienes la idea sencilla. Ahora vamos más a fondo, con ejemplos paso a paso.' }], m, [fin]); }
+    var n = 0; c.esc.forEach(function (s) { n += s.v.length + (s.q ? 120 : 0); }); c.min = Math.max(2, Math.round(n / 850));
+  });
+  function clave(t) { var h = 5381; for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0; return h.toString(36); }
 
   /* ---------- Voz ---------- */
   var voz = null, vozOk = 'speechSynthesis' in window, ficha = 0;
-  function elegirVoz() { if (!vozOk) return; var l = speechSynthesis.getVoices().filter(function (v) { return /^es/i.test(v.lang); }), pref = ['Google español de Estados Unidos', 'Paulina', 'Mónica', 'Monica', 'Microsoft Dalia', 'Microsoft Sabina', 'Google español']; voz = null; pref.some(function (n) { voz = l.filter(function (v) { return v.name.indexOf(n) >= 0; })[0] || null; return voz; }); if (!voz) voz = l.filter(function (v) { return /es-(US|MX|419)/i.test(v.lang); })[0] || l[0] || null; }
+  function elegirVoz() {
+    if (!vozOk) return; var nota = function (v) { var n = v.name + ' ' + (v.voiceURI || ''), p = 0; if (/natural|premium|enhanced|mejorad|siri|neural/i.test(n)) p += 5; if (/google|microsoft/i.test(n)) p += 2; if (/es[-_](US|MX|419|DO)/i.test(v.lang)) p += 1; if (/jorge|juan|diego|carlos|[aá]lvaro|emilio|reed|eddy|pablo|ra[uú]l/i.test(n)) p += 2; if (/compact|eloquence|espeak/i.test(n)) p -= 4; return p; };
+    voz = speechSynthesis.getVoices().filter(function (v) { return /^es/i.test(v.lang); }).sort(function (a, b) { return nota(b) - nota(a); })[0] || null;
+  }
   if (vozOk) { elegirVoz(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', elegirVoz); }
-  function callar() { ficha++; if (vozOk) speechSynthesis.cancel(); }
+  var aud = null;
+  function callar() { ficha++; if (vozOk) speechSynthesis.cancel(); if (aud) { aud.onended = aud.onerror = aud.ontimeupdate = null; aud.pause(); aud = null; } }
   /* Narra frase a frase (las frases largas se cortan en algunos navegadores) y avisa de cada una para los subtítulos. */
   function narrar(texto, o) {
     callar(); var yo = ficha, partes = texto.match(/[^.!?:]+[.!?:]*/g) || [texto], i = 0, t = 0;
@@ -184,6 +191,13 @@
       var u = new SpeechSynthesisUtterance(fr), hecho = false, fin = function () { if (hecho) return; hecho = true; clearTimeout(t); sig(); };
       u.voice = voz; u.lang = voz.lang; u.rate = (o.vel || 1) * (o.ritmo || 1); u.pitch = o.tono || 1; u.onend = fin; u.onerror = fin; t = setTimeout(fin, espera * 2.2 + 2500); speechSynthesis.speak(u);
     };
+    /* Si hay voz grabada para este texto se usa; los subtítulos avanzan en proporción al audio. Si falla, se usa la voz del navegador. */
+    if (o.sonido && GRAB) {
+      var a = new Audio('voz/' + clave(texto) + '.mp3'), tot = texto.length, lim = [], ac = 0, ult = -1, falla = function () { if (yo !== ficha || aud !== a) return; aud = null; sig(); };
+      partes.forEach(function (p) { ac += p.length; lim.push(ac / tot); }); aud = a; a.playbackRate = o.vel || 1;
+      a.ontimeupdate = function () { if (yo !== ficha || !a.duration) return; var f = a.currentTime / a.duration, k = 0; while (k < lim.length - 1 && f > lim[k]) k++; if (k !== ult) { ult = k; o.frase && o.frase(partes[k].trim()); } };
+      a.onended = function () { if (yo === ficha) { aud = null; o.fin && o.fin(); } }; a.onerror = falla; var pr = a.play(); if (pr && pr.catch) pr.catch(falla); return;
+    }
     sig();
   }
 
@@ -199,7 +213,7 @@
       '<div class="cl-ctl"><button type="button" data-c="ant" aria-label="Parte anterior">⏮</button><button type="button" class="cl-pp" data-c="play" aria-label="Reproducir o pausar">▶</button><button type="button" data-c="sig" aria-label="Parte siguiente">⏭</button><span class="cl-t"></span><span class="cl-esp"></span><button type="button" data-c="vel" title="Velocidad">1x</button><button type="button" data-c="voz" title="Voz del profesor">🔊</button><button type="button" class="btn btn-acento btn-min" data-c="examen">Ir al examen</button></div></div>';
     document.body.appendChild(el); document.documentElement.classList.add('cl-abierta');
     var q = function (s) { return el.querySelector(s); };
-    cur = { el: el, c: c, i: 0, on: false, vel: 1, sonido: vozOk, foco: document.activeElement, tNum: 0, tSig: 0 };
+    cur = { el: el, c: c, i: 0, on: false, vel: 1, sonido: vozOk || GRAB, foco: document.activeElement, tNum: 0, tSig: 0 };
     var svg = q('.cl-svg'), sub = q('.cl-sub'), qEl = q('.cl-q');
     var marca = function () { [].forEach.call(el.querySelectorAll('.cl-seg button'), function (b, j) { b.className = j < cur.i ? 'ok' : j === cur.i ? 'act' : ''; }); q('.cl-t').textContent = 'Parte ' + (cur.i + 1) + ' de ' + c.esc.length; };
     var estado = function (on) { cur.on = on; el.classList.toggle('cl-on', on); q('.cl-pp').textContent = on ? '⏸' : '▶'; q('.cl-big').hidden = on; };
@@ -228,13 +242,13 @@
       if (k === 'cerrar') cerrar(); else if (k === 'play') { if (cur.on) pausa(); else if (!qEl.hidden) { } else { svg.innerHTML = E[c.esc[cur.i].e](c.esc[cur.i].p); numeros(); hablar(); } }
       else if (k === 'ant') escena(cur.i - 1, true); else if (k === 'sig') escena(cur.i + 1, true);
       else if (k === 'vel') { cur.vel = cur.vel === 1 ? 1.25 : cur.vel === 1.25 ? 1.5 : cur.vel === 1.5 ? 0.85 : 1; b.textContent = cur.vel + 'x'; if (cur.on) hablar(); }
-      else if (k === 'voz') { cur.sonido = !cur.sonido && vozOk; b.textContent = cur.sonido ? '🔊' : '🔇'; if (cur.on) hablar(); }
+      else if (k === 'voz') { cur.sonido = !cur.sonido && (vozOk || GRAB); b.textContent = cur.sonido ? '🔊' : '🔇'; if (cur.on) hablar(); }
       else if (k === 'examen') examen(c);
     });
     cur.tecla = function (e) { if (!cur) return; if (e.key === 'Escape') cerrar(); else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); q('.cl-pp').click(); } else if (e.key === 'ArrowRight') escena(cur.i + 1, true); else if (e.key === 'ArrowLeft') escena(cur.i - 1, true); };
     document.addEventListener('keydown', cur.tecla);
-    if (!vozOk || !voz) { q('[data-c="voz"]').textContent = '🔇'; cur.sonido = false; }
-    escena(0, false); sub.textContent = vozOk && voz ? 'Pulsa ▶ para empezar. Sube el volumen: el profesor habla.' : 'Pulsa ▶ para empezar. Tu navegador no tiene voz en español: la clase va con subtítulos.'; q('.cl-big').focus();
+    if (!GRAB && (!vozOk || !voz)) { q('[data-c="voz"]').textContent = '🔇'; cur.sonido = false; }
+    escena(0, false); sub.textContent = GRAB || (vozOk && voz) ? 'Pulsa ▶ para empezar. Sube el volumen: el profesor habla.' : 'Pulsa ▶ para empezar. Tu navegador no tiene voz en español: la clase va con subtítulos.'; q('.cl-big').focus();
   }
   function examen(c) {
     var ya = hechas()[c.id]; cerrar();
@@ -252,5 +266,5 @@
   }
   function boton(mod) { var l = CLASES.filter(function (x) { return x.mod === mod; }), h = hechas(); return l.length ? '<div class="cl-vers">' + l.map(function (c) { return '<button type="button" class="btn btn-min cl-ver' + (h[c.id] ? ' ok' : '') + '" data-clase="' + c.id + '">▶ ' + esc(c.t) + (h[c.id] ? ' ✓' : '') + '</button>'; }).join('') + '</div>' : ''; }
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-clase]'); if (b) abrir(b.dataset.clase); });
-  window.Clases = { tira: tira, boton: boton, abrir: abrir, lista: CLASES, cerrar: cerrar };
+  window.Clases = { tira: tira, boton: boton, abrir: abrir, lista: CLASES, cerrar: cerrar, clave: clave };
 })();

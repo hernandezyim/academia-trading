@@ -237,6 +237,7 @@
   function pintarVista(forzar) {
     var h = (location.hash || '').slice(1); if (CU[h]) { if (S.aj.cu !== h) { S.aj.cu = h; guardar(); } h = 'simulador'; }
     if (VISTAS.indexOf(h) < 0) h = S.perfil ? 'inicio' : 'bienvenida';
+    if (h !== 'bienvenida' && window.Sitio && window.Sitio.cerrado()) { var pidio = (location.hash || '').length > 1; h = 'bienvenida'; if (pidio) { history.replaceState(null, '', '#bienvenida'); setTimeout(function () { window.Sitio.registro(true); }, 150); } }
     if (h !== 'simulador') { pausar(); pararVivo(); }
     vista = h;
     var term = h === 'simulador' && S.modo === 'real' && !!window.Terminal;
