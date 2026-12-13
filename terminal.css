@@ -210,3 +210,11 @@ html:not(.bx-on) .bx-pie { display: none; }
 .bx-levmk { position: relative; height: 30px; margin-top: -24px; pointer-events: none; display: block; } .bx-levmk button { position: absolute; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: auto; padding: 0; }
 .bx-levmk i { width: 9px; height: 9px; transform: rotate(45deg); background: var(--panel2); border: 2px solid var(--linea2); border-radius: 1px; margin-top: 3px; }
 .gf-guia { stroke: var(--suave); stroke-width: 1; stroke-dasharray: 4 4; pointer-events: none; opacity: .7; }
+
+/* Cabecera del par como en el exchange */
+.bx-coin { position: relative; overflow: hidden; } .bx-coin img { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--panel); border-radius: 50%; }
+.bx-cab .bx-coin { width: 32px; height: 32px; } .bx-par { display: grid; grid-template-columns: auto auto; column-gap: 8px; align-items: center; } .bx-par b { font-size: 22px; }
+.bx-pinfo { grid-column: 1 / -1; justify-self: start; border: 0; background: none; padding: 0; color: var(--acento-tx); font: 400 12.5px var(--f-txt); cursor: pointer; } .bx-pinfo:hover { color: var(--acento-h); text-decoration: underline; }
+.bx-cta-chip { font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: var(--panel3); color: var(--suave); }
+.bx-ult b { font-size: 24px; font-weight: 600; } .bx-ult small { font-size: 13px; color: var(--tinta); }
+.bx-tags { color: var(--acento-tx); display: flex; gap: 6px; } .bx-tags i { font-style: normal; color: var(--linea2); } .bx-tags span { cursor: help; }

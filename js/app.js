@@ -283,7 +283,7 @@
     var todas = todasLec(), idx = -1, l = null;
     todas.forEach(function (x, i) { if (x.id === lecAbierta) { l = x; idx = i; } });
     if (!l) { lecAbierta = null; return pintarAcademia(); }
-    var h = '<article class="leccion"><button class="btn btn-min" data-volver="1">← Todas las lecciones</button><p class="sobre">Lección ' + (idx + 1) + ' de ' + todas.length + (S.lec[l.id] ? ' · completada' : ' · +20 XP al completarla') + '</p><div class="barra-p lec-prog"><i id="lecProg" style="width:0%"></i></div><h1>' + esc(l.titulo) + '</h1><div class="texto">' + l.html + '</div><section class="quiz"><h2>Comprueba que lo entendiste</h2>';
+    var h = '<article class="leccion"><button class="btn btn-min" data-volver="1">← Todas las lecciones</button><p class="sobre">Lección ' + (idx + 1) + ' de ' + todas.length + (S.lec[l.id] ? ' · completada' : ' · +20 pts al completarla') + '</p><div class="barra-p lec-prog"><i id="lecProg" style="width:0%"></i></div><h1>' + esc(l.titulo) + '</h1><div class="texto">' + l.html + '</div><section class="quiz"><h2>Comprueba que lo entendiste</h2>';
     l.quiz.forEach(function (q, qi) {
       h += '<fieldset data-q="' + qi + '"><legend>' + esc(q.p) + '</legend>' + q.o.map(function (o, oi) { return '<button type="button" class="op" data-op="' + oi + '">' + esc(o) + '</button>'; }).join('') + '<p class="exp" hidden></p></fieldset>';
     });

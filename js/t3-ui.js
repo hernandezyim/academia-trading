@@ -43,7 +43,7 @@
   function nomIv(iv) { return iv === 'time' ? 'Time' : TT.ivNom(iv); }
   function moneda(sym) {
     var b = base(sym), h = 0; for (var i = 0; i < b.length; i++) h = (h * 31 + b.charCodeAt(i)) % 360;
-    return '<span class="bx-coin" style="background:' + (b === 'BTC' ? '#f7931a' : b === 'ETH' ? '#627eea' : 'hsl(' + h + ' 62% 46%)') + '">' + (b === 'BTC' ? '₿' : esc(b.charAt(0))) + '</span>';
+    return '<span class="bx-coin" style="background:' + (b === 'BTC' ? '#f7931a' : b === 'ETH' ? '#627eea' : 'hsl(' + h + ' 62% 46%)') + '">' + (b === 'BTC' ? '₿' : esc(b.charAt(0))) + '<img src="https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/' + encodeURIComponent(b.toLowerCase()) + '.svg" alt="" loading="lazy" onerror="this.remove()"></span>';
   }
   ui.moneda = moneda;
   /* Destello breve de fondo verde o rojo cuando un número cambia. */
@@ -58,9 +58,9 @@
       '<div class="bx" id="bx">' +
       '<header class="bx-p bx-cab" id="tCab">' +
         '<button type="button" class="bx-ic bx-st" id="tFav" aria-label="Marcar como favorito">' + ic('star') + '</button><span id="tCoin"></span>' +
-        '<div class="bx-par"><button type="button" id="tParB" title="Buscar otro par"><b id="tPar"></b>' + ic('chev', 14) + '</button><small id="tParS"></small></div>' +
+        '<div class="bx-par"><button type="button" id="tParB" title="Buscar otro par"><b id="tPar"></b>' + ic('chev', 14) + '</button><span class="bx-cta-chip" id="tCta"></span><button type="button" class="bx-pinfo" id="tParS" title="Ver la ficha de esta moneda"></button></div>' +
         '<div class="bx-ult"><b id="tUlt">—</b><small id="tUsd"></small></div>' +
-        '<dl class="bx-stats">' + ['24h Chg', '24h High', '24h Low', '24h Vol', '24h Vol(USDT)'].map(function (t, i) { return '<div><dt id="tSd' + i + '">' + t + '</dt><dd id="tS' + i + '">—</dd></div>'; }).join('') + '</dl>' +
+        '<dl class="bx-stats">' + ['24h Chg', '24h High', '24h Low', '24h Vol', '24h Vol(USDT)'].map(function (t, i) { return '<div><dt id="tSd' + i + '">' + t + '</dt><dd id="tS' + i + '">—</dd></div>'; }).join('') + '<div><dt>Token Tags</dt><dd class="bx-tags" id="tTags">—</dd></div></dl>' +
         '<div class="bx-cab-d"><button type="button" class="bx-btn" id="tTut" aria-haspopup="menu">' + ic('info', 14) + '<span>Tutoriales</span>' + ic('chev', 12) + '</button><button type="button" class="bx-ic" id="tMas" aria-label="Más opciones" aria-haspopup="menu">' + ic('puntos') + '</button></div>' +
       '</header>' +
       '<section class="bx-p bx-libro" id="tLibro"><div class="bx-h"><h3>Order Book</h3><button type="button" class="bx-ic" id="tLbInfo" aria-label="Tutorial: cómo leer el libro de órdenes" title="Cómo leer el libro">' + ic('info') + '</button></div>' +
@@ -97,9 +97,17 @@
   }
 
   /* ---------- Cabecera ---------- */
+  /* Etiquetas calculadas con los datos en vivo: volumen, movimiento del día y mercado. */
+  function pintarTags() {
+    var el = $('#tTags'); if (!el) return; var sym = st.sym, tk = TT.tk, t = tk[sym], g = [];
+    if (t) { var orden = Object.keys(tk).filter(function (x) { return x.slice(-4) === 'USDT'; }).sort(function (a, b) { return tk[b].q - tk[a].q; }), pos = orden.indexOf(sym), c = Math.abs(t.c / t.o - 1) * 100;
+      if (pos >= 0 && pos < 10) g.push(['Vol', 'Entre los 10 pares con más volumen hoy']); if (c >= 5) g.push(['Hot', 'Se ha movido más de 5% en 24 horas']); if (pos >= 0 && pos < 40) g.push(['Liquid', 'Mucho volumen: las órdenes se llenan con poco deslizamiento']); }
+    g.push([aj().cu === 'spot' ? 'Spot' : 'Perp', 'Mercado en el que estás']);
+    el.innerHTML = g.map(function (x) { return '<span title="' + x[1] + '">' + x[0] + '</span>'; }).join('<i>|</i>');
+  }
   function pintarPar() {
     var sym = st.sym, b = base(sym), f = favs().indexOf(sym) >= 0;
-    $('#tPar').textContent = b + '/USDT'; var cta = aj().cu; $('#tParS').textContent = (NOMBRES[b] || b) + ' · ' + (cta === 'spot' ? 'Spot' : cta === 'futuros' ? 'Perp · Futures' : 'Reto de fondeo');
+    $('#tPar').textContent = b + '/USDT'; var cta = aj().cu; $('#tParS').textContent = (NOMBRES[b] || b) + ' Price ↗'; $('#tCta').textContent = cta === 'spot' ? 'Spot' : cta === 'futuros' ? 'Perp' : 'Fondeo'; pintarTags();
     $('#tCoin').innerHTML = moneda(sym); $('#tFav').classList.toggle('on', f); $('#tFav').setAttribute('aria-pressed', f);
     $('#tSd3').textContent = '24h Vol(' + b + ')'; $('#tLbA').textContent = 'Amount (' + b + ')'; $('#tCA').textContent = 'Amount (' + b + ')';
     $('#tMini').innerHTML = moneda(sym) + '<b>' + esc(b) + '/USDT</b><span id="tMiniP"></span>';
@@ -373,6 +381,7 @@
     $('#tPie').addEventListener('click', function (e) { var b = e.target.closest('[data-ir-sym]'); if (b) cambiarSym(b.getAttribute('data-ir-sym')); });
     $('#tFav').addEventListener('click', function () { alternarFav(st.sym); });
     $('#tParB').addEventListener('click', function () { popPares($('#tParB')); });
+    $('#tParS').addEventListener('click', function () { var b = $('#tVTabs [data-v="info"]'); if (b) b.click(); });
     $('#tTut').addEventListener('click', function () { $('#tTut').classList.remove('pista'); aj().tvisto = 1; U.menu($('#tTut'), ui.TOURS.map(function (t) { return { v: t.id, t: t.t, d: t.d }; }), { titulo: 'Tutoriales guiados', alinear: 'der', clase: 'bx-menu-g', alElegir: function (v) { ui.tour(v); } }); });
     $('#tMas').addEventListener('click', function () {
       U.menu($('#tMas'), [{ v: 'sim', t: 'Práctica acelerada', d: 'Mercado simulado que avanzas tú, para practicar rápido.' }, { v: 'tema', t: U.temaActual() === 'light' ? 'Tema oscuro' : 'Tema claro' }, { v: 'diario', t: 'Abrir el diario de operaciones' }], { alinear: 'der', clase: 'bx-menu-g', alElegir: function (v) { if (v === 'sim') a.cambiarModo('sim'); else if (v === 'tema') U.tema(U.temaActual() === 'light' ? 'dark' : 'light'); else a.ir('diario'); } });
