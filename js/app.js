@@ -8,15 +8,15 @@
   var CONECTA = !window.claude && !/claude|anthropic/i.test(location.hostname);
   var TFS = [{ id: 1, n: '5m' }, { id: 3, n: '15m' }, { id: 12, n: '1h' }, { id: 48, n: '4h' }, { id: 288, n: '1D' }];
   var CU = {
-    spot: { nombre: 'Spot demo', ini: 1000, fee: 0.001, short: false, levMax: 1, desc: 'Compras el activo de verdad. Sin apalancamiento ni liquidación.' },
-    futuros: { nombre: 'Futuros demo', ini: 1000, fee: 0.0005, short: true, levMax: 150, desc: 'Long y short con apalancamiento. Aquí existe la liquidación.' },
+    spot: { nombre: 'Spot demo', ini: 0, fee: 0.001, short: false, levMax: 1, desc: 'Compras el activo de verdad. Sin apalancamiento ni liquidación.' },
+    futuros: { nombre: 'Futuros demo', ini: 0, fee: 0.0005, short: true, levMax: 150, desc: 'Long y short con apalancamiento. Aquí existe la liquidación.' },
     fondeo: { nombre: 'Reto de fondeo', ini: 10000, fee: 0.0005, short: true, levMax: 5, desc: 'Gana 8% sin perder 5% en un día ni 10% en total. Mínimo 5 días operados.' }
   };
   var ORDEN = ['spot', 'futuros', 'fondeo'];
-  var VISTAS = ['bienvenida', 'inicio', 'academia', 'simulador', 'cartera', 'diario', 'glosario'];
+  var VISTAS = ['bienvenida', 'inicio', 'academia', 'simulador', 'cartera', 'diario', 'glosario', 'clasificacion', 'noticias'];
 
   /* ---------- Estado ---------- */
-  function nueva(k) { return { saldo: CU[k].ini, pos: [], ord: [], hist: [], intentos: 1, fase: 'reto', motivo: '', diaIdx: -1, diaIni: CU[k].ini, dias: [] }; }
+  function nueva(k) { return { saldo: CU[k].ini, pos: [], ord: [], hist: [], intentos: 1, fase: k === 'fondeo' ? 'pago' : 'reto', motivo: '', diaIdx: -1, diaIni: CU[k].ini, dias: [] }; }
   function base() {
     return { v: 2, perfil: null, gam: { xp: 0, dias: {}, reto: {}, cartas: {}, eqH: [], trf: [] }, ts: 0, modo: 'sim', alt: null, ultPx: {}, visto: 0, t: M.TSTART, esc: 0, uid: 1, lec: {}, rep: {}, lin: {},
       cu: { spot: nueva('spot'), futuros: nueva('futuros'), fondeo: nueva('fondeo') },
@@ -244,7 +244,7 @@
     if (window.Terminal) window.Terminal.visible(term);
     $$('.vista').forEach(function (s) { s.hidden = s.id !== (term ? 'v-terminal' : 'v-' + h); });
     if (window.Sitio) window.Sitio.nav(h);
-    if (h === 'bienvenida' || h === 'cartera') { if (window.Sitio) window.Sitio.pintar(h); } else if (h === 'inicio') pintarInicio(); else if (h === 'academia') pintarAcademia(); else if (h === 'diario') pintarDiario(); else if (h === 'glosario') pintarGlosario(); else if (term) window.Terminal.mostrar(); else pintarSim(forzar);
+    if (h === 'bienvenida' || h === 'cartera' || h === 'clasificacion' || h === 'noticias') { if (window.Sitio) window.Sitio.pintar(h); } else if (h === 'inicio') pintarInicio(); else if (h === 'academia') pintarAcademia(); else if (h === 'diario') pintarDiario(); else if (h === 'glosario') pintarGlosario(); else if (term) window.Terminal.mostrar(); else pintarSim(forzar);
     window.scrollTo(0, 0);
   }
 
@@ -649,7 +649,7 @@
       if (b.dataset.cerrar) { for (j = 0; j < a.pos.length; j++) if (a.pos[j].id === +b.dataset.cerrar) { cerrar(k, j, px(a.pos[j].m), S.t, 'Cierre manual'); if (k === 'fondeo') reglasFondeo(S.t); break; } guardar(true); refrescarLado(true); if (k === 'fondeo') pintarTicket(); }
       else if (b.dataset.cancelar) { a.ord = a.ord.filter(function (o) { return o.id !== +b.dataset.cancelar; }); guardar(true); refrescarLado(true); }
       else if (b.id === 'bReset') {
-        if (b.dataset.seguro) { var n = a.intentos; S.cu[k] = nueva(k); S.cu[k].intentos = n + 1; guardar(true); pintarTicket(); refrescarLado(true); toast('Cuenta reiniciada. El diario de esta cuenta también se vació.'); }
+        if (b.dataset.seguro) { var n = a.intentos, dep = a.tr || 0; S.cu[k] = nueva(k); S.cu[k].intentos = n + 1; if (k !== 'fondeo') { S.cu[k].saldo = dep; S.cu[k].tr = dep; } guardar(true); pintarTicket(); refrescarLado(true); toast('Cuenta reiniciada. El diario de esta cuenta también se vació.'); }
         else { b.dataset.seguro = '1'; b.textContent = 'Toca otra vez para confirmar (borra su diario)'; }
       }
     });
@@ -756,6 +756,8 @@
   if (CONECTA && !sinBinance && S.modo !== 'real' && (primeraVez || S.v < 2)) intercambiar('real');
   else if (S.modo === 'real') { if (window.Terminal) window.Terminal.arrancar(); else intercambiar('sim'); }
   S.v = 2;
+  /* Las cuentas ya no traen saldo regalado: el capital se gana con BloodCoin. Se vacían una vez y se devuelve el BloodCoin ya cambiado. */
+  if (!S.mig3) { S.mig3 = 1; ORDEN.forEach(function (k) { S.cu[k] = nueva(k); }); if (S.alt && S.alt.cu) ORDEN.forEach(function (k) { S.alt.cu[k] = nueva(k); }); if (S.gam) { S.gam.canje = 0; S.gam.eqH = []; S.gam.trf = []; } guardar(true); }
   pintarVista();
   iniciarDb();
 })();

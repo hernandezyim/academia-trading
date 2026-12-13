@@ -1,7 +1,7 @@
-/* Configuración web del proyecto de Firebase de SuPro.
+/* Configuración web del proyecto de Firebase de Vampex.
    Pega aquí el objeto que da la consola de Firebase (Configuración del proyecto > Tus apps > App web).
    Estos valores son públicos por diseño: la seguridad la ponen las reglas de Firestore (firestore.rules).
-   Mientras apiKey esté vacío, SuPro funciona solo con perfil local. */
+   Mientras apiKey esté vacío, Vampex funciona solo con perfil local. */
 window.SUPRO_FIREBASE = {
   apiKey: 'AIzaSyCdPdifjZH6f6X3peeGEQZtvxbP6kckUIU',
   authDomain: 'supro-academia.firebaseapp.com',

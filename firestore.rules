@@ -17,7 +17,7 @@ service cloud.firestore {
       allow read: if request.auth != null;
       allow delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['n', 'col', 'xp', 'lec', 'pct', 'ops', 'win', 'cl', 'lg', 'pub', 't'])
+        && request.resource.data.keys().hasOnly(['n', 'col', 'xp', 'lec', 'pct', 'ops', 'win', 'cl', 'lg', 'pub', 'sem', 'wk', 't'])
         && request.resource.data.n is string && request.resource.data.n.size() <= 40
         && request.resource.data.col is string && request.resource.data.col.size() <= 20
         && request.resource.data.xp is number && request.resource.data.xp >= 0 && request.resource.data.xp < 100000

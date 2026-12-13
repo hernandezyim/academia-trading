@@ -1,4 +1,4 @@
-/* Avatares de vampiro de SuPro: 48 retratos distintos generados con SVG a partir de un número.
+/* Avatares de vampiro de Vampex: 48 retratos distintos generados con SVG a partir de un número.
    Cada uno combina piel, peinado, color de pelo, ojos, capa, fondo y un accesorio. */
 (function () {
   'use strict';

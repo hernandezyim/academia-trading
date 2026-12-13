@@ -1,4 +1,4 @@
-/* Cuentas reales de SuPro con Firebase: correo y contraseña, Google y progreso sincronizado entre dispositivos.
+/* Cuentas reales de Vampex con Firebase: correo y contraseña, Google y progreso sincronizado entre dispositivos.
    Si js/firebase-config.js no tiene apiKey, este módulo queda inactivo y la web usa solo el perfil local. */
 (function () {
   'use strict';

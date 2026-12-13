@@ -122,7 +122,7 @@
         u.textContent = txt; $('#tUsd').textContent = '$' + txt;
         if (prevUlt && p !== prevUlt) { u.className = p > prevUlt ? 'sube' : 'baja'; destello(u, p > prevUlt); }
         var mp = $('#tMiniP'); if (mp) { mp.textContent = txt; mp.className = u.className; }
-        prevUlt = p; document.title = txt + ' | ' + base(sym) + 'USDT | SuPro';
+        prevUlt = p; document.title = txt + ' | ' + base(sym) + 'USDT | Vampex';
       }
     }
     if (t) {

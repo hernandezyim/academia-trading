@@ -1,4 +1,4 @@
-/* Clases en video de SuPro: un profesor animado narra con voz (síntesis del navegador) mientras se dibujan ejemplos; hay preguntas a mitad de clase y un examen al final que da puntos. */
+/* Clases en video de Vampex: un profesor animado narra con voz (síntesis del navegador) mientras se dibujan ejemplos; hay preguntas a mitad de clase y un examen al final que da puntos. */
 (function () {
   'use strict';
   function A() { return window.App; }
@@ -6,8 +6,8 @@
   function hechas() { var g = A().S().gam; return g.clases || (g.clases = {}); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-  /* Un solo profesor: el Conde Carmesí, personaje propio de SuPro (un conde vampiro para quien el capital es sangre). */
-  var CONDE = { n: 'Conde Carmesí', col: '#e0263c', tono: 0.7, vel: 0.96 }, PROFES = {};
+  /* Un solo profesor: el Conde Grymm, personaje propio de Vampex (un conde vampiro para quien el capital es sangre). */
+  var CONDE = { n: 'Conde Grymm', col: '#e0263c', tono: 0.7, vel: 0.96 }, PROFES = {};
   [['luna', 'Finanzas personales'], ['byte', 'Cripto y exchanges'], ['vela', 'Gráficos y riesgo']].forEach(function (x) { PROFES[x[0]] = { n: CONDE.n, de: x[1], col: CONDE.col, tono: CONDE.tono, vel: CONDE.vel }; });
   function avatar(k, t) {
     var s = t || 64;
@@ -69,7 +69,7 @@
   var S1 = [[100, 103, 99, 102], [102, 106, 101, 105], [105, 107, 102, 103], [103, 104, 98, 99], [99, 101, 96, 100], [100, 105, 99, 104], [104, 109, 103, 108], [108, 110, 104, 105], [105, 106, 100, 101], [101, 103, 97, 102], [102, 107, 101, 106], [106, 111, 105, 110]];
   var CLASES = [
     { id: 'c1', mod: 'm1', profe: 'luna', t: 'La inflación se come tu dinero', min: 2, esc: [
-      { e: 'titulo', p: { emoji: '💸', t: 'La inflación', s: 'Por qué 1,000 pesos de hoy no son 1,000 de mañana' }, v: 'Bienvenido, aprendiz. Soy el Conde Carmesí, y para mí tu capital es tu sangre. Hoy vamos a ver por qué el dinero guardado debajo del colchón pierde valor aunque nadie lo toque.' },
+      { e: 'titulo', p: { emoji: '💸', t: 'La inflación', s: 'Por qué 1,000 pesos de hoy no son 1,000 de mañana' }, v: 'Bienvenido, aprendiz. Soy el Conde Grymm, y para mí tu capital es tu sangre. Hoy vamos a ver por qué el dinero guardado debajo del colchón pierde valor aunque nadie lo toque.' },
       { e: 'barras', p: { t: 'Lo que compras con RD$1,000', items: [['Hoy', 100, V, '10 libras'], ['En 5 años', 78, O, '8 libras'], ['En 10 años', 61, R, '6 libras']] }, v: 'Imagina que hoy con mil pesos compras diez libras de pollo. Si los precios suben cinco por ciento cada año, en cinco años esos mismos mil pesos compran unas ocho libras. Y en diez años, apenas seis. Tu billete es el mismo. Lo que cambió es cuánto puedes comprar con él.' },
       { e: 'cuenta', p: { t: 'Poder de compra de RD$100,000 en 10 años', de: 100000, a: 61000, pre: 'RD$', col: R, s: 'con inflación de 5% anual' }, v: 'A eso se le llama inflación: la subida general de los precios. Con cinco por ciento anual, cien mil pesos guardados equivalen a unos sesenta y un mil en diez años.', q: { p: 'Si los precios suben y tu dinero no crece, ¿qué pasa?', o: ['Compro más', 'Compro menos', 'Compro lo mismo'], c: 1, e: 'Exacto: el mismo dinero alcanza para menos cosas.' } },
       { e: 'lista', p: { t: 'Qué hacer con esto', items: [['1', 'Ten un fondo de emergencia primero'], ['2', 'Aprende antes de invertir'], ['3', 'Invertir tiene riesgo: puedes perder'], ['4', 'Nadie puede prometerte ganancias']] }, v: 'Por eso la gente busca que su dinero crezca. Pero ojo: primero un fondo de emergencia, y después aprender. Invertir tiene riesgo y puedes perder dinero. Quien te prometa ganancias seguras, te está mintiendo.' }],
@@ -136,7 +136,7 @@
       { e: 'lista', p: { t: 'La fórmula en 3 pasos', items: [['1', 'Riesgo = 1% de tu cuenta'], ['2', 'Distancia = entrada − Stop Loss'], ['3', 'Tamaño = Riesgo ÷ Distancia']], paso: 2.6 }, v: 'Tres pasos. Uno: tu riesgo es el uno por ciento de la cuenta. Dos: mides la distancia entre tu entrada y tu Stop Loss. Tres: divides el riesgo entre esa distancia. El resultado es cuánto puedes comprar.' },
       { e: 'cuenta', p: { t: 'Cuenta 1,000 · riesgo 10 · entrada 100 · stop 95', de: 0, a: 2, suf: ' monedas', col: V, dec: 1, s: '10 ÷ 5 = 2 monedas → posición de 200 USDT' }, v: 'Ejemplo. Cuenta de mil dólares: arriesgas diez. Entras en cien, con Stop en noventa y cinco: la distancia es cinco. Diez entre cinco, dos monedas. Tu posición vale doscientos dólares, y si salta el Stop pierdes exactamente diez.', q: { p: 'Riesgo de 10 USDT y distancia al Stop de 2 USDT. ¿Cuántas monedas compras?', o: ['2', '5', '20'], c: 1, e: 'Diez dividido entre dos: cinco monedas.' } },
       { e: 'barras', p: { t: 'Mismo riesgo, distinto Stop', items: [['Stop a 2%', 500, AZ, '500 USDT'], ['Stop a 5%', 200, O, '200 USDT'], ['Stop a 10%', 100, V, '100 USDT']], paso: 1.4 }, v: 'Fíjate en esto. Con un Stop cerca, puedes comprar más. Con un Stop lejos, compras menos. Pero en los tres casos arriesgas los mismos diez dólares. El tamaño se adapta al Stop, nunca al revés.' },
-      { e: 'lista', p: { t: 'En la terminal de SuPro', items: [['🧮', 'El formulario te muestra el riesgo en USDT'], ['🛑', 'Activa TP/SL antes de comprar'], ['📓', 'Revisa en tu diario si respetaste el 1%']] }, v: 'En la terminal, activa Take Profit y Stop Loss antes de comprar y mira cuánto arriesgas. Después, en tu diario, comprueba si respetaste el uno por ciento. Esa disciplina vale más que cualquier indicador.' }],
+      { e: 'lista', p: { t: 'En la terminal de Vampex', items: [['🧮', 'El formulario te muestra el riesgo en USDT'], ['🛑', 'Activa TP/SL antes de comprar'], ['📓', 'Revisa en tu diario si respetaste el 1%']] }, v: 'En la terminal, activa Take Profit y Stop Loss antes de comprar y mira cuánto arriesgas. Después, en tu diario, comprueba si respetaste el uno por ciento. Esa disciplina vale más que cualquier indicador.' }],
       quiz: [{ p: 'Tamaño de posición =', o: ['Riesgo ÷ distancia al Stop', 'Todo el saldo', 'Apalancamiento × 2'], c: 0, e: 'Riesgo dividido entre distancia.' }, { p: 'Con el Stop más lejos, compras…', o: ['Más', 'Menos', 'Igual'], c: 1, e: 'Menos, para arriesgar lo mismo.' }, { p: 'Cuenta 2,000 y regla del 1%: riesgo por operación…', o: ['2', '20', '200'], c: 1, e: 'Uno por ciento de dos mil es veinte.' }] },
     { id: 'c12', mod: 'm9', profe: 'vela', t: 'Medias móviles sin enredos', min: 2, esc: [
       { e: 'titulo', p: { emoji: '〰️', t: 'Medias móviles', s: 'El precio, pero suavizado', col: O }, v: 'Los indicadores no adivinan nada: resumen lo que ya pasó. El más usado es la media móvil.' },
@@ -311,5 +311,5 @@
     return h;
   }
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-clase]'); if (b) abrir(b.dataset.clase); });
-  window.Clases = { tira: tira, boton: boton, abrir: abrir, lista: CLASES, mods: mods, extra: extra, estado: estadoC, ordenadas: ordenadas, cerrar: cerrar, clave: clave, dibuja: function (s) { return E[s.e](s.p); } };
+  window.Clases = { avatar: avatar, MODS_EXTRA: MODS_EXTRA, tira: tira, boton: boton, abrir: abrir, lista: CLASES, mods: mods, extra: extra, estado: estadoC, ordenadas: ordenadas, cerrar: cerrar, clave: clave, dibuja: function (s) { return E[s.e](s.p); } };
 })();

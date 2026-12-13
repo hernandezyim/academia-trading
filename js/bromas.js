@@ -1,4 +1,4 @@
-/* Personalidad del Conde Carmesí: una entrada y un cierre con humor de vampiro dominicano para cada clase.
+/* Personalidad del Conde Grymm: una entrada y un cierre con humor de vampiro dominicano para cada clase.
    Se leen en voz alta: sin cifras ni símbolos. */
 window.SUPRO_BROMAS = {
   intro: [
