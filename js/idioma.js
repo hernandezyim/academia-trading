@@ -37,7 +37,7 @@
     ['Buy/Long', 'Comprar/Long'], ['Sell/Short', 'Vender/Short'], ['Isolated', 'Aislado'], ['Margin Ratio', 'Ratio de margen'], ['Maintenance Margin', 'Margen de mantenimiento'], ['Margin Balance', 'Balance de margen'],
     ['Open Orders', 'Órdenes abiertas'], ['Order History', 'Historial de órdenes'], ['Trade History', 'Historial de operaciones'], ['Holdings', 'Tenencias'], ['Positions', 'Posiciones'], ['Assets', 'Activos'],
     ['Hide Other Pairs', 'Ocultar otros pares'], ['Mark', 'Marca'], ['Index', 'Índice'], ['Funding (8h) / Countdown', 'Financiación (8h) / Cuenta atrás'], ['Open Interest(USDT)', 'Interés abierto (USDT)'],
-    ['Stable connection', 'Conexión estable'], ['Reconnecting…', 'Reconectando…'], ['You have no position.', 'No tienes posiciones.'], ['Fee level', 'Nivel de comisión'],
+    ['Stable connection', 'Conexión estable'], ['Reconnecting…', 'Reconectando…'], ['You have no position.', 'No tienes posiciones.'], ['Fee level', 'Nivel de comisión'], ['% Fee level', '% Nivel de comisión'],
     ['USDⓈ-M Futures', 'Futuros USDⓈ-M'], ['Futures', 'Futuros'], ['Transfer', 'Transferir'], ['Symbol', 'Símbolo'], ['Time', 'Hora'], ['Side', 'Lado'], ['Type', 'Tipo'], ['Filled', 'Ejecutado'], ['Action', 'Acción'],
     ['Entry Price', 'Precio de entrada'], ['Mark Price', 'Precio de marca'], ['Margin', 'Margen'], ['Close Market', 'Cerrar a mercado'], ['Asset', 'Activo'], ['Floating PNL', 'PNL flotante'], ['Date', 'Fecha'], ['Status', 'Estado'], ['Completed', 'Completado']
   ];
@@ -46,7 +46,7 @@
     [/^Sum \((.+)\)$/, 'Sum ($1)', /^Suma \((.+)\)$/, 'Suma ($1)'], [/^Price \((.+)\)$/, 'Price ($1)', /^Precio \((.+)\)$/, 'Precio ($1)'],
     [/^Buy (\w+)$/, 'Buy $1', /^Comprar (\w+)$/, 'Comprar $1'], [/^Sell (\w+)$/, 'Sell $1', /^Vender (\w+)$/, 'Vender $1'],
     [/^24h Vol\((.+)\)$/, '24h Vol($1)', /^Vol\. 24h \((.+)\)$/, 'Vol. 24h ($1)'], [/^Positions\((\d+)\)$/, 'Positions($1)', /^Posiciones\((\d+)\)$/, 'Posiciones($1)'],
-    [/^Open Orders\((\d+)\)$/, 'Open Orders($1)', /^Órdenes abiertas\((\d+)\)$/, 'Órdenes abiertas($1)'], [/^% Fee (.+)$/, '% Fee $1', /^% Comisión (.+)$/, '% Comisión $1']
+    [/^Open Orders\((\d+)\)$/, 'Open Orders($1)', /^Órdenes abiertas\((\d+)\)$/, 'Órdenes abiertas($1)'], [/^% Fee (.+)$/, '% Fee $1', /^% Comisión (.+)$/, '% Comisión $1'], [/^(\w[\w .]*) Price$/, '$1 Price', /^Precio de (\w[\w .]*)$/, 'Precio de $1']
   ];
   var EN = {}, ES = {};
   D.forEach(function (p) { EN[p[1]] = p[0]; ES[p[0]] = p[1]; });
