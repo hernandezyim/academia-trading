@@ -57,9 +57,9 @@
     if (!ui.listo) return;
     var a = A(), St = S(), c = k(), C = a.CU[c], cu = St.cu[c], spot = c === 'spot', ab = a.avanzadoAbierto(), el = $('#tFormC'), guardado = {};
     if (conservar) $$('#tFormC input[data-c]').forEach(function (i) { if (!i.disabled) guardado[i.id] = i.value; });
-    $('#tCtas').innerHTML = [['spot', 'Spot', 'Compras el activo de verdad, sin apalancamiento'], ['futuros', 'Futures', 'Long y short con apalancamiento'], ['fondeo', 'Fondeo', 'Reto de cuenta de fondeo simulado']].map(function (x) { return '<button type="button" data-cu="' + x[0] + '" class="' + (c === x[0] ? 'on' : '') + '" title="' + x[2] + '">' + x[1] + (x[0] !== 'spot' && !ab ? ic('candado', 12) : '') + '</button>'; }).join('') +
+    $('#tCtas').innerHTML = '<span class="bx-cta-n">' + (spot ? 'Spot' : c === 'futuros' ? 'USDⓈ-M Futures' : 'Reto de fondeo') + '</span>' + (c === 'fondeo' ? '' : '<button type="button" class="bx-chipb" data-sitio="@transfer" title="Mover fondos virtuales entre Spot y Futures">Transfer</button>') + '<button type="button" class="bx-chipb" data-ir="cartera">Cartera</button>' +
       '<span class="bx-esp"></span><span class="bx-fee" title="Comisión por cada compra y cada venta en esta cuenta de práctica">% Fee ' + (C.fee * 100).toFixed(2) + '%</span>';
-    if (!spot && !ab) { el.innerHTML = '<div class="bx-lock">' + ic('candado', 28) + '<h3>' + esc(C.nombre) + ' está bloqueada</h3><p>Binance también te pide aprobar un cuestionario antes de abrir Futuros. Aquí se abre cuando completes los módulos <b>Gestión del riesgo</b> y <b>Futuros, forex y fondeo</b>.</p><button type="button" class="btn btn-acento" data-ir="academia">Ir a la academia</button></div>'; return; }
+    if (!spot && !ab) { el.innerHTML = '<div class="bx-lock">' + ic('candado', 28) + '<h3>Finish Quiz to Get Started</h3><p>Igual que en Binance, antes de operar con apalancamiento hay que aprobar un cuestionario corto. Son 5 preguntas sobre liquidación, Long, Short y Stop Loss.</p><button type="button" class="btn btn-acento" data-sitio="@quiz">Hacer el cuestionario</button><button type="button" class="btn btn-min" data-ir="academia">Prefiero estudiar primero</button></div>'; return; }
     if (c === 'fondeo' && cu.fase !== 'reto') { el.innerHTML = '<div class="bx-lock"><h3>' + (cu.fase === 'aprobado' ? 'Reto aprobado' : 'Reto fallado') + '</h3><p>' + (cu.fase === 'aprobado' ? 'Cumpliste el objetivo respetando las reglas.' : esc(cu.motivo) + '. En una empresa real habrías perdido lo que pagaste por el examen.') + ' Intento número ' + cu.intentos + '.</p><button type="button" class="btn btn-acento" id="tReto">Empezar un reto nuevo</button></div>'; return; }
     var esCond = COND.indexOf(ui.tipo) >= 0;
     el.innerHTML = '<div class="bx-tipos" id="tTipos"><button type="button" data-tipo="limit" class="' + (ui.tipo === 'limit' ? 'on' : '') + '">Limit</button><button type="button" data-tipo="market" class="' + (ui.tipo === 'market' ? 'on' : '') + '">Market</button><button type="button" data-tipo="cond" class="bx-tcond' + (esCond ? ' on' : '') + '" aria-haspopup="menu"><span>' + TT.NOMBRE[ui.cond] + '</span>' + ic('chev', 12) + '</button><button type="button" class="bx-ic" id="tTipoInfo" aria-label="Qué hace este tipo de orden" title="Qué hace este tipo de orden">' + ic('info', 14) + '</button><span class="bx-esp"></span>' +
@@ -132,8 +132,8 @@
     U.menu(b, COND.map(function (t) { return { v: t, t: TT.NOMBRE[t], sel: ui.tipo === t }; }).concat(NO.map(function (n) { return { v: n, t: n, dis: true, nota: 'No incluido' }; })), { clase: 'bx-menu-g', alElegir: function (v) { setTipo(v); } });
   }
   function modalLev() {
-    var c = k(), a = A(), mx = a.CU[c].levMax, v = lev(), marcas = [1, Math.round(mx / 4), Math.round(mx / 2), Math.round(mx * 3 / 4), mx].filter(function (x, i, l) { return l.indexOf(x) === i; });
-    var m = U.modal('<div class="bx-levm"><p class="bx-nota">' + esc(TT.base(st.sym)) + '/USDT · ' + esc(a.CU[c].nombre) + ' · máximo ' + mx + 'x</p><div class="bx-levn"><button type="button" data-d="-1" aria-label="Bajar apalancamiento">−</button><b id="mLev"></b><button type="button" data-d="1" aria-label="Subir apalancamiento">+</button></div><input type="range" class="bx-rango" id="mLevR" min="1" max="' + mx + '" step="1" value="' + v + '" aria-label="Apalancamiento"><div class="bx-levmk">' + marcas.map(function (x) { return '<button type="button" data-v="' + x + '">' + x + 'x</button>'; }).join('') + '</div><ul class="bx-levi"><li id="mLevT"></li><li>Más apalancamiento no aumenta lo que sabes: solo acerca la liquidación.</li></ul><button type="button" class="btn btn-acento ancho" id="mLevOk">Confirm</button></div>', { titulo: 'Adjust Leverage' });
+    var c = k(), a = A(), mx = a.CU[c].levMax, v = lev(), marcas = (mx > 20 ? [1, 10, 20, 30, 40, 50] : [1, Math.round(mx / 4), Math.round(mx / 2), Math.round(mx * 3 / 4), mx]).filter(function (x, i, l) { return x <= mx && l.indexOf(x) === i; });
+    var m = U.modal('<div class="bx-levm"><p class="bx-nota">' + esc(TT.base(st.sym)) + '/USDT · ' + esc(a.CU[c].nombre) + ' · máximo ' + mx + 'x</p><div class="bx-levn"><button type="button" data-d="-1" aria-label="Bajar apalancamiento">−</button><b id="mLev"></b><button type="button" data-d="1" aria-label="Subir apalancamiento">+</button></div><input type="range" class="bx-rango" id="mLevR" min="1" max="' + mx + '" step="1" value="' + v + '" aria-label="Apalancamiento"><div class="bx-levmk">' + marcas.map(function (x) { return '<button type="button" data-v="' + x + '" style="left:' + (mx > 1 ? (x - 1) / (mx - 1) * 100 : 0) + '%"><i></i>' + x + 'x</button>'; }).join('') + '</div><ul class="bx-levi"><li id="mLevT"></li><li>Más apalancamiento no aumenta lo que sabes: solo acerca la liquidación.</li></ul><button type="button" class="btn btn-acento ancho" id="mLevOk">Confirm</button></div>', { titulo: 'Adjust Leverage' });
     var r = m.querySelector('#mLevR'), pinta = function () { v = +r.value; m.querySelector('#mLev').textContent = v + 'x'; r.style.setProperty('--p', (mx > 1 ? (v - 1) / (mx - 1) * 100 : 0) + '%'); m.querySelector('#mLevT').innerHTML = v > 1 ? 'Con <b>' + v + 'x</b>, un movimiento de <b>' + (100 / v).toFixed(1) + '%</b> en contra liquida la posición.' : 'Con <b>1x</b> no hay liquidación: es como operar sin apalancamiento.'; };
     pinta(); r.addEventListener('input', pinta);
     m.addEventListener('click', function (e) {
@@ -291,7 +291,7 @@
       if (pon(el, '<b>' + a.sg(v) + '</b> <small>(' + (pc >= 0 ? '+' : '−') + Math.abs(pc).toFixed(2) + '%)</small>', a.cls(v) + ' bx-pnl') && ant != null && v !== ant) ui.destello(el, v > ant);
       el._n = v;
     });
-    var eq = a.equidad(c), d = eq - C.ini, T = function (n) { return t.querySelector('[data-t="' + n + '"]'); }, x;
+    var eq = a.equidad(c), d = eq - C.ini - (cu.tr || 0), T = function (n) { return t.querySelector('[data-t="' + n + '"]'); }, x;
     if ((x = T('eq'))) pon(x, a.usd(eq)); if ((x = T('dif'))) pon(x, a.sg(d) + ' desde el inicio', a.cls(d));
     if ((x = T('disp'))) pon(x, a.usd(a.disponible(c))); if ((x = T('uso'))) pon(x, a.usd(uso)); if ((x = T('pnl'))) pon(x, a.sg(flot), a.cls(flot));
     var r = $('#tRetos');
@@ -302,15 +302,15 @@
   };
 
   /* ---------- Tutoriales guiados (driver.js) ---------- */
-  function irTipo(t) { return function () { if (k() !== 'spot') { aj().cu = 'spot'; ui.pintarAbajo(true); } if (ui.tipo !== t) { ui.tipo = t; if (COND.indexOf(t) >= 0) ui.cond = t; } ui.tpsl = t === 'market' || t === 'limit' ? ui.tpsl : false; ui.pintarForm(true); }; }
-  function conTPSL() { if (k() !== 'spot') aj().cu = 'spot'; ui.tipo = 'market'; ui.tpsl = true; ui.pintarForm(true); }
+  function irTipo(t) { return function () { if (ui.tipo !== t) { ui.tipo = t; if (COND.indexOf(t) >= 0) ui.cond = t; } ui.tpsl = t === 'market' || t === 'limit' ? ui.tpsl : false; ui.pintarForm(true); }; }
+  function conTPSL() { ui.tipo = 'market'; ui.tpsl = true; ui.pintarForm(true); }
   function ejemplo() {
     conTPSL(); var i = $('#tTb'); if (!i) return;
     if (!num('tQb')) { i.value = '100'; i.dispatchEvent(new Event('input', { bubbles: true })); }
     var c = $('.bx-col[data-l="b"]'), x = c.querySelector('[data-ay="sl"]'), y = c.querySelector('[data-ay="tp"]');
     if (!num('tSLb') && x) x.click(); if (!num('tTPb') && y) y.click();
   }
-  function irTab(t) { return function () { if (k() !== 'spot') { aj().cu = 'spot'; ui.pintarForm(); } ui.tab = t; ui.pintarAbajo(true); }; }
+  function irTab(t) { return function () { ui.tab = t; ui.pintarAbajo(true); }; }
   function vistaChart() { var b = $('#tVTabs [data-v="chart"]'); if (b && ui.vista !== 'chart') b.click(); var o = $('#tModos [data-modo="orig"]'); if (o && ui.modo !== 'orig') o.click(); }
   ui.TOURS = [
     { id: 'pantalla', t: 'Recorrido por la pantalla', d: 'Qué es cada zona. En Binance están en el mismo sitio.', pasos: [
@@ -321,14 +321,16 @@
       ['#tHerr', 'Indicadores y tipo de gráfico', 'Medias móviles, RSI, MACD, Bollinger y volumen. También puedes cambiar a velas huecas, Heikin Ashi, barras o línea.', vistaChart],
       ['#tDraw', 'Herramientas de dibujo', 'Líneas de tendencia, soportes y resistencias, zonas, Fibonacci y una regla para medir cuánto se movió el precio. Lo que dibujas se guarda por par.', vistaChart],
       ['#tModos', 'Original · TradingView · Depth', '<b>Original</b> es este gráfico. <b>TradingView</b> abre el gráfico avanzado con todas sus herramientas. <b>Depth</b> muestra de un vistazo cuánto hay para comprar y para vender.', vistaChart],
-      ['#tForm', 'Aquí se compra y se vende', 'La columna izquierda, verde, es para <b>comprar</b>. La derecha, roja, para <b>vender</b>. Arriba eliges la cuenta: Spot, Futures o el reto de Fondeo.', irTipo('limit')],
+      ['#tForm', 'Aquí se compra y se vende', 'La columna izquierda, verde, es para <b>comprar</b>. La derecha, roja, para <b>vender</b>. Para cambiar entre Spot y Futures usa los menús <b>Trade</b> y <b>Futures</b> de la barra superior.', irTipo('limit')],
       ['#tTipos', 'Tipos de orden', '<b>Limit</b>: tú eliges el precio y esperas. <b>Market</b>: compras ya al precio que haya. El tercer botón abre Stop Limit, Stop Market, Trailing Stop y OCO.', irTipo('limit')],
       ['#tLista', 'Mercados', 'Todos los pares contra USDT con su precio y su cambio de 24 horas. Busca por nombre, ordena por columna y marca favoritos con la estrella.'],
       ['#tCinta', 'Market Trades', 'Cada compra y venta real que ocurre ahora mismo. Verde: alguien compró a mercado. Rojo: alguien vendió a mercado.'],
       ['#tMov', 'Top Movers', 'Pares que acaban de marcar un máximo o mínimo de 24 horas, o que se movieron con fuerza en minutos. Que algo suba rápido no es una razón para comprarlo.'],
       ['#tAbajo', 'Tus órdenes y tu cuenta', 'Órdenes que esperan (Open Orders), el historial de órdenes y operaciones, y lo que tienes comprado con su resultado en vivo.'],
       ['#tPie', 'Estado de la conexión', 'Si dice <b>Stable connection</b>, los precios llegan en vivo. La cinta muestra los pares más negociados.'],
-      ['#tTut', 'Más tutoriales', 'Desde aquí abres los demás recorridos: tu primera compra, orden Limit, Stop, OCO, el libro y el gráfico.']] },
+      ['#tParB', 'Cambiar de par', 'Toca el nombre del par para abrir el buscador: escribe una moneda y elige otro mercado.'],
+      ['#nav', 'Los menús de arriba', '<b>Aprender</b> lleva a la academia. <b>Trade</b> abre Spot. <b>Futures</b> abre los contratos con apalancamiento y el reto de fondeo. <b>Cartera</b> muestra cuánto valen tus cuentas.'],
+      ['#tTut', 'Más tutoriales', 'Desde aquí abres los demás recorridos: tu primera compra, orden Limit, Stop, OCO, Futures, el libro y el gráfico.']] },
     { id: 'market', t: 'Tu primera compra (Market)', d: 'Comprar ya, al precio del mercado, con Stop Loss.', pasos: [
       ['#tCtas', 'Empieza en Spot', 'En Spot compras la moneda de verdad, sin apalancamiento. No te pueden liquidar: lo peor que pasa es que baje de precio.', irTipo('market')],
       ['#tTipos', 'Elige Market', 'Una orden Market se ejecuta de inmediato al mejor precio del libro. Es la más simple.', irTipo('market')],
@@ -380,6 +382,16 @@
       ['#tDraw', 'Dibujar', 'Marca un soporte con la línea horizontal, una tendencia con la línea, o mide un movimiento con la regla. Toca un dibujo para moverlo y pulsa Supr para borrarlo.', vistaChart],
       ['#tMulti', 'Varios gráficos', 'Divide la pantalla para ver el mismo par en varias temporalidades a la vez.', vistaChart],
       ['#tFull', 'Pantalla completa', 'Agranda el gráfico a toda la pantalla. Sales con el mismo botón o con Esc.', vistaChart]] },
+    { id: 'futuros', cu: 'futuros', t: 'Futures y apalancamiento', d: 'Long, Short, garantía y precio de liquidación.', pasos: [
+      ['#tCab', 'Estás en Futures', 'Aquí no compras la moneda: abres un contrato que gana o pierde según se mueva el precio. Por eso puedes ganar también cuando baja.'],
+      ['#tLevB', 'El apalancamiento', 'Con 5x, 100 USDT controlan una posición de 500. Las ganancias y las pérdidas se multiplican por 5. Toca aquí para cambiarlo.'],
+      ['#tMargen', 'Margen aislado', 'Cada posición arriesga solo la garantía que le pusiste. Si se liquida, pierdes esa garantía y no el resto de la cuenta.'],
+      ['.bx-go.buy', 'Buy / Long', 'Abres un Long cuando crees que el precio va a subir.'],
+      ['.bx-go.sell', 'Sell / Short', 'Abres un Short cuando crees que va a bajar. Ganas si baja, pierdes si sube.'],
+      ['#tInfb', 'Cost y Liq. Price', '<b>Cost</b> es la garantía que se aparta. <b>Liq. Price</b> es el precio donde pierdes toda esa garantía. Mientras más apalancamiento, más cerca queda.'],
+      ['.bx-col[data-l="b"] .bx-chk', 'TP/SL siempre', 'En futuros el Stop Loss no es opcional: es lo que evita llegar a la liquidación.'],
+      ['#tCtas', 'Transfer', 'Las cuentas Spot y Futures están separadas, como en Binance. Con Transfer mueves fondos virtuales de una a otra.'],
+      ['#tAbajo', 'Positions', 'Tus posiciones abiertas con su PNL en vivo, su precio de liquidación y botones para cerrar.']] },
     { id: 'ordenes', t: 'Tus órdenes y tu cuenta', d: 'Dónde ver lo que tienes abierto y tu historial.', pasos: [
       ['#tTabs', 'Las pestañas', 'Son las mismas que en Binance Spot: Open Orders, Order History, Trade History y Holdings.', irTab('ord')],
       ['#tTabla', 'Open Orders', 'Órdenes que todavía esperan un precio, y los Stop Loss y Take Profit de lo que ya compraste. Cada una se puede cancelar.', irTab('ord')],
@@ -391,7 +403,9 @@
   ui.tour = function (id) {
     var t = ui.TOURS.filter(function (x) { return x.id === id; })[0] || ui.TOURS[0], api = window.driver && window.driver.js && window.driver.js.driver, a = A();
     if (!api) return a.toast('No se pudo cargar el tutorial guiado. Recarga la página.', 'mal');
-    if (a.vista() !== 'simulador') a.ir('simulador');
+    var quiere = t.cu || 'spot';
+    if (quiere === 'futuros' && !a.avanzadoAbierto()) { a.ir('futuros'); return a.toast('Primero aprueba el cuestionario de futuros. Luego vuelve a este tutorial.'); }
+    if (a.vista() !== 'simulador' || k() !== quiere) a.ir(quiere);
     U.cerrar(); U.cerrarModal(); var tu = $('#tTut'); if (tu) tu.classList.remove('pista'); aj().tvisto = 1;
     setTimeout(function () {
       if (!ui.listo) return;

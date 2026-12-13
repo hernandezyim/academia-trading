@@ -1,0 +1,294 @@
+/* Sitio SuPro: menús superiores, portada, perfil, panel de progreso (XP, niveles, racha), academia interactiva, cartera, transferencias y cuestionario de futuros. */
+(function () {
+  'use strict';
+  var U = window.UIX, C = window.CONTENIDO;
+  function A() { return window.App; }
+  function S() { return window.App.S(); }
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  var esc = U.esc;
+  function G() { var g = S().gam; ['dias', 'reto', 'cartas'].forEach(function (k) { if (!g[k]) g[k] = {}; }); if (!g.eqH) g.eqH = []; if (!g.trf) g.trf = []; if (!g.xp) g.xp = 0; return g; }
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  function fechaDe(d) { return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+  function hoy() { return fechaDe(new Date()); }
+  function px(m, p) { return (window.Terminal && window.Terminal.precio(m)) || S().ultPx[m] || p || 0; }
+  var I = {
+    libro: '<path d="M4 5.5A2.5 2.5 0 016.5 3H20v15H6.5A2.5 2.5 0 004 20.5zM4 20.5A2.5 2.5 0 006.5 23H20v-5"/>', rayo: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>', cartas: '<rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 6V4.5A1.5 1.5 0 019.5 3H19.5A1.5 1.5 0 0121 4.5v12A1.5 1.5 0 0119.5 18H16"/>',
+    abc: '<path d="M4 19V5h9a3 3 0 010 6H4M4 11h10a4 4 0 010 8H4"/>', diario: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>', spot: '<circle cx="12" cy="12" r="8"/><path d="M12 8l3 4-3 4-3-4z"/>',
+    reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>', fut: '<path d="M4 18l5-6 4 3 7-9M15 6h5v5"/>', copa: '<path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4v1a3 3 0 003 3M17 6h3v1a3 3 0 01-3 3M12 14v4M8 21h8M9 18h6"/>',
+    quiz: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1.200-1.500 2.300M12 17v.2"/>', cartera: '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/>', mover: '<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
+    llama: '<path d="M12 3c1 3.500 5 5 5 10a5 5 0 01-10 0c0-2 1-3.200 2-4 .2 1.500 1 2.500 2 3 0-3 .200-6 1-9z"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>', baja: '<path d="M12 4v13M6 12l6 6 6-6M5 21h14"/>', sube: '<path d="M12 20V7M6 12l6-6 6 6M5 3h14"/>',
+    chev: '<path d="M6 9l6 6 6-6"/>', flecha: '<path d="M5 12h14M13 6l6 6-6 6"/>', check: '<path d="M5 12.500l4.500 4.500L19 7.500"/>', candado: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>'
+  };
+  function ic(n, s) { return '<svg viewBox="0 0 24 24" width="' + (s || 20) + '" height="' + (s || 20) + '" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + I[n].replace(/(\d)\.(\d)00\b/g, '$1.$2') + '</svg>'; }
+
+  /* ---------- Progreso: XP, niveles, racha ---------- */
+  var NIV = [[0, 'Novato'], [60, 'Aprendiz'], [150, 'Curioso del mercado'], [280, 'Analista'], [450, 'Operador en práctica'], [660, 'Operador con método'], [900, 'Estratega'], [1200, 'Gestor de riesgo'], [1600, 'Trader disciplinado'], [2100, 'Supremo']];
+  function xpTotal() { return G().xp + A().misiones().filter(function (m) { return m[1]; }).length * 25; }
+  function nivelDe(xp) { var i = 0; while (i + 1 < NIV.length && xp >= NIV[i + 1][0]) i++; var a = NIV[i][0], b = NIV[i + 1] ? NIV[i + 1][0] : a; return { n: i + 1, nom: NIV[i][1], pct: b > a ? Math.min(100, (xp - a) / (b - a) * 100) : 100, falta: Math.max(0, b - xp), sig: NIV[i + 1] ? NIV[i + 1][1] : '' }; }
+  function racha() { var g = G(), d = new Date(), n = 0; if (!g.dias[fechaDe(d)]) d.setDate(d.getDate() - 1); while (g.dias[fechaDe(d)]) { n++; d.setDate(d.getDate() - 1); } return n; }
+  function meta() { var p = S().perfil; return p && p.meta ? p.meta : 40; }
+  function sumarXP(n) { var g = G(); g.xp += n; g.dias[hoy()] = (g.dias[hoy()] || 0) + n; A().guardar(true); pintarDer(); }
+  function confeti(el) {
+    if (!document.body.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 }, cx = r.left + r.width / 2, cy = r.top + r.height / 2, col = ['#fcd535', '#2ebd85', '#f6465d', '#4c9aff', '#f159b5'];
+    for (var i = 0; i < 28; i++) {
+      var s = document.createElement('i'); s.className = 'confeti'; s.style.cssText = 'left:' + cx + 'px;top:' + cy + 'px;background:' + col[i % col.length]; document.body.appendChild(s);
+      var an = Math.random() * 6.28, d = 60 + Math.random() * 130;
+      s.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: 'translate(' + Math.cos(an) * d + 'px,' + (Math.sin(an) * d + 90) + 'px) rotate(' + (Math.random() * 720 - 360) + 'deg)', opacity: 0 }], { duration: 900 + Math.random() * 500, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = (function (x) { return function () { x.remove(); }; })(s);
+    }
+  }
+  function premio(n, txt, el) {
+    var antes = nivelDe(xpTotal()).n; sumarXP(n); var ahora = nivelDe(xpTotal());
+    confeti(el); A().toast('+' + n + ' XP · ' + txt, 'ok');
+    if (ahora.n > antes) setTimeout(function () { A().toast('Subiste al nivel ' + ahora.n + ': ' + ahora.nom + '.', 'ok'); confeti(null); }, 700);
+  }
+  function anillo(pct, tam, txt, cls) { var r = tam / 2 - 5, c = 2 * Math.PI * r; return '<span class="anillo ' + (cls || '') + '" style="width:' + tam + 'px;height:' + tam + 'px"><svg viewBox="0 0 ' + tam + ' ' + tam + '" width="' + tam + '" height="' + tam + '" aria-hidden="true"><circle cx="' + tam / 2 + '" cy="' + tam / 2 + '" r="' + r + '" class="a0"/><circle cx="' + tam / 2 + '" cy="' + tam / 2 + '" r="' + r + '" class="a1" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + (c * (1 - Math.min(100, pct) / 100)).toFixed(1) + '"/></svg><b>' + txt + '</b></span>'; }
+  function logros() {
+    var St = S(), a = A(), lec = Object.keys(St.lec).length, tot = a.todasLec().length, h = St.cu.spot.hist, r = racha(), mods = C.MODULOS.filter(function (m) { return a.modHecho(m.id); }).length;
+    return [['Primer paso', 'Completa tu primera lección', lec >= 1], ['Constante', 'Racha de 3 días', r >= 3], ['Imparable', 'Racha de 7 días', r >= 7], ['Módulo cerrado', 'Termina un módulo completo', mods >= 1], ['Medio camino', 'Completa la mitad de la academia', lec >= tot / 2], ['Graduado', 'Completa todas las lecciones', lec >= tot],
+      ['Primera operación', 'Abre una operación en Spot', h.length > 0 || St.cu.spot.pos.length > 0], ['Con cinturón', 'Cierra una operación que tenía Stop Loss', h.some(function (x) { return x.rp != null; })], ['Licencia de futuros', 'Aprueba el cuestionario de futuros', !!St.aj.quizFut], ['Memoria fresca', 'Completa 5 retos del día', Object.keys(G().reto).length >= 5]];
+  }
+
+  /* ---------- Cabecera y menús ---------- */
+  var MENUS = {
+    aprender: [['Aprender', [['academia', 'libro', 'Academia', 'Lecciones cortas con preguntas, de cero a operar con método'], ['@reto', 'rayo', 'Reto del día', 'Tres preguntas para repasar lo que ya viste'], ['@cartas', 'cartas', 'Tarjetas de repaso', 'Empareja cada término con su definición']]], ['Consultar', [['glosario', 'abc', 'Glosario', 'Cada término explicado en una línea'], ['diario', 'diario', 'Diario de operaciones', 'Tus operaciones, tus notas y tus estadísticas'], ['@tour', 'quiz', 'Tutoriales guiados', 'Recorridos paso a paso por la terminal']]]],
+    trade: [['Basic', [['spot', 'spot', 'Spot', 'Compra y vende con precios reales y fondos virtuales'], ['@sim', 'reloj', 'Práctica acelerada', 'Mercado simulado que avanzas tú, para practicar rápido']]], ['Advanced', [['futuros', 'fut', 'Futures', 'Long y short con apalancamiento, en práctica'], ['fondeo', 'copa', 'Reto de fondeo', 'Simula el examen de una cuenta de fondeo']]]],
+    futuros: [['Futures', [['futuros', 'fut', 'USDⓈ-M Futures', 'Contratos perpetuos con apalancamiento, fondos virtuales'], ['fondeo', 'copa', 'Reto de fondeo', 'Gana 8% sin romper las reglas de pérdida'], ['@quiz', 'quiz', 'Cuestionario de futuros', 'Apruébalo para desbloquear el apalancamiento'], ['@transfer', 'mover', 'Transfer', 'Mueve fondos virtuales entre Spot y Futures']]]]
+  };
+  function accion(v) {
+    var a = A();
+    if (v === '@reto') return retoDia(); if (v === '@cartas') return tarjetas(); if (v === '@quiz') return quizFut(); if (v === '@transfer') return transferir();
+    if (v === '@sim') { a.cambiarModo('sim'); return a.ir('simulador'); }
+    if (v === '@tour') { if (S().modo !== 'real') a.cambiarModo('real'); a.ir('spot'); return setTimeout(function () { var b = $('#tTut'); if (b) b.click(); }, 600); }
+    if (a.CU[v] && S().modo !== 'real') a.cambiarModo('real');
+    a.ir(v);
+  }
+  function abrirMenu(b) {
+    var m = MENUS[b.dataset.menu]; if (!m) return;
+    var el = U.pop(b, '<div class="mega">' + m.map(function (g) { return '<div><p class="uix-tit">' + g[0] + '</p>' + g[1].map(function (x) { return '<button type="button" class="mega-i" data-v="' + x[0] + '">' + ic(x[1], 22) + '<span><b>' + x[2] + '</b><small>' + x[3] + '</small></span></button>'; }).join('') + '</div>'; }).join('') + '</div>', { clase: 'mega-pop', rol: 'menu' });
+    if (el) el.addEventListener('click', function (e) { var x = e.target.closest('[data-v]'); if (!x) return; U.cerrar(); accion(x.dataset.v); });
+  }
+  function pintarDer() {
+    var el = $('#navDer'); if (!el) return; var p = S().perfil;
+    if (!p) { el.innerHTML = '<button type="button" class="btn btn-min" data-acc="entrar">Iniciar</button><button type="button" class="btn btn-acento btn-min" data-acc="registro">Crear perfil</button>'; return; }
+    var nv = nivelDe(xpTotal()), r = racha();
+    el.innerHTML = '<button type="button" class="chip-xp" data-acc="inicio" title="Tu nivel y tu experiencia">' + ic('rayo', 14) + '<b>' + xpTotal() + ' XP</b><span>Nv ' + nv.n + '</span></button><span class="chip-racha' + (r ? ' on' : '') + '" title="Días seguidos aprendiendo">' + ic('llama', 14) + '<b>' + r + '</b></span><button type="button" class="avatar" data-acc="perfil" aria-label="Tu perfil" aria-haspopup="menu" style="background:' + esc(p.col || '#b3261e') + '">' + esc((p.n || '?').charAt(0).toUpperCase()) + '</button>';
+  }
+  function nav(h) {
+    var cu = S().aj.cu, grupo = h === 'simulador' ? (cu === 'spot' || S().modo !== 'real' ? 'trade' : 'futuros') : (h === 'academia' || h === 'glosario' || h === 'diario') ? 'aprender' : h;
+    $$('#nav [data-menu], #nav a').forEach(function (b) { b.classList.toggle('activo', (b.dataset.menu || (b.getAttribute('href') || '').slice(1)) === grupo); });
+    document.documentElement.classList.toggle('en-portada', h === 'bienvenida');
+    pintarDer();
+  }
+  function eventosCab() {
+    $('#nav').addEventListener('click', function (e) { var b = e.target.closest('[data-menu]'); if (b) abrirMenu(b); });
+    $('#navDer').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-acc]'); if (!b) return; var a = b.dataset.acc;
+      if (a === 'registro' || a === 'entrar') return registro(a === 'entrar');
+      if (a === 'inicio') return A().ir('inicio');
+      U.menu(b, [{ v: 'inicio', t: 'Mi progreso' }, { v: 'cartera', t: 'Cartera' }, { v: 'editar', t: 'Editar perfil' }, { sep: 1 }, { v: 'exp', t: 'Guardar copia de mi progreso', d: 'Descarga un archivo para llevarlo a otro navegador.' }, { v: 'imp', t: 'Cargar una copia' }, { sep: 1 }, { v: 'salir', t: 'Cerrar perfil en este navegador' }], { alinear: 'der', clase: 'bx-menu-g', titulo: esc(S().perfil.n), alElegir: function (v) {
+        if (v === 'inicio' || v === 'cartera') A().ir(v); else if (v === 'editar') registro(); else if (v === 'exp') exportar(); else if (v === 'imp') importar(); else salir();
+      } });
+    });
+    document.addEventListener('click', function (e) { var b = e.target.closest('[data-sitio]'); if (!b) return; var v = b.dataset.sitio; if (v === 'registro') registro(); else if (v === 'entrar') registro(true); else accion(v); });
+  }
+
+  /* ---------- Perfil ---------- */
+  var COLS = ['#b3261e', '#f0b90b', '#2ebd85', '#4c9aff', '#9a7bf7', '#f159b5'];
+  function registro(entrar) {
+    var p = S().perfil || {}, nuevo = !S().perfil;
+    var op = function (n, l, v) { return l.map(function (x) { return '<label class="opc"><input type="radio" name="' + n + '" value="' + x[0] + '"' + (String(v) === String(x[0]) ? ' checked' : '') + '><span>' + x[1] + '</span></label>'; }).join(''); };
+    var m = U.modal('<form class="reg" id="fReg" novalidate>' + (entrar ? '<p class="nota">SuPro no usa correo ni contraseña: tu perfil vive en este navegador. Si ya tienes una copia de tu progreso, cárgala. Si no, crea un perfil.</p><button type="button" class="btn ancho" id="rImp">Cargar una copia de mi progreso</button><p class="reg-o">o crea un perfil nuevo</p>' : '') +
+      '<label class="campo"><span>¿Cómo te llamamos?</span><input id="rNom" maxlength="24" autocomplete="nickname" placeholder="Tu nombre o apodo" value="' + esc(p.n || '') + '"></label>' +
+      '<fieldset><legend>¿Cuánto sabes de inversión?</legend><div class="opcs">' + op('niv', [['0', 'Empiezo de cero'], ['1', 'Conozco lo básico'], ['2', 'Ya he operado']], p.niv == null ? 0 : p.niv) + '</div></fieldset>' +
+      '<fieldset><legend>Meta diaria</legend><div class="opcs">' + op('meta', [['20', 'Suave · 20 XP'], ['40', 'Normal · 40 XP'], ['60', 'Intensa · 60 XP']], p.meta || 40) + '</div></fieldset>' +
+      '<fieldset><legend>Color de tu avatar</legend><div class="opcs cols">' + COLS.map(function (c) { return '<label class="opc col"><input type="radio" name="col" value="' + c + '"' + ((p.col || COLS[0]) === c ? ' checked' : '') + '><span style="background:' + c + '"></span></label>'; }).join('') + '</div></fieldset>' +
+      '<p class="nota">Sin correo ni contraseña. Tu perfil y tu progreso se guardan solo en este navegador; puedes descargar una copia desde tu avatar.</p><button type="submit" class="btn btn-acento ancho">' + (nuevo ? 'Crear mi perfil' : 'Guardar') + '</button></form>', { titulo: nuevo ? 'Crea tu perfil' : 'Tu perfil' });
+    var f = m.querySelector('#fReg'), imp = m.querySelector('#rImp'); if (imp) imp.addEventListener('click', function () { U.cerrarModal(); importar(); });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); var n = f.querySelector('#rNom').value.trim(); if (!n) { f.querySelector('#rNom').focus(); return A().toast('Escribe un nombre o apodo.', 'mal'); }
+      var v = function (k) { var x = f.querySelector('input[name="' + k + '"]:checked'); return x ? x.value : ''; };
+      S().perfil = { n: n, niv: +v('niv'), meta: +v('meta') || 40, col: v('col') || COLS[0], ts: p.ts || Date.now() }; A().guardar(true); U.cerrarModal(); pintarDer();
+      if (nuevo) { A().toast('Listo, ' + n + '. Tu primera lección te espera.', 'ok'); if (A().vista() === 'bienvenida') A().ir('inicio'); else A().pintarVista(); confeti(null); } else A().pintarVista();
+    });
+  }
+  function exportar() {
+    var b = new Blob([localStorage.getItem(A().KEY) || '{}'], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'supro-progreso-' + hoy() + '.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    A().toast('Copia descargada. Cárgala en otro navegador desde tu avatar.');
+  }
+  function importar() {
+    var i = document.createElement('input'); i.type = 'file'; i.accept = 'application/json,.json';
+    i.addEventListener('change', function () { var f = i.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { try { var o = JSON.parse(r.result); if (!o || typeof o !== 'object' || !o.cu || !o.lec) throw 0; localStorage.setItem(A().KEY, JSON.stringify(o)); location.hash = 'inicio'; location.reload(); } catch (e) { A().toast('Ese archivo no es una copia de SuPro.', 'mal'); } }; r.readAsText(f); });
+    i.click();
+  }
+  function salir() {
+    var m = U.modal('<p>Se quitará tu perfil de este navegador. Tus lecciones y tus cuentas de práctica se conservan aquí, pero conviene descargar una copia antes.</p><div class="bx-mbot"><button type="button" class="btn" data-m="exp">Descargar copia</button><button type="button" class="btn btn-acento" data-m="si">Cerrar perfil</button></div>', { titulo: 'Cerrar perfil' });
+    m.addEventListener('click', function (e) { var b = e.target.closest('[data-m]'); if (!b) return; if (b.dataset.m === 'exp') return exportar(); S().perfil = null; A().guardar(true); U.cerrarModal(); A().ir('bienvenida'); pintarDer(); });
+  }
+
+  /* ---------- Portada ---------- */
+  function portada() {
+    var a = A(), tot = a.todasLec().length, p = S().perfil;
+    var cta = p ? '<button type="button" class="btn btn-acento btn-xl" data-ir="inicio">Seguir aprendiendo</button>' : '<button type="button" class="btn btn-acento btn-xl" data-sitio="registro">Crear mi perfil gratis</button>';
+    var f = function (i, t, d, v) { return '<button type="button" class="lp-card" data-sitio="' + v + '">' + ic(i, 26) + '<h3>' + t + '</h3><p>' + d + '</p><span>Abrir ' + ic('flecha', 14) + '</span></button>'; };
+    $('#v-bienvenida').innerHTML =
+      '<section class="lp-hero"><div class="lp-txt"><p class="sobre">Academia de trading · gratis · en español</p><h1>Aprende a operar <em>antes</em> de arriesgar tu dinero</h1><p class="lp-sub">Lecciones cortas, una terminal con precios reales y fondos virtuales. Primero aprendes, luego practicas y al final evalúas con datos si estás listo.</p><div class="lp-cta">' + cta + '<button type="button" class="btn btn-xl" data-sitio="spot">Ver la terminal</button></div><ul class="lp-pts"><li>' + ic('check', 16) + 'Sin correo ni contraseña</li><li>' + ic('check', 16) + 'Sin depósitos: todo es práctica</li><li>' + ic('check', 16) + 'Sin señales ni promesas de ganancia</li></ul></div>' +
+      '<div class="lp-logo"><img id="lpImg" src="img/logo.jpg" width="420" height="420" alt="Emblema de SuPro: una gota roja dentro de un aro"></div></section>' +
+      '<div class="lp-tira" id="lpTira" aria-hidden="true"></div>' +
+      '<section class="lp-nums"><div><b>' + tot + '</b><span>lecciones con preguntas</span></div><div><b>' + C.MODULOS.length + '</b><span>módulos, de cero a método</span></div><div><b>6</b><span>tipos de orden para practicar</span></div><div><b>US$0</b><span>de dinero real en juego</span></div></section>' +
+      '<section class="lp-sec"><h2>Todo lo que necesitas para aprender haciendo</h2><div class="lp-cards">' + f('libro', 'Academia paso a paso', 'Dinero, bancos, inversión, cripto y trading. Cada lección termina con preguntas y suma experiencia.', 'academia') + f('spot', 'Terminal Spot', 'Libro de órdenes, gráfico con indicadores y órdenes Limit, Market, Stop y OCO con precios en vivo.', 'spot') + f('fut', 'Futures en práctica', 'Long, short y apalancamiento con fondos virtuales. Se desbloquea al aprobar un cuestionario.', 'futuros') + f('cartera', 'Cartera y diario', 'Mira cuánto valen tus cuentas, mueve fondos entre ellas y revisa cada operación.', 'cartera') + '</div></section>' +
+      '<section class="lp-sec"><h2>Cómo funciona</h2><ol class="lp-pasos"><li><b>1</b><h3>Aprende</h3><p>Una lección de 5 minutos, tres preguntas y +20 XP. Mantén tu racha diaria.</p></li><li><b>2</b><h3>Practica</h3><p>Aplica lo aprendido en la terminal con tutoriales guiados y fondos virtuales.</p></li><li><b>3</b><h3>Evalúa</h3><p>Tu diario y cinco criterios objetivos te dicen si tienes un método, no una corazonada.</p></li></ol></section>' +
+      '<section class="lp-fin"><h2>La mayoría pierde por empezar con dinero real. Empieza aquí.</h2>' + cta + '<p class="nota">SuPro es un sitio educativo independiente. Usa datos públicos de mercado de Binance y no está afiliado a Binance. No ofrece asesoría financiera.</p></section>';
+    tira();
+    var im = $('#lpImg'), mov = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (im && mov) { var v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.width = 420; v.height = 420; v.poster = 'img/logo.jpg'; v.src = 'img/logo.mp4'; v.setAttribute('aria-label', im.alt); v.addEventListener('canplay', function () { if (im.parentNode) { im.parentNode.replaceChild(v, im); var pr = v.play(); if (pr && pr.catch) pr.catch(function () { }); } }, { once: true }); v.addEventListener('ended', function () { v.currentTime = 0; }); v.load(); }
+  }
+  function tira() {
+    var el = $('#lpTira'); if (!el) return; var tk = window.TT && window.TT.tk, l = tk ? Object.keys(tk).filter(function (s) { return s.slice(-4) === 'USDT' && tk[s].q > 0; }).sort(function (x, y) { return tk[y].q - tk[x].q; }).slice(0, 14) : [];
+    if (!l.length) { if (A().vista() === 'bienvenida') setTimeout(tira, 2500); return; }
+    var uno = l.map(function (s) { var t = tk[s], c = (t.c / t.o - 1) * 100; return '<span><b>' + esc(s.slice(0, -4)) + '</b>' + window.TT.nf(t.c, window.TT.dp(s)) + '<em class="' + (c >= 0 ? 'sube' : 'baja') + '">' + (c >= 0 ? '+' : '−') + Math.abs(c).toFixed(2) + '%</em></span>'; }).join('');
+    el.innerHTML = '<div>' + uno + uno + '</div>'; if (A().vista() === 'bienvenida') setTimeout(tira, 8000);
+  }
+
+  /* ---------- Panel de progreso (inicio) ---------- */
+  function cabProgreso() {
+    var x = xpTotal(), nv = nivelDe(x), r = racha(), hx = G().dias[hoy()] || 0, mt = meta(), p = S().perfil, d = new Date(), sem = '';
+    d.setDate(d.getDate() - 6); for (var i = 0; i < 7; i++) { var k = fechaDe(d); sem += '<i class="' + (G().dias[k] ? 'on' : '') + (k === hoy() ? ' hoy' : '') + '" title="' + k + '">' + 'DLMMJVS'.charAt(d.getDay()) + '</i>'; d.setDate(d.getDate() + 1); }
+    return '<section class="prog-cab panel"><div class="pc-niv">' + anillo(nv.pct, 84, nv.n, 'oro') + '<div><p class="sobre">Nivel ' + nv.n + '</p><h1>' + (p ? 'Hola, ' + esc(p.n) : nv.nom) + '</h1><p class="nota">' + nv.nom + ' · ' + x + ' XP' + (nv.sig ? ' · faltan ' + nv.falta + ' XP para «' + nv.sig + '»' : '') + '</p><div class="barra-p"><i style="width:' + nv.pct.toFixed(0) + '%"></i></div></div></div>' +
+      '<div class="pc-tiles"><div class="pc-t">' + anillo(hx / mt * 100, 56, Math.min(999, hx), 'verde') + '<span><b>Meta de hoy</b><small>' + hx + ' de ' + mt + ' XP</small></span></div><div class="pc-t"><span class="pc-llama' + (r ? ' on' : '') + '">' + ic('llama', 28) + '</span><span><b>' + r + (r === 1 ? ' día' : ' días') + ' de racha</b><small class="pc-sem">' + sem + '</small></span></div><div class="pc-t">' + anillo(A().pctLec(), 56, A().pctLec() + '%', '') + '<span><b>Academia</b><small>' + Object.keys(S().lec).length + ' de ' + A().todasLec().length + ' lecciones</small></span></div></div></section>';
+  }
+  function tarjetasJuego() {
+    var g = G(), rt = g.reto[hoy()], ct = g.cartas[hoy()];
+    return '<div class="juegos"><button type="button" class="juego" data-sitio="@reto">' + ic('rayo', 26) + '<span><b>Reto del día</b><small>' + (rt != null ? 'Hecho hoy: ' + rt + ' de 3 correctas' : '3 preguntas · hasta +30 XP') + '</small></span>' + (rt != null ? ic('check', 18) : '<em>Jugar</em>') + '</button><button type="button" class="juego" data-sitio="@cartas">' + ic('cartas', 26) + '<span><b>Tarjetas de repaso</b><small>' + (ct ? 'Hoy llevas ' + ct + (ct === 1 ? ' ronda' : ' rondas') : '6 términos · +10 XP') + '</small></span><em>Jugar</em></button></div>';
+  }
+  function inicio() {
+    var a = A(), St = S(), sl = a.sigLec(), cr = a.criterios(), mi = a.misiones(), lg = logros(), h = cabProgreso();
+    h += '<div class="rej2"><section class="panel sigue"><h2>Sigue aquí</h2>' + (sl ? '<p class="nota">Tu próxima lección · +20 XP</p><p class="grande">' + esc(sl.titulo) + '</p><button class="btn btn-acento" data-lec="' + sl.id + '">Continuar ' + ic('flecha', 16) + '</button>' : '<p>Completaste todas las lecciones. Ahora el trabajo está en la terminal y el diario.</p><button class="btn btn-acento" data-sitio="spot">Abrir la terminal</button>') + tarjetasJuego() + '</section>';
+    h += '<section class="panel"><h2>Tus cuentas de práctica</h2><div class="tiles">' + a.ORDEN.map(function (k) { var e = a.equidad(k), d = e - a.CU[k].ini - (St.cu[k].tr || 0); return '<button type="button" class="tile tile-b" data-sitio="' + k + '"><span>' + ['Spot', 'Futures', 'Reto de fondeo'][a.ORDEN.indexOf(k)] + '</span><b class="num">' + a.usd(e) + '</b><em class="num ' + a.cls(d) + '">' + a.sg(d) + '</em></button>'; }).join('') + '</div><p><button type="button" class="btn btn-min" data-ir="cartera">' + ic('cartera', 14) + ' Abrir la cartera</button></p><p class="nota">Fondos virtuales. Ninguna cuenta se conecta a un exchange real.</p></section></div>';
+    h += '<section class="panel"><h2>Logros <span class="nota">' + lg.filter(function (x) { return x[2]; }).length + ' de ' + lg.length + '</span></h2><div class="logros">' + lg.map(function (x) { return '<div class="logro' + (x[2] ? ' on' : '') + '" title="' + x[1] + '">' + ic(x[2] ? 'copa' : 'candado', 22) + '<b>' + x[0] + '</b><small>' + x[1] + '</small></div>'; }).join('') + '</div></section>';
+    h += '<div class="rej2"><section class="panel"><h2>Misiones de práctica <span class="nota">+25 XP cada una</span></h2><ul class="check">' + mi.map(function (m) { return '<li class="' + (m[1] ? 'ok' : '') + '">' + m[0] + '</li>'; }).join('') + '</ul></section><section class="panel"><h2>¿Listo para evaluar dinero real?</h2><ul class="check">' + cr.map(function (c) { return '<li class="' + (c[1] ? 'ok' : '') + '">' + c[0] + ' <span class="num">' + c[2] + '</span></li>'; }).join('') + '</ul><p class="nota">Cumplir los cinco criterios no garantiza ganancias: solo indica que tienes un método probado con datos. Si algún día pasas a dinero real, que sea un monto pequeño que puedas perder completo, en Spot y sin apalancamiento.</p></section></div>';
+    $('#v-inicio').innerHTML = h; registrarEq();
+  }
+
+  /* ---------- Academia ---------- */
+  function academia(el) {
+    var a = A(), St = S(), sl = a.sigLec(), h = cabProgreso() + '<section class="panel">' + tarjetasJuego() + '</section><div class="ruta">';
+    C.MODULOS.forEach(function (m, i) {
+      var hechas = m.lecciones.filter(function (l) { return St.lec[l.id]; }).length, n = m.lecciones.length, ok = hechas === n;
+      h += '<section class="panel mod' + (ok ? ' hecho' : '') + '"><header class="mod-h">' + anillo(hechas / n * 100, 52, ok ? '✓' : hechas + '/' + n, ok ? 'verde' : 'oro') + '<div><span class="chip">' + esc(m.nivel) + '</span><h2>' + (i + 1) + '. ' + esc(m.titulo) + '</h2><p>' + esc(m.resumen) + '</p></div></header><ol class="nodos">';
+      m.lecciones.forEach(function (l) { var hecho = St.lec[l.id], sig = sl && sl.id === l.id; h += '<li><button class="lec nodo ' + (hecho ? 'ok' : '') + (sig ? ' sig' : '') + '" data-lec="' + l.id + '"><span>' + esc(l.titulo) + '</span>' + (hecho ? '' : '<em>' + (sig ? 'Empezar · ' : '') + '+20 XP</em>') + '</button></li>'; });
+      h += '</ol><details class="repaso-d"' + (St.rep[m.id] ? ' open' : '') + '><summary>Repaso con tus palabras</summary><div class="repaso"><label for="rep-' + m.id + '">' + esc(C.REPASOS[m.id]) + '</label><textarea id="rep-' + m.id + '" data-rep="' + m.id + '" rows="3" placeholder="Escríbelo aquí. Explicarlo con tus palabras es la mejor prueba de que lo entendiste.">' + esc(St.rep[m.id] || '') + '</textarea><button class="btn btn-min" data-copiar="' + m.id + '">Copiar para que te lo corrijan</button></div></details></section>';
+    });
+    el.innerHTML = h + '</div>';
+  }
+
+  /* ---------- Juegos de repaso ---------- */
+  function semilla(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return function () { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 100000) / 100000; }; }
+  function barajar(l, rnd) { l = l.slice(); for (var i = l.length - 1; i > 0; i--) { var j = Math.floor((rnd || Math.random)() * (i + 1)), t = l[i]; l[i] = l[j]; l[j] = t; } return l; }
+  function ronda(tit, pregs, alFin) {
+    var i = 0, ok = 0, m = U.modal('<div class="rd"></div>', { titulo: tit }), c = m.querySelector('.rd');
+    var pinta = function () {
+      var q = pregs[i];
+      c.innerHTML = '<div class="rd-p">' + pregs.map(function (_, j) { return '<i class="' + (j < i ? 'on' : j === i ? 'act' : '') + '"></i>'; }).join('') + '</div><p class="rd-q">' + q.p + '</p><div class="rd-o">' + q.o.map(function (o, j) { return '<button type="button" class="op" data-o="' + j + '">' + esc(o) + '</button>'; }).join('') + '</div><p class="exp" hidden></p><button type="button" class="btn btn-acento ancho" id="rdSig" hidden>' + (i + 1 < pregs.length ? 'Siguiente' : 'Ver resultado') + '</button>';
+    };
+    c.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.id === 'rdSig') { i++; if (i < pregs.length) return pinta(); c.innerHTML = '<div class="rd-fin">' + anillo(ok / pregs.length * 100, 96, ok + '/' + pregs.length, ok === pregs.length ? 'verde' : 'oro') + '<h3>' + (ok === pregs.length ? 'Perfecto' : ok >= pregs.length / 2 ? 'Bien' : 'A repasar') + '</h3><p class="nota" id="rdMsg"></p><button type="button" class="btn btn-acento ancho" id="rdOk">Listo</button></div>'; c.querySelector('#rdMsg').textContent = alFin(ok, c.querySelector('.anillo')) || ''; return; }
+      if (b.id === 'rdOk') { U.cerrarModal(); return A().pintarVista(); }
+      if (b.dataset.o == null || c.dataset.r === String(i)) return; c.dataset.r = String(i);
+      var q = pregs[i], bien = +b.dataset.o === q.c, ex = c.querySelector('.exp');
+      $$('.op', c).forEach(function (x, j) { x.disabled = true; if (j === q.c) x.classList.add('bien'); }); if (!bien) b.classList.add('malo'); else ok++;
+      ex.hidden = false; ex.textContent = (bien ? 'Correcto. ' : 'No era esa. ') + (q.e || ''); c.querySelector('#rdSig').hidden = false; c.querySelector('#rdSig').focus();
+    });
+    pinta();
+  }
+  function retoDia() {
+    var a = A(), St = S(), g = G(), pool = [];
+    a.todasLec().forEach(function (l, i) { if (St.lec[l.id] || i < 3) l.quiz.forEach(function (q) { pool.push(q); }); });
+    var pregs = barajar(pool, semilla(hoy())).slice(0, 3).map(function (q) { return { p: esc(q.p), o: q.o, c: q.c, e: q.e }; }), hecho = g.reto[hoy()] != null;
+    ronda('Reto del día', pregs, function (ok, el) { if (hecho) return 'Ya habías hecho el reto de hoy: esta vez fue solo práctica. Mañana hay uno nuevo.'; g.reto[hoy()] = ok; premio(ok * 10, 'Reto del día', el); return 'Vuelve mañana por otro reto: salen de las lecciones que ya completaste.'; });
+  }
+  function tarjetas() {
+    var gl = barajar(C.GLOSARIO), g = G();
+    var pregs = gl.slice(0, 6).map(function (t) { var otros = barajar(gl.filter(function (x) { return x !== t; })).slice(0, 3).map(function (x) { return x[0]; }), o = barajar(otros.concat([t[0]])); return { p: '<small>¿Qué término es?</small>' + esc(t[1]), o: o, c: o.indexOf(t[0]), e: t[0] + ': ' + t[1] }; });
+    ronda('Tarjetas de repaso', pregs, function (ok, el) { var n = g.cartas[hoy()] || 0; g.cartas[hoy()] = n + 1; if (n < 3 && ok >= 4) { premio(10, 'Tarjetas de repaso', el); return 'Puedes ganar XP con hasta 3 rondas al día.'; } A().guardar(); return ok < 4 ? 'Necesitas 4 de 6 para ganar XP. Inténtalo otra vez.' : 'Ya ganaste el XP de tarjetas de hoy. Esta ronda fue práctica.'; });
+  }
+  var QF = [
+    { p: 'Abres un Long de 1,000 USDT con 10x usando 100 USDT de garantía. El precio baja 10%. ¿Qué pasa?', o: ['Pierdes 10 USDT', 'Pierdes toda la garantía: te liquidan', 'No pasa nada hasta que cierres'], c: 1, e: 'Con 10x, un movimiento de 10% en contra equivale al 100% de tu garantía.' },
+    { p: '¿Qué hace el apalancamiento?', o: ['Aumenta la probabilidad de acertar', 'Multiplica por igual las ganancias y las pérdidas', 'Reduce las comisiones'], c: 1, e: 'No mejora tu análisis: solo agranda el resultado, sea bueno o malo.' },
+    { p: 'Crees que el precio va a bajar. ¿Qué posición abre un trader de futuros?', o: ['Long', 'Short', 'Ninguna, en futuros solo se gana si sube'], c: 1, e: 'Short gana cuando el precio baja; Long gana cuando sube.' },
+    { p: '¿Para qué sirve el Stop Loss en una posición apalancada?', o: ['Para salir con una pérdida pequeña y decidida antes de llegar a la liquidación', 'Para garantizar ganancias', 'Para aumentar el apalancamiento'], c: 0, e: 'Tú eliges cuánto perder. La liquidación la elige el mercado, y se lleva toda la garantía.' },
+    { p: 'Tu regla es arriesgar 1% por operación. Con más apalancamiento, ¿qué debes hacer?', o: ['Arriesgar más, porque puedes', 'Mantener el mismo 1% de riesgo ajustando el tamaño y el Stop Loss', 'Quitar el Stop Loss'], c: 1, e: 'El apalancamiento cambia cuánta garantía usas, no cuánto estás dispuesto a perder.' }
+  ];
+  function quizFut() {
+    if (S().aj.quizFut) return A().toast('Ya aprobaste el cuestionario. Futures está desbloqueado.', 'ok');
+    ronda('Cuestionario de futuros', QF.map(function (q) { return { p: esc(q.p), o: q.o, c: q.c, e: q.e }; }), function (ok, el) {
+      if (ok < QF.length) return 'Necesitas las ' + QF.length + ' correctas para desbloquear Futures. Lee las explicaciones e inténtalo de nuevo.';
+      S().aj.quizFut = 1; premio(50, 'Cuestionario de futuros aprobado', el); if (window.TT && window.TT.ui && window.TT.ui.listo) window.TT.ui.pintarForm();
+      return 'Futures y el reto de fondeo quedan desbloqueados. Empieza con 2x o 3x: el apalancamiento alto solo acerca la liquidación.';
+    });
+  }
+
+  /* ---------- Cartera ---------- */
+  var cTab = 'ov', cVista = 'activo';
+  function total() { return A().equidad('spot') + A().equidad('futuros'); }
+  function registrarEq() { var g = G(), t = total(), u = g.eqH[g.eqH.length - 1]; if (u && u.d === hoy()) u.v = t; else { g.eqH.push({ d: hoy(), v: t, a: t }); if (g.eqH.length > 90) g.eqH.shift(); } }
+  function chispa(l) {
+    if (l.length < 2) l = [l[0] || 0, l[0] || 0]; var mn = Math.min.apply(0, l), mx = Math.max.apply(0, l), r = mx - mn || 1, w = 280, h = 80;
+    var pts = l.map(function (v, i) { return (i / (l.length - 1) * w).toFixed(1) + ',' + (h - 8 - (v - mn) / r * (h - 16)).toFixed(1); });
+    return '<svg class="chispa" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,' + h + ' ' + pts.join(' ') + ' ' + w + ',' + h + '"/><polyline points="' + pts.join(' ') + '"/></svg>';
+  }
+  function cartera() {
+    var a = A(), St = S(), el = $('#v-cartera'); registrarEq();
+    var g = G(), t = total(), u = g.eqH[g.eqH.length - 1], d0 = u && u.a != null ? u.a : t, pnl = t - d0, base = a.CU.spot.ini + a.CU.futuros.ini, moneda = window.TT && window.TT.ui ? window.TT.ui.moneda : function () { return ''; };
+    var lado = [['ov', 'cartera', 'Overview'], ['spot', 'spot', 'Spot'], ['futuros', 'fut', 'Futures'], ['fondeo', 'copa', 'Reto de fondeo']].map(function (x) { return '<button type="button" data-ct="' + x[0] + '" class="' + (cTab === x[0] ? 'on' : '') + '">' + ic(x[1], 18) + x[2] + '</button>'; }).join('') + '<hr><button type="button" data-ir="diario">' + ic('diario', 18) + 'Orders · diario</button><button type="button" data-ir="inicio">' + ic('user', 18) + 'Mi progreso</button>';
+    var h = '<aside class="ct-lado" id="ctLado">' + lado + '</aside><div class="ct-main">';
+    var cab = function (tit, val, sub, bot) { return '<section class="panel ct-cab"><div><p class="ct-t">' + tit + '</p><p class="ct-v"><b>' + a.fmt(val, 2) + '</b> USDT</p><p class="nota">≈ ' + a.usd(val) + ' · fondos virtuales</p>' + sub + '</div><div class="ct-der"><div class="ct-bot">' + bot + '</div>' + chispa(g.eqH.map(function (x) { return x.v; })) + '</div></section>'; };
+    var bT = '<button type="button" class="btn btn-min" data-sitio="@transfer">Transfer</button>', bH = '<button type="button" class="btn btn-min" data-ir="diario">History</button>';
+    if (cTab === 'ov') {
+      h += cab('Est. Total Value', t, '<p class="ct-pnl">Today\'s PnL <span class="' + a.cls(pnl) + '">' + a.sg(pnl) + ' (' + (d0 ? (pnl / d0 * 100).toFixed(2) : '0.00') + '%)</span> · Desde el inicio <span class="' + a.cls(t - base) + '">' + a.sg(t - base) + '</span></p>', bT + bH + '<button type="button" class="btn btn-acento btn-min" data-sitio="spot">Trade</button>');
+      h += '<section class="panel"><div class="ct-h"><h2>My Assets</h2><div class="seg" id="ctVista"><button type="button" data-cv="activo" class="' + (cVista === 'activo' ? 'on' : '') + '">Asset View</button><button type="button" data-cv="cuenta" class="' + (cVista === 'cuenta' ? 'on' : '') + '">Account View</button></div></div>';
+      if (cVista === 'activo') {
+        var filas = [['USDT', 'TetherUS', a.disponible('spot') + a.disponible('futuros'), 1, null, null]], ag = {};
+        St.cu.spot.pos.forEach(function (p) { var x = ag[p.m] || (ag[p.m] = { q: 0, c: 0 }); x.q += p.q; x.c += p.q * p.e; });
+        Object.keys(ag).forEach(function (m) { var x = ag[m], pr = px(m, x.c / x.q); filas.push([m.replace(/USDT$/, ''), m, x.q, pr, x.c / x.q, x.q * pr - x.c]); });
+        h += '<div class="tabla-w"><table class="ct-tab"><thead><tr><th>Asset</th><th>Amount</th><th>Asset Price / Cost Price</th><th>Floating PNL</th><th></th></tr></thead><tbody>' + filas.map(function (f) { return '<tr><td>' + (f[4] == null ? '<span class="bx-coin" style="background:#26a17b">₮</span>' : moneda(f[1])) + ' <b>' + esc(f[0]) + '</b></td><td><b>' + a.fmt(f[2], f[4] == null ? 2 : 6) + '</b><small>' + a.usd(f[2] * f[3]) + '</small></td><td><b>' + a.usd(f[3]) + '</b><small>' + (f[4] == null ? '—' : a.usd(f[4])) + '</small></td><td class="' + (f[5] == null ? '' : a.cls(f[5])) + '">' + (f[5] == null ? '—' : a.sg(f[5])) + '</td><td><button type="button" class="enlace" data-sitio="spot">Trade</button></td></tr>'; }).join('') + '</tbody></table></div>';
+      } else h += '<div class="tabla-w"><table class="ct-tab"><thead><tr><th>Account</th><th>Balance</th><th>Available</th><th>PNL desde el inicio</th><th></th></tr></thead><tbody>' + a.ORDEN.map(function (k, i) { var e = a.equidad(k), d = e - a.CU[k].ini - (St.cu[k].tr || 0); return '<tr><td><b>' + ['Spot', 'USDⓈ-M Futures', 'Reto de fondeo'][i] + '</b></td><td><b>' + a.usd(e) + '</b></td><td>' + a.usd(a.disponible(k)) + '</td><td class="' + a.cls(d) + '">' + a.sg(d) + '</td><td><button type="button" class="enlace" data-ct="' + k + '">Ver</button></td></tr>'; }).join('') + '</tbody></table></div>';
+      h += '</section><div class="rej2"><button type="button" class="panel ct-promo" data-sitio="spot"><span><b>Opera cripto con herramientas avanzadas</b><small>Spot Trading · precios reales</small></span>' + ic('spot', 34) + '</button><button type="button" class="panel ct-promo" data-sitio="futuros"><span><b>Long, short y apalancamiento</b><small>Futures · en práctica</small></span>' + ic('fut', 34) + '</button></div>';
+      var tx = g.trf.slice(-6).reverse().map(function (x) { return ['Transfer ' + (x.de === 'spot' ? 'Spot → Futures' : 'Futures → Spot'), a.fmt(x.q, 2) + ' USDT', x.ms, 'Completed', '']; });
+      a.ORDEN.forEach(function (k) { St.cu[k].hist.slice(-4).forEach(function (x) { tx.push([(x.dir > 0 ? 'Long ' : 'Short ') + x.m.replace(/USDT$/, '/USDT') + ' · ' + a.CU[k].nombre, a.sg(x.pnl), x.msC || 0, x.mot || 'Cerrada', a.cls(x.pnl)]); }); });
+      tx.sort(function (x, y) { return y[2] - x[2]; });
+      h += '<section class="panel"><div class="ct-h"><h2>Recent Transactions</h2><button type="button" class="enlace" data-ir="diario">More</button></div>' + (tx.length ? '<div class="tabla-w"><table class="ct-tab"><thead><tr><th>Transactions</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead><tbody>' + tx.slice(0, 8).map(function (x) { return '<tr><td>' + esc(x[0]) + '</td><td class="' + x[4] + '">' + x[1] + '</td><td>' + (x[2] ? new Date(x[2]).toLocaleString('es-DO', { dateStyle: 'short', timeStyle: 'short' }) : '—') + '</td><td>' + esc(x[3]) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="nota">Aún no hay movimientos. Cuando operes o transfieras entre cuentas aparecerán aquí.</p>') + '</section>';
+    } else {
+      var k = cTab, cu = St.cu[k], e = a.equidad(k), dd = e - a.CU[k].ini - (cu.tr || 0), uso = e - a.disponible(k);
+      h += cab(['Spot', 'USDⓈ-M Futures', 'Reto de fondeo'][a.ORDEN.indexOf(k)] + ' · Balance', e, '<p class="ct-pnl">Available <b>' + a.usd(a.disponible(k)) + '</b> · PNL desde el inicio <span class="' + a.cls(dd) + '">' + a.sg(dd) + '</span></p>', (k === 'fondeo' ? '' : bT) + bH + '<button type="button" class="btn btn-acento btn-min" data-sitio="' + k + '">Trade</button>');
+      h += '<section class="panel"><div class="ct-h"><h2>' + (k === 'spot' ? 'Holdings' : 'Positions') + '</h2></div>' + (cu.pos.length ? '<div class="tabla-w"><table class="ct-tab"><thead><tr><th>' + (k === 'spot' ? 'Coin' : 'Symbol') + '</th><th>Size</th><th>Entry / Last</th><th>PNL</th><th>TP / SL</th></tr></thead><tbody>' + cu.pos.map(function (p) { var pr = px(p.m, p.e), v = p.dir * p.q * (pr - p.e); return '<tr><td>' + moneda(p.m) + ' <b>' + esc(p.m.replace(/USDT$/, '/USDT')) + '</b>' + (k === 'spot' ? '' : ' <small>' + (p.dir > 0 ? 'Long ' : 'Short ') + p.lev + 'x</small>') + '</td><td>' + a.fmt(p.q, 6) + '</td><td><b>' + a.usd(p.e) + '</b><small>' + a.usd(pr) + '</small></td><td class="' + a.cls(v) + '">' + a.sg(v) + '</td><td>' + (p.tp ? a.usd(p.tp) : '—') + ' / ' + (p.sl ? a.usd(p.sl) : '<span class="baja">Sin SL</span>') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="nota">No hay ' + (k === 'spot' ? 'monedas compradas' : 'posiciones abiertas') + ' en esta cuenta.</p>') + '<p class="nota">' + esc(a.CU[k].desc) + ' ' + cu.ord.length + ' órdenes pendientes · ' + cu.hist.length + ' operaciones cerradas.</p></section>';
+    }
+    el.innerHTML = '<div class="ct">' + h + '</div></div>';
+  }
+  function transferir() {
+    var a = A(), St = S(), de = 'spot', N = { spot: 'Spot', futuros: 'USDⓈ-M Futures' };
+    var m = U.modal('<div class="trf"><div class="trf-caja"><div><p><span>From</span><b id="trDe"></b></p><p><span>To</span><b id="trA"></b></p></div><button type="button" class="trf-x" id="trX" aria-label="Invertir el sentido">' + ic('mover', 20) + '</button></div><p class="trf-l">Coin</p><div class="trf-in"><span class="bx-coin" style="background:#26a17b">₮</span><b>USDT</b><small>TetherUS · virtual</small></div><p class="trf-l">Amount</p><label class="trf-in"><input id="trQ" inputmode="decimal" placeholder="Minimum 1" aria-label="Monto a transferir" autocomplete="off"><em>USDT</em><button type="button" class="enlace" id="trMax">MAX</button></label><p class="nota">Available <b id="trDisp"></b></p><button type="button" class="btn btn-acento ancho" id="trOk" disabled>Confirm</button></div>', { titulo: 'Transfer' });
+    var q = m.querySelector('#trQ'), ok = m.querySelector('#trOk'), pinta = function () { var a2 = de === 'spot' ? 'futuros' : 'spot'; m.querySelector('#trDe').textContent = N[de]; m.querySelector('#trA').textContent = N[a2]; m.querySelector('#trDisp').textContent = a.fmt(a.disponible(de), 2) + ' USDT'; val(); }, val = function () { var v = parseFloat(q.value); ok.disabled = !(v >= 1 && v <= a.disponible(de) + 1e-9); };
+    pinta(); q.addEventListener('input', val);
+    m.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.id === 'trX') { de = de === 'spot' ? 'futuros' : 'spot'; pinta(); } else if (b.id === 'trMax') { q.value = (Math.floor(a.disponible(de) * 100) / 100).toFixed(2); val(); }
+      else if (b.id === 'trOk') {
+        var v = Math.min(parseFloat(q.value), a.disponible(de)), hacia = de === 'spot' ? 'futuros' : 'spot'; if (!(v >= 1)) return;
+        St.cu[de].saldo -= v; St.cu[de].tr = (St.cu[de].tr || 0) - v; St.cu[hacia].saldo += v; St.cu[hacia].tr = (St.cu[hacia].tr || 0) + v; G().trf.push({ de: de, q: v, ms: Date.now() }); if (G().trf.length > 40) G().trf.shift();
+        a.guardar(true); U.cerrarModal(); a.toast('Transferencia hecha: ' + a.fmt(v, 2) + ' USDT de ' + N[de] + ' a ' + N[hacia] + '.', 'ok');
+        if (window.TT && window.TT.ui && window.TT.ui.listo) { window.TT.ui.pintarForm(true); window.TT.ui.pintarAbajo(true); } if (a.vista() !== 'simulador') a.pintarVista();
+      }
+    });
+  }
+
+  function pintar(h) { if (h === 'bienvenida') portada(); else cartera(); }
+  eventosCab();
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ct],[data-cv]'); if (!b || !b.closest('#v-cartera')) return;
+    if (b.dataset.ct) cTab = b.dataset.ct; else cVista = b.dataset.cv; cartera();
+  });
+  window.Sitio = { nav: nav, pintar: pintar, inicio: inicio, academia: academia, premio: premio, transferir: transferir, quizFut: quizFut, registro: registro };
+})();

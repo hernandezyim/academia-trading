@@ -9,16 +9,16 @@
   var TFS = [{ id: 1, n: '5m' }, { id: 3, n: '15m' }, { id: 12, n: '1h' }, { id: 48, n: '4h' }, { id: 288, n: '1D' }];
   var CU = {
     spot: { nombre: 'Spot demo', ini: 1000, fee: 0.001, short: false, levMax: 1, desc: 'Compras el activo de verdad. Sin apalancamiento ni liquidación.' },
-    futuros: { nombre: 'Futuros demo', ini: 1000, fee: 0.0005, short: true, levMax: 20, desc: 'Long y short con apalancamiento. Aquí existe la liquidación.' },
+    futuros: { nombre: 'Futuros demo', ini: 1000, fee: 0.0005, short: true, levMax: 50, desc: 'Long y short con apalancamiento. Aquí existe la liquidación.' },
     fondeo: { nombre: 'Reto de fondeo', ini: 10000, fee: 0.0005, short: true, levMax: 5, desc: 'Gana 8% sin perder 5% en un día ni 10% en total. Mínimo 5 días operados.' }
   };
   var ORDEN = ['spot', 'futuros', 'fondeo'];
-  var VISTAS = ['inicio', 'academia', 'simulador', 'diario', 'glosario'];
+  var VISTAS = ['bienvenida', 'inicio', 'academia', 'simulador', 'cartera', 'diario', 'glosario'];
 
   /* ---------- Estado ---------- */
   function nueva(k) { return { saldo: CU[k].ini, pos: [], ord: [], hist: [], intentos: 1, fase: 'reto', motivo: '', diaIdx: -1, diaIni: CU[k].ini, dias: [] }; }
   function base() {
-    return { v: 2, ts: 0, modo: 'sim', alt: null, ultPx: {}, visto: 0, t: M.TSTART, esc: 0, uid: 1, lec: {}, rep: {}, lin: {},
+    return { v: 2, perfil: null, gam: { xp: 0, dias: {}, reto: {}, cartas: {}, eqH: [], trf: [] }, ts: 0, modo: 'sim', alt: null, ultPx: {}, visto: 0, t: M.TSTART, esc: 0, uid: 1, lec: {}, rep: {}, lin: {},
       cu: { spot: nueva('spot'), futuros: nueva('futuros'), fondeo: nueva('fondeo') },
       aj: { m: 'BTCUSDT', tf: 12, cu: 'spot', s20: true, s50: false, rsi: false, vel: 1 } };
   }
@@ -29,6 +29,8 @@
     ['ts', 't', 'esc', 'uid', 'visto'].forEach(function (k) { if (typeof o[k] === 'number') b[k] = o[k]; });
     ['lec', 'rep', 'lin', 'ultPx'].forEach(function (k) { if (o[k] && typeof o[k] === 'object') b[k] = o[k]; });
     if (o.aj) Object.assign(b.aj, o.aj);
+    if (o.perfil && typeof o.perfil === 'object') b.perfil = o.perfil;
+    if (o.gam && typeof o.gam === 'object') Object.assign(b.gam, o.gam);
     ORDEN.forEach(function (k) { if (o.cu && o.cu[k]) Object.assign(b.cu[k], o.cu[k]); });
     b.modo = o.modo === 'real' && CONECTA ? 'real' : 'sim';
     if (o.alt && typeof o.alt === 'object') b.alt = o.alt;
@@ -188,7 +190,7 @@
   function modHecho(id) { var m = C.MODULOS.filter(function (x) { return x.id === id; })[0]; return m.lecciones.every(function (l) { return S.lec[l.id]; }); }
   function pctLec() { var a = todasLec(); return Math.round(a.filter(function (l) { return S.lec[l.id]; }).length / a.length * 100); }
   function sigLec() { var a = todasLec(); for (var i = 0; i < a.length; i++) if (!S.lec[a[i].id]) return a[i]; return null; }
-  function avanzadoAbierto() { return modHecho('m8') && modHecho('m11'); }
+  function avanzadoAbierto() { return !!S.aj.quizFut || (modHecho('m8') && modHecho('m11')); }
   function stats(h) {
     var n = h.length, g = 0, neto = 0, gan = 0, per = 0, sr = 0, nr = 0, racha = 0, maxR = 0, pico = 0, acum = 0, dd = 0, plan = 0, riesgoOk = 0, notas = 0;
     h.forEach(function (x) {
@@ -231,18 +233,20 @@
   var vista = 'inicio', lecAbierta = null;
   function ir(v) { if (location.hash !== '#' + v) location.hash = v; else pintarVista(); }
   function pintarVista(forzar) {
-    var h = (location.hash || '#inicio').slice(1); if (VISTAS.indexOf(h) < 0) h = 'inicio';
+    var h = (location.hash || '').slice(1); if (CU[h]) { if (S.aj.cu !== h) { S.aj.cu = h; guardar(); } h = 'simulador'; }
+    if (VISTAS.indexOf(h) < 0) h = S.perfil ? 'inicio' : 'bienvenida';
     if (h !== 'simulador') { pausar(); pararVivo(); }
     vista = h;
     var term = h === 'simulador' && S.modo === 'real' && !!window.Terminal;
     if (window.Terminal) window.Terminal.visible(term);
     $$('.vista').forEach(function (s) { s.hidden = s.id !== (term ? 'v-terminal' : 'v-' + h); });
-    $$('nav.menu a').forEach(function (a) { a.classList.toggle('activo', a.getAttribute('href') === '#' + h); });
-    if (h === 'inicio') pintarInicio(); else if (h === 'academia') pintarAcademia(); else if (h === 'diario') pintarDiario(); else if (h === 'glosario') pintarGlosario(); else if (term) window.Terminal.mostrar(); else pintarSim(forzar);
+    if (window.Sitio) window.Sitio.nav(h);
+    if (h === 'bienvenida' || h === 'cartera') { if (window.Sitio) window.Sitio.pintar(h); } else if (h === 'inicio') pintarInicio(); else if (h === 'academia') pintarAcademia(); else if (h === 'diario') pintarDiario(); else if (h === 'glosario') pintarGlosario(); else if (term) window.Terminal.mostrar(); else pintarSim(forzar);
     window.scrollTo(0, 0);
   }
 
   function pintarInicio() {
+    if (window.Sitio) return window.Sitio.inicio();
     var p = pctLec(), sl = sigLec(), cr = criterios(), mi = misiones();
     var h = '<div class="cab"><div><p class="sobre">Nivel actual</p><h1>' + nivel() + '</h1></div><div class="prog"><div class="barra-p"><i style="width:' + p + '%"></i></div><span>' + p + '% de las lecciones</span></div></div>';
     h += '<div class="rej2"><section class="panel"><h2>Sigue aquí</h2>';
@@ -263,6 +267,7 @@
   function pintarAcademia() {
     var el = $('#v-academia');
     if (lecAbierta) return pintarLeccion(el);
+    if (window.Sitio) return window.Sitio.academia(el);
     var h = '<div class="cab"><div><p class="sobre">Academia</p><h1>De cero a operar con método</h1></div><div class="prog"><div class="barra-p"><i style="width:' + pctLec() + '%"></i></div><span>' + pctLec() + '%</span></div></div><div class="mods">';
     C.MODULOS.forEach(function (m, i) {
       var hechas = m.lecciones.filter(function (l) { return S.lec[l.id]; }).length;
@@ -276,7 +281,7 @@
     var todas = todasLec(), idx = -1, l = null;
     todas.forEach(function (x, i) { if (x.id === lecAbierta) { l = x; idx = i; } });
     if (!l) { lecAbierta = null; return pintarAcademia(); }
-    var h = '<article class="leccion"><button class="btn btn-min" data-volver="1">← Todas las lecciones</button><p class="sobre">Lección ' + (idx + 1) + ' de ' + todas.length + '</p><h1>' + esc(l.titulo) + '</h1><div class="texto">' + l.html + '</div><section class="quiz"><h2>Comprueba que lo entendiste</h2>';
+    var h = '<article class="leccion"><button class="btn btn-min" data-volver="1">← Todas las lecciones</button><p class="sobre">Lección ' + (idx + 1) + ' de ' + todas.length + (S.lec[l.id] ? ' · completada' : ' · +20 XP al completarla') + '</p><div class="barra-p lec-prog"><i id="lecProg" style="width:0%"></i></div><h1>' + esc(l.titulo) + '</h1><div class="texto">' + l.html + '</div><section class="quiz"><h2>Comprueba que lo entendiste</h2>';
     l.quiz.forEach(function (q, qi) {
       h += '<fieldset data-q="' + qi + '"><legend>' + esc(q.p) + '</legend>' + q.o.map(function (o, oi) { return '<button type="button" class="op" data-op="' + oi + '">' + esc(o) + '</button>'; }).join('') + '<p class="exp" hidden></p></fieldset>';
     });
@@ -289,8 +294,9 @@
     var exp = $('.exp', fs); exp.hidden = false;
     if (oi === q.c) { btn.classList.add('bien'); fs.dataset.ok = '1'; exp.textContent = 'Correcto. ' + q.e; }
     else { btn.classList.add('malo'); fs.dataset.ok = ''; exp.textContent = 'No es esa. Pista: ' + q.e + ' Inténtalo otra vez.'; }
-    if ($$('fieldset', fs.parentNode).every(function (f) { return f.dataset.ok === '1'; })) {
-      if (!S.lec[l.id]) { S.lec[l.id] = 1; guardar(true); }
+    var fss = $$('fieldset', fs.parentNode), lp = $('#lecProg'); if (lp) lp.style.width = (fss.filter(function (f) { return f.dataset.ok === '1'; }).length / fss.length * 100) + '%';
+    if (fss.every(function (f) { return f.dataset.ok === '1'; })) {
+      if (!S.lec[l.id]) { S.lec[l.id] = 1; guardar(true); if (window.Sitio) window.Sitio.premio(20, 'Lección completada', btn); }
       $('#finLec').hidden = false;
     }
   }
@@ -569,7 +575,7 @@
   }
   function refrescarLado(estructura) {
     if (!simListo) return;
-    var k = S.aj.cu, c = CU[k], a = S.cu[k], eq = equidad(k), d = eq - c.ini;
+    var k = S.aj.cu, c = CU[k], a = S.cu[k], eq = equidad(k), d = eq - c.ini - (a.tr || 0);
     $$('#ctas button').forEach(function (b) { b.classList.toggle('on', b.dataset.cu === k); });
     var h = '<p class="nota">' + c.desc + '</p><div class="tiles dos"><div class="tile"><span>Valor de la cuenta</span><b class="num">' + usd(eq) + '</b><em class="num ' + cls(d) + '">' + sg(d) + '</em></div><div class="tile"><span>Disponible</span><b class="num">' + usd(disponible(k)) + '</b></div></div>';
     if (k === 'fondeo' && a.fase === 'reto') {
@@ -741,7 +747,7 @@
   window.addEventListener('resize', function () { if (vista === 'diario') curva(S.cu[dCuenta].hist); });
 
   window.App = { S: function () { return S; }, CU: CU, ORDEN: ORDEN, abrir: abrir, cerrar: cerrar, cerrarParte: cerrarParte, equidad: equidad, disponible: disponible, guardar: guardar, toast: toast,
-    usd: usd, sg: sg, cls: cls, fmt: fmt, esc: esc, fecha: fecha, decAuto: decAuto, reglasFondeo: reglasFondeo, avanzadoAbierto: avanzadoAbierto, nueva: nueva, cambiarModo: cambiarModo, iniciarTour: iniciarTour, ir: ir, vista: function () { return vista; } };
+    usd: usd, sg: sg, cls: cls, fmt: fmt, esc: esc, fecha: fecha, decAuto: decAuto, reglasFondeo: reglasFondeo, avanzadoAbierto: avanzadoAbierto, nueva: nueva, cambiarModo: cambiarModo, iniciarTour: iniciarTour, ir: ir, vista: function () { return vista; }, todasLec: todasLec, modHecho: modHecho, pctLec: pctLec, sigLec: sigLec, misiones: misiones, criterios: criterios, nivel: nivel, stats: stats, pintarVista: pintarVista, KEY: KEY };
   var primeraVez = false; try { primeraVez = localStorage.getItem(KEY) == null; } catch (e) { }
   var sinBinance = false; try { sinBinance = !!sessionStorage.getItem('sinBinance'); } catch (e) { }
   if (CONECTA && !sinBinance && S.modo !== 'real' && (primeraVez || S.v < 2)) intercambiar('real');

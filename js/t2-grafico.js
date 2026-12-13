@@ -74,7 +74,7 @@
     this.ch = L.createChart(this.c, Object.assign({ autoSize: true, handleScale: { axisPressedMouseMove: { time: true, price: true } } }, this.tema()));
     this.construir();
     this.ch.subscribeCrosshairMove(function (p) { var i = p && p.time != null ? me.iPiso(p.time) : -1; me.hover = i >= 0 ? i : null; me.sLeg = 1; });
-    this.ch.timeScale().subscribeVisibleLogicalRangeChange(function (r) { me.sDib = 1; if (r && r.from < 30 && !me.carg && !me.fin && me.velas.length) me.antiguas(); });
+    this.ch.timeScale().subscribeVisibleLogicalRangeChange(function (r) { me.pedir(); if (r && r.from < 30 && !me.carg && !me.fin && me.velas.length) me.antiguas(); });
     if (!this.mini) this.eventosDib();
   };
   G.vacio = function (t) { this.vacioEl.textContent = t || ''; this.vacioEl.hidden = !t; };
@@ -311,13 +311,15 @@
     if (l <= 0) tc = v[0].time + l * s; else if (l >= n - 1) tc = v[n - 1].time + (l - (n - 1)) * s; else { var f = Math.floor(l); tc = v[f].time + (l - f) * (v[f + 1].time - v[f].time); }
     return [tc - this.tz, pr];
   };
-  G.setTool = function (k) { this.tool = k || null; this.tmp = null; this.sDib = 1; this.el.classList.toggle('dibujando', !!k); if (this.alTool) this.alTool(this.tool); };
+  G.setTool = function (k) { this.tool = k || null; this.tmp = null; this.cur = null; this.pedir(); this.el.classList.toggle('dibujando', !!k); if (this.alTool) this.alTool(this.tool); };
   G.agregar = function (d) {
     var l = this.dibs(); d.id = S().uid++; l.push(d); if (l.length > 60) l.shift();
     this.sel = d.id; this.setTool(null); A().guardar();
   };
   G.borrarSel = function () { if (!this.sel) return false; var l = this.dibs(), i = l.map(function (d) { return d.id; }).indexOf(this.sel); if (i < 0) return false; l.splice(i, 1); this.sel = 0; this.sDib = 1; A().guardar(); return true; };
   G.borrarTodo = function () { var aj = S().aj; if (aj.dib) aj.dib[this.sym] = []; this.sel = 0; this.tmp = null; this.sDib = 1; A().guardar(); };
+  /* Repinta los dibujos en el siguiente cuadro de animación, para que sigan al cursor y al gráfico sin retraso. */
+  G.pedir = function () { if (this.raf || this.mini) return; var me = this; this.raf = requestAnimationFrame(function () { me.raf = 0; if (!me.ch) return; me.sDib = 0; me.dibujar(); }); };
   G.eventosDib = function () {
     var me = this, svg = this.svg;
     var xy = function (e) { var r = svg.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
@@ -327,27 +329,30 @@
         e.preventDefault(); var pt = me.ptDe(q[0], q[1], true), k = me.tool; if (!pt) return;
         if (k === 'h' || k === 'v') me.agregar({ k: k, a: pt });
         else if (k === 't') me.textoEn(q[0], q[1], pt);
-        else if (!me.tmp) { me.tmp = { id: -1, k: k, a: pt, b: pt }; me.sDib = 1; }
+        else if (!me.tmp) { me.tmp = { id: -1, k: k, a: pt, b: pt }; me.pedir(); }
         else { var d = me.tmp; me.tmp = null; me.agregar({ k: d.k, a: d.a, b: pt }); }
         return;
       }
       var gEl = e.target.closest('[data-id]'); if (!gEl) return;
       var hEl = e.target.closest('[data-h]'), id = +gEl.getAttribute('data-id'), dd = me.dibs().filter(function (x) { return x.id === id; })[0]; if (!dd) return;
       e.preventDefault(); me.sel = id; me.arr = { d: dd, h: hEl ? hEl.getAttribute('data-h') : null, a: dd.a.slice(), b: dd.b ? dd.b.slice() : null, p0: me.ptDe(q[0], q[1], false) };
-      try { svg.setPointerCapture(e.pointerId); } catch (er) { } me.sDib = 1;
+      try { svg.setPointerCapture(e.pointerId); } catch (er) { } me.pedir();
     });
     svg.addEventListener('pointermove', function (e) {
       var q = xy(e);
-      if (me.tool && me.tmp) { var pt = me.ptDe(q[0], q[1], true); if (pt) { me.tmp.b = pt; me.sDib = 1; } return; }
+      if (me.tool) { me.cur = q; if (me.tmp) { var pt = me.ptDe(q[0], q[1], true); if (pt) me.tmp.b = pt; } me.pedir(); return; }
       if (!me.arr) return;
       var a = me.arr, d = a.d;
       if (a.h) { var np = me.ptDe(q[0], q[1], true); if (np) d[a.h] = np; }
       else { var p = me.ptDe(q[0], q[1], false); if (!p || !a.p0) return; var dt = p[0] - a.p0[0], dp = p[1] - a.p0[1]; d.a = [a.a[0] + dt, a.a[1] + dp]; if (a.b) d.b = [a.b[0] + dt, a.b[1] + dp]; }
-      me.sDib = 1;
+      me.pedir();
     });
     var fin = function () { if (me.arr) { me.arr = null; A().guardar(); } };
     svg.addEventListener('pointerup', fin); svg.addEventListener('pointercancel', fin);
-    this.c.addEventListener('pointerdown', function () { if (me.sel) { me.sel = 0; me.sDib = 1; } });
+    this.c.addEventListener('pointerdown', function () { if (me.sel) { me.sel = 0; me.pedir(); } });
+    svg.addEventListener('pointerleave', function () { if (me.cur) { me.cur = null; me.pedir(); } });
+    this.c.addEventListener('pointermove', function (e) { if (e.buttons) me.pedir(); });
+    this.c.addEventListener('wheel', function () { me.pedir(); }, { passive: true });
   };
   G.textoEn = function (x, y, pt) {
     var me = this, inp = document.createElement('input'); inp.className = 'gf-txt'; inp.maxLength = 60; inp.placeholder = 'Escribe la nota y pulsa Enter'; inp.setAttribute('aria-label', 'Texto de la nota');
@@ -363,7 +368,7 @@
     var h = '<defs><clipPath id="gfclip"><rect x="0" y="0" width="' + W + '" height="' + H + '"/></clipPath></defs><g clip-path="url(#gfclip)">';
     (this.tmp ? l.concat([this.tmp]) : l).forEach(function (d) { h += me.forma(d, W, H); });
     h += '</g>';
-    if (this.tool) h += '<rect class="gf-cap" x="0" y="0" width="' + W + '" height="' + H + '"/>';
+    if (this.tool) { if (this.cur && this.cur[0] <= W && this.cur[1] <= H) h += '<line class="gf-guia" x1="0" y1="' + this.cur[1] + '" x2="' + W + '" y2="' + this.cur[1] + '"/><line class="gf-guia" x1="' + this.cur[0] + '" y1="0" x2="' + this.cur[0] + '" y2="' + H + '"/>'; h += '<rect class="gf-cap" x="0" y="0" width="' + W + '" height="' + H + '"/>'; }
     this.svg.innerHTML = h;
   };
   G.forma = function (d, W, H) {

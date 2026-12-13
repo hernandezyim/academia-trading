@@ -435,11 +435,11 @@
   function parar() {
     if (TT.ui) TT.ui.ocultar();
     unsubSym(); st.on = false; st.vis = false; clearTimeout(tArr); clearInterval(latido); soltar();
-    document.title = 'Mi academia de trading';
+    document.title = 'SuPro · Academia de trading';
   }
   function visible(v) {
     v = !!v && st.on; if (v === st.vis) return; st.vis = v;
-    if (v) subSym(); else { unsubSym(); if (TT.ui) TT.ui.ocultar(); document.title = 'Mi academia de trading'; }
+    if (v) subSym(); else { unsubSym(); if (TT.ui) TT.ui.ocultar(); document.title = 'SuPro · Academia de trading'; }
   }
   function mostrar() { if (!st.on) arrancar(); st.vis = true; subSym(); if (TT.ui) TT.ui.mostrar(); }
   document.addEventListener('visibilitychange', function () { if (!document.hidden && st.on && ws && Date.now() - ultMsg > 12000) { soltar(); host++; conectar(); } });

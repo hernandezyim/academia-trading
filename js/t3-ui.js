@@ -61,7 +61,7 @@
         '<div class="bx-par"><button type="button" id="tParB" title="Buscar otro par"><b id="tPar"></b>' + ic('chev', 14) + '</button><small id="tParS"></small></div>' +
         '<div class="bx-ult"><b id="tUlt">—</b><small id="tUsd"></small></div>' +
         '<dl class="bx-stats">' + ['24h Chg', '24h High', '24h Low', '24h Vol', '24h Vol(USDT)'].map(function (t, i) { return '<div><dt id="tSd' + i + '">' + t + '</dt><dd id="tS' + i + '">—</dd></div>'; }).join('') + '</dl>' +
-        '<div class="bx-cab-d"><span class="bx-demo" title="Cuenta de práctica: los precios son reales, el dinero es ficticio.">DEMO</span><button type="button" class="bx-btn" id="tTut" aria-haspopup="menu">' + ic('info', 14) + '<span>Tutoriales</span>' + ic('chev', 12) + '</button><button type="button" class="bx-ic" id="tMas" aria-label="Más opciones" aria-haspopup="menu">' + ic('puntos') + '</button></div>' +
+        '<div class="bx-cab-d"><button type="button" class="bx-btn" id="tTut" aria-haspopup="menu">' + ic('info', 14) + '<span>Tutoriales</span>' + ic('chev', 12) + '</button><button type="button" class="bx-ic" id="tMas" aria-label="Más opciones" aria-haspopup="menu">' + ic('puntos') + '</button></div>' +
       '</header>' +
       '<section class="bx-p bx-libro" id="tLibro"><div class="bx-h"><h3>Order Book</h3><button type="button" class="bx-ic" id="tLbInfo" aria-label="Tutorial: cómo leer el libro de órdenes" title="Cómo leer el libro">' + ic('info') + '</button></div>' +
         '<div class="bx-lb-bar"><div class="bx-lb-modos" id="tLbModos" role="group" aria-label="Vista del libro">' + ['Compras y ventas', 'Solo compras', 'Solo ventas'].map(function (t, i) { return '<button type="button" data-m="' + i + '" title="' + t + '" aria-label="' + t + '">' + ic('lb' + i) + '</button>'; }).join('') + '</div><button type="button" class="bx-selb" id="tLbPrec" aria-haspopup="menu" title="Agrupar precios"></button></div>' +
@@ -99,7 +99,7 @@
   /* ---------- Cabecera ---------- */
   function pintarPar() {
     var sym = st.sym, b = base(sym), f = favs().indexOf(sym) >= 0;
-    $('#tPar').textContent = b + '/USDT'; $('#tParS').textContent = (NOMBRES[b] || b) + ' · Spot';
+    $('#tPar').textContent = b + '/USDT'; var cta = aj().cu; $('#tParS').textContent = (NOMBRES[b] || b) + ' · ' + (cta === 'spot' ? 'Spot' : cta === 'futuros' ? 'Perp · Futures' : 'Reto de fondeo');
     $('#tCoin').innerHTML = moneda(sym); $('#tFav').classList.toggle('on', f); $('#tFav').setAttribute('aria-pressed', f);
     $('#tSd3').textContent = '24h Vol(' + b + ')'; $('#tLbA').textContent = 'Amount (' + b + ')'; $('#tCA').textContent = 'Amount (' + b + ')';
     $('#tMini').innerHTML = moneda(sym) + '<b>' + esc(b) + '/USDT</b><span id="tMiniP"></span>';
@@ -114,7 +114,7 @@
         u.textContent = txt; $('#tUsd').textContent = '$' + txt;
         if (prevUlt && p !== prevUlt) { u.className = p > prevUlt ? 'sube' : 'baja'; destello(u, p > prevUlt); }
         var mp = $('#tMiniP'); if (mp) { mp.textContent = txt; mp.className = u.className; }
-        prevUlt = p; document.title = txt + ' | ' + base(sym) + 'USDT | Mi academia de trading';
+        prevUlt = p; document.title = txt + ' | ' + base(sym) + 'USDT | SuPro';
       }
     }
     if (t) {
@@ -372,7 +372,7 @@
     bx.addEventListener('click', function (e) { var b = e.target.closest('[data-ir-sym]'); if (b) cambiarSym(b.getAttribute('data-ir-sym')); });
     $('#tPie').addEventListener('click', function (e) { var b = e.target.closest('[data-ir-sym]'); if (b) cambiarSym(b.getAttribute('data-ir-sym')); });
     $('#tFav').addEventListener('click', function () { alternarFav(st.sym); });
-    $('#tParB').addEventListener('click', function () { var i = $('#tBus'); i.scrollIntoView({ block: 'nearest' }); i.focus(); });
+    $('#tParB').addEventListener('click', function () { popPares($('#tParB')); });
     $('#tTut').addEventListener('click', function () { $('#tTut').classList.remove('pista'); aj().tvisto = 1; U.menu($('#tTut'), ui.TOURS.map(function (t) { return { v: t.id, t: t.t, d: t.d }; }), { titulo: 'Tutoriales guiados', alinear: 'der', clase: 'bx-menu-g', alElegir: function (v) { ui.tour(v); } }); });
     $('#tMas').addEventListener('click', function () {
       U.menu($('#tMas'), [{ v: 'sim', t: 'Práctica acelerada', d: 'Mercado simulado que avanzas tú, para practicar rápido.' }, { v: 'tema', t: U.temaActual() === 'light' ? 'Tema oscuro' : 'Tema claro' }, { v: 'diario', t: 'Abrir el diario de operaciones' }], { alinear: 'der', clase: 'bx-menu-g', alElegir: function (v) { if (v === 'sim') a.cambiarModo('sim'); else if (v === 'tema') U.tema(U.temaActual() === 'light' ? 'dark' : 'light'); else a.ir('diario'); } });
@@ -423,6 +423,17 @@
     new MutationObserver(function () { colores(); grafs.forEach(function (g) { g.retema(); }); if (ui.modo === 'tv' && st.vis) cargarTV(); if (prof && ui.modo === 'depth') prof.pintar(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     window.addEventListener('resize', function () { if (st.vis) { sucio.libro = sucio.cinta = 1; } });
     TT.alReconectar.push(function () { grafs.forEach(function (g) { if (g.vis) g.cargar(); }); });
+  }
+  /* Buscador de pares que se abre desde el nombre del par, como en el exchange. */
+  function popPares(ancla) {
+    var el = U.pop(ancla, '<div class="bx-ppop"><label class="bx-bus">' + ic('search') + '<input type="search" placeholder="Search" aria-label="Buscar par" autocomplete="off"></label><div class="bx-chips"><button type="button" data-pt="fav">Favorites</button><button type="button" data-pt="all" class="on">All</button><button type="button" data-pt="gan">Gainers</button><button type="button" data-pt="per">Losers</button></div><div class="bx-cols bx-cols-l"><span>Symbol / Vol</span><span>Last Price</span><span>24h Chg</span></div><div class="bx-ppl"></div></div>', { clase: 'bx-popc' }); if (!el) return;
+    var inp = el.querySelector('input'), lst = el.querySelector('.bx-ppl'), tab = 'all';
+    var pinta = function () {
+      var q0 = ui.q, t0 = ui.lTab; ui.q = inp.value.trim(); ui.lTab = tab; var l = listaSyms().slice(0, 60); ui.q = q0; ui.lTab = t0;
+      lst.innerHTML = l.map(function (s) { var t = TT.tk[s], c = (t.c / t.o - 1) * 100; return '<button type="button" class="bx-ppi' + (s === st.sym ? ' on' : '') + '" data-sym="' + esc(s) + '">' + moneda(s) + '<span><b>' + esc(base(s)) + 'USDT</b><small>' + TT.fk(t.q) + '</small></span><span>' + TT.nf(t.c, TT.dp(s)) + '</span><span class="' + (c >= 0 ? 'sube' : 'baja') + '">' + (c >= 0 ? '+' : '−') + Math.abs(c).toFixed(2) + '%</span></button>'; }).join('') || '<p class="bx-nota bx-carga-t">Ningún par con ese nombre.</p>';
+    };
+    pinta(); inp.focus(); inp.addEventListener('input', pinta);
+    el.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.pt) { tab = b.dataset.pt; $$('[data-pt]', el).forEach(function (x) { x.classList.toggle('on', x === b); }); pinta(); } else if (b.dataset.sym) { U.cerrar(); cambiarSym(b.dataset.sym); } });
   }
   function alternarFav(sym) { var f = favs(), i = f.indexOf(sym); if (i >= 0) f.splice(i, 1); else f.push(sym); A().guardar(); firmaLista = ''; pintarLista(); if (sym === st.sym) $('#tFav').classList.toggle('on', i < 0); }
 
