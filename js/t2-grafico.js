@@ -364,12 +364,28 @@
   G.dibujar = function () {
     if (this.mini || !this.ch) return;
     var g = TT.cfg(), l = this.dibs(), me = this, W = this.ch.timeScale().width(), H = this.c.clientHeight - this.ch.timeScale().height();
-    if (g.sinDib && !this.tool) { this.svg.innerHTML = ''; return; }
-    var h = '<defs><clipPath id="gfclip"><rect x="0" y="0" width="' + W + '" height="' + H + '"/></clipPath></defs><g clip-path="url(#gfclip)">';
+    var mm = this.maxMin(W, H);
+    if (g.sinDib && !this.tool) { this.svg.innerHTML = mm; return; }
+    var h = mm + '<defs><clipPath id="gfclip"><rect x="0" y="0" width="' + W + '" height="' + H + '"/></clipPath></defs><g clip-path="url(#gfclip)">';
     (this.tmp ? l.concat([this.tmp]) : l).forEach(function (d) { h += me.forma(d, W, H); });
     h += '</g>';
     if (this.tool) { if (this.cur && this.cur[0] <= W && this.cur[1] <= H) h += '<line class="gf-guia" x1="0" y1="' + this.cur[1] + '" x2="' + W + '" y2="' + this.cur[1] + '"/><line class="gf-guia" x1="' + this.cur[0] + '" y1="0" x2="' + this.cur[0] + '" y2="' + H + '"/>'; h += '<rect class="gf-cap" x="0" y="0" width="' + W + '" height="' + H + '"/>'; }
     this.svg.innerHTML = h;
+  };
+  /* Máximo y mínimo de lo que se ve, como en Binance */
+  G.maxMin = function (W, H) {
+    var v = this.velas, ts = this.ch.timeScale(), r = ts.getVisibleLogicalRange(), t = this.tipo;
+    if (!r || !v.length || t === 'linea' || t === 'area') return '';
+    var i0 = Math.max(0, Math.ceil(r.from)), i1 = Math.min(v.length - 1, Math.floor(r.to)), iH = -1, iL = -1, k;
+    for (k = i0; k <= i1; k++) { if (iH < 0 || v[k].high > v[iH].high) iH = k; if (iL < 0 || v[k].low < v[iL].low) iL = k; }
+    if (iH < 0 || i1 - i0 < 2) return '';
+    var me = this, out = '';
+    [[iH, v[iH].high, -3], [iL, v[iL].low, 11]].forEach(function (q) {
+      var x = ts.logicalToCoordinate(q[0]), y = me.S.p.priceToCoordinate(q[1]); if (x == null || y == null || y < 0 || y > H) return;
+      var izq = x > W * 0.6, x2 = izq ? x - 18 : x + 18;
+      out += '<line x1="' + x.toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="var(--suave)" stroke-width="1"/><text x="' + (izq ? x2 - 3 : x2 + 3).toFixed(1) + '" y="' + (y + (q[2] < 0 ? 4 : 4)).toFixed(1) + '" text-anchor="' + (izq ? 'end' : 'start') + '" fill="var(--suave)" font-size="11" pointer-events="none">' + TT.fx(q[1], me.sym) + '</text>';
+    });
+    return out;
   };
   G.forma = function (d, W, H) {
     var ax = this.xDe(d.a[0]), ay = this.yDe(d.a[1]), bx = d.b ? this.xDe(d.b[0]) : null, by = d.b ? this.yDe(d.b[1]) : null, sel = d.id === this.sel, sym = this.sym, s = '', k = d.k, hs = '';
