@@ -172,13 +172,13 @@
 
   /* ---------- Cabecera y menús ---------- */
   var MENUS = {
-    aprender: [['Aprender', [['academia', 'libro', 'Academia', 'Lecciones cortas con preguntas, de cero a operar con método'], ['@clases', 'play', 'Clases en video', 'Profesores animados con voz, ejemplos y examen'], ['@reto', 'rayo', 'Reto del día', 'Tres preguntas para repasar lo que ya viste'], ['@cartas', 'cartas', 'Tarjetas de repaso', 'Empareja cada término con su definición'], ['@relampago', 'rayo', 'Relámpago', '60 segundos para acertar todas las que puedas'], ['@velas', 'fut', 'Lee las velas', 'Gráficos reales del pasado: ¿qué pasó después?']]], ['Consultar', [['glosario', 'abc', 'Glosario', 'Cada término explicado en una línea'], ['diario', 'diario', 'Diario de operaciones', 'Tus operaciones, tus notas y tus estadísticas'], ['@tour', 'quiz', 'Tutoriales guiados', 'Recorridos paso a paso por la terminal']]]],
+    aprender: [['Aprender', [['academia', 'libro', 'Academia', 'Lecciones cortas con preguntas, de cero a operar con método'], ['@clases', 'play', 'Clases en video', 'Profesores animados con voz, ejemplos y examen'], ['@reto', 'rayo', 'Reto del día', 'Tres preguntas para repasar lo que ya viste'], ['@cartas', 'cartas', 'Tarjetas de repaso', 'Empareja cada término con su definición'], ['@relampago', 'rayo', 'Relámpago', '60 segundos para acertar todas las que puedas'], ['@velas', 'fut', 'Lee las velas', 'Gráficos reales del pasado: ¿qué pasó después?'], ['@patrones', 'cartas', 'Caza el patrón', 'Doji, martillos, envolventes y estrellas: ¿cuál es?']]], ['Consultar', [['glosario', 'abc', 'Glosario', 'Cada término explicado en una línea'], ['diario', 'diario', 'Diario de operaciones', 'Tus operaciones, tus notas y tus estadísticas'], ['@tour', 'quiz', 'Tutoriales guiados', 'Recorridos paso a paso por la terminal']]]],
     trade: [['Basic', [['spot', 'spot', 'Spot', 'Compra y vende con precios reales y fondos virtuales'], ['@sim', 'reloj', 'Práctica acelerada', 'Mercado simulado que avanzas tú, para practicar rápido']]], ['Advanced', [['futuros', 'fut', 'Futures', 'Long y short con apalancamiento, en práctica'], ['fondeo', 'copa', 'Reto de fondeo', 'Simula el examen de una cuenta de fondeo'], ['@quiz', 'quiz', 'Cuestionario de futuros', 'Apruébalo para desbloquear el apalancamiento'], ['@transfer', 'mover', 'Transfer', 'Mueve fondos virtuales entre Spot y Futures']]]],
     futuros: [['Futures', [['futuros', 'fut', 'USDⓈ-M Futures', 'Contratos perpetuos con apalancamiento, fondos virtuales'], ['fondeo', 'copa', 'Reto de fondeo', 'Gana 8% sin romper las reglas de pérdida'], ['@quiz', 'quiz', 'Cuestionario de futuros', 'Apruébalo para desbloquear el apalancamiento'], ['@transfer', 'mover', 'Transfer', 'Mueve fondos virtuales entre Spot y Futures']]]]
   };
   function accion(v) {
     var a = A(); if (cerrado()) return registro(true);
-    if (v === '@reto') return retoDia(); if (v === '@cartas') return tarjetas(); if (v === '@relampago') return relampago(); if (v === '@velas') return leeVelas(); if (v === '@quiz') return quizFut(); if (v === '@transfer') return transferir(); if (v === '@canje') return canjear(); if (v === '@clases') { a.ir('academia'); return setTimeout(function () { var e = $('#clTira'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 250); }
+    if (v === '@reto') return retoDia(); if (v === '@cartas') return tarjetas(); if (v === '@relampago') return relampago(); if (v === '@velas') return leeVelas(); if (v === '@patrones') return cazaPatron(); if (v === '@quiz') return quizFut(); if (v === '@transfer') return transferir(); if (v === '@canje') return canjear(); if (v === '@clases') { a.ir('academia'); return setTimeout(function () { var e = $('#clTira'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 250); }
     if (v === '@pagarFondeo') return pagarFondeo();
     if (v === 'academia') { var bq = $('#bloqueo'); if (bq) bq.remove(); return a.ir('academia'); }
     if (v === '@sim') { a.cambiarModo('sim'); return a.ir('simulador'); }
@@ -589,6 +589,67 @@
       pinta(true, eleg);
     });
     precarga(); cargar();
+  }
+  /* Caza el patrón: velas dibujadas con un patrón marcado; ¿cuál es? (mismos patrones que la app) */
+  var PATRONES = [
+    { n: 'Doji', ctx: 1, v: [[0, 1.8, -1.8, 0.05]], par: 'Hombre colgado', e: 'Apertura y cierre casi iguales: duda. Solo dice algo con la vela siguiente y el contexto.' },
+    { n: 'Doji libélula', ctx: -1, v: [[0, 0.08, -3.6, 0.04]], par: 'Martillo', e: 'Cuerpo casi nulo y mecha larga abajo: bajaron el precio y lo devolvieron.' },
+    { n: 'Doji lápida', ctx: 1, v: [[0, 3.6, -0.08, -0.04]], par: 'Estrella fugaz', e: 'Cuerpo casi nulo y mecha larga arriba: subieron el precio y lo rechazaron.' },
+    { n: 'Martillo', ctx: -1, v: [[0, 0.5, -4, 0.45]], par: 'Hombre colgado', e: 'Mecha abajo de más del doble del cuerpo, tras una caída. Necesita confirmación.' },
+    { n: 'Hombre colgado', ctx: 1, v: [[0, 0.5, -4, 0.45]], par: 'Martillo', e: 'La misma forma del martillo, pero tras una subida. El lugar le cambia el nombre.' },
+    { n: 'Estrella fugaz', ctx: 1, v: [[0.45, 4.2, -0.1, 0]], par: 'Martillo invertido', e: 'Mecha larga arriba tras una subida: aparecieron vendedores arriba.' },
+    { n: 'Martillo invertido', ctx: -1, v: [[0, 4.2, -0.1, 0.45]], par: 'Estrella fugaz', e: 'Mecha larga arriba, pero tras una caída. Suele considerarse más débil que el martillo.' },
+    { n: 'Marubozu', ctx: 0, v: [[0, 4.6, -0.02, 4.55]], par: 'Tres soldados blancos', e: 'Casi sin mechas: un lado mandó de principio a fin.' },
+    { n: 'Envolvente alcista', ctx: -1, v: [[-0.4, 3, -0.6, 2.8]], par: 'Harami', e: 'El cuerpo verde cubre por completo al cuerpo rojo anterior.' },
+    { n: 'Envolvente bajista', ctx: 1, v: [[0.4, 0.6, -3, -2.8]], par: 'Envolvente alcista', e: 'El cuerpo rojo cubre por completo al cuerpo verde anterior.' },
+    { n: 'Harami', ctx: -1, v: [[0, 0.2, -5.2, -5], [-4.3, -2.9, -4.5, -3.3]], par: 'Envolvente alcista', e: 'Vela grande y luego una pequeña que cabe dentro de su cuerpo: el impulso se frenó.' },
+    { n: 'Pinzas en suelo', ctx: -1, v: [[0, 0.2, -4.4, -4], [-4, -2, -4.4, -2.2]], par: 'Harami', e: 'Dos velas seguidas con el mismo mínimo: el nivel se defendió dos veces.' },
+    { n: 'Estrella de la mañana', ctx: -1, v: [[0, 0.2, -4.2, -4], [-4.4, -3.9, -5, -4.5], [-4.2, -0.6, -4.4, -0.8]], par: 'Estrella de la tarde', e: 'Caída, duda y reacción: posible giro al alza, sin garantía.' },
+    { n: 'Estrella de la tarde', ctx: 1, v: [[0, 4.2, -0.2, 4], [4.4, 5, 3.9, 4.5], [4.2, 4.4, 0.6, 0.8]], par: 'Estrella de la mañana', e: 'Subida, duda y caída: posible giro a la baja, sin garantía.' },
+    { n: 'Tres soldados blancos', ctx: -1, v: [[0, 2.6, -0.2, 2.4], [2.2, 5, 2, 4.8], [4.6, 7.4, 4.4, 7.2]], par: 'Tres cuervos negros', e: 'Tres velas verdes firmes tras una caída. Entrar tarde deja el Stop lejos.' },
+    { n: 'Tres cuervos negros', ctx: 1, v: [[0, 0.2, -2.6, -2.4], [-2.2, -2, -5, -4.8], [-4.6, -4.4, -7.4, -7.2]], par: 'Tres soldados blancos', e: 'Tres velas rojas firmes tras una subida: los vendedores tomaron el control.' }
+  ];
+  function patRonda(p) {
+    var u = 0.8 + Math.random() * 0.5, j = function () { return (Math.random() - 0.5) * 0.16; }, v = [], x = 100, k, o, c;
+    for (k = 0; k < 5; k++) { o = x; c = o + (p.ctx === 0 ? (k % 2 ? -0.5 : 0.5) + j() * 2 : p.ctx * (1.6 + Math.random() * 0.8)) * u; v.push({ o: o, c: c, h: Math.max(o, c) + (0.2 + Math.random() * 0.4) * u, l: Math.min(o, c) - (0.2 + Math.random() * 0.4) * u }); x = c; }
+    p.v.forEach(function (d) { var r = d.map(function (y) { return x + (y + j()) * u; }); v.push({ o: r[0], h: Math.max(r[0], r[1], r[3]), l: Math.min(r[0], r[2], r[3]), c: r[3] }); });
+    return v;
+  }
+  function patSvg(v, nPat) {
+    var w = 640, h = 240, mn = Math.min.apply(0, v.map(function (x) { return x.l; })), mx = Math.max.apply(0, v.map(function (x) { return x.h; })), rg = mx - mn || 1, cw = w / (v.length + 1);
+    var Y = function (p) { return (14 + (mx - p) / rg * (h - 28)).toFixed(1); }, i0 = v.length - nPat;
+    var out = '<svg class="lv-g" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" role="img" aria-label="Gráfico con un patrón marcado"><rect x="' + ((i0 + 0.5) * cw + cw * 0.05).toFixed(1) + '" y="4" width="' + (nPat * cw - cw * 0.1).toFixed(1) + '" height="' + (h - 8) + '" rx="8" fill="rgba(240,185,11,.12)" stroke="#f0b90b" stroke-dasharray="5 4"/>';
+    v.forEach(function (x, k) { var cx = (k + 1) * cw, col = x.c >= x.o ? 'var(--sube)' : 'var(--baja)', y1 = Y(Math.max(x.o, x.c)), y2 = Y(Math.min(x.o, x.c));
+      out += '<line x1="' + cx.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y1="' + Y(x.h) + '" y2="' + Y(x.l) + '" stroke="' + col + '" stroke-width="2"/><rect x="' + (cx - cw * 0.3).toFixed(1) + '" width="' + (cw * 0.6).toFixed(1) + '" y="' + y1 + '" height="' + Math.max(1.5, y2 - y1).toFixed(1) + '" fill="' + col + '"/>'; });
+    return out + '</svg>';
+  }
+  function cazaPatron() {
+    var a = A(), g = G(), m = U.modal('<div class="rd lv"></div>', { titulo: 'Caza el patrón' }), c = m.querySelector('.rd'), RON = 10, i = 0, pts = 0, lista = [], cur = null;
+    var intro = function () { c.innerHTML = '<p class="nota">' + RON + ' gráficos. Cada uno tiene un patrón de velas marcado en dorado. Fíjate también en lo que pasó antes: el mismo dibujo cambia de nombre según el lugar. Reconocer un patrón no dice qué hará el precio; es solo el primer paso para leerlo.</p>' + (g.patMax ? '<p class="nota">Tu récord: ' + g.patMax + ' de ' + RON + '.</p>' : '') + '<button type="button" class="btn btn-acento ancho" id="ptGo">Empezar</button>'; };
+    var pinta = function () {
+      var p = lista[i], ops = [p.n, p.par], resto = barajar(PATRONES.filter(function (q) { return ops.indexOf(q.n) < 0; }));
+      while (ops.length < 4) ops.push(resto.shift().n);
+      cur = { p: p, v: patRonda(p), o: barajar(ops) };
+      c.innerHTML = '<div class="rl-top"><b>' + (i + 1) + ' / ' + RON + '</b><span class="rl-pts">' + pts + ' aciertos</span></div>' + patSvg(cur.v, p.v.length) + '<p class="rd-q">¿Qué patrón está marcado?</p><div class="rd-o">' + cur.o.map(function (o, k) { return '<button type="button" class="op" data-o="' + k + '">' + esc(o) + '</button>'; }).join('') + '</div><div id="ptE"></div>';
+    };
+    var acabar = function () {
+      var mejor = g.patMax || 0, nuevo = pts > mejor; if (nuevo) g.patMax = pts;
+      c.innerHTML = '<div class="rd-fin">' + anillo(pts / RON * 100, 96, pts + '/' + RON, pts >= 7 ? 'verde' : 'oro') + '<h3>' + (nuevo && pts ? '¡Nuevo récord!' : pts >= 8 ? 'Buen ojo' : pts >= 5 ? 'Vas bien' : 'A repasar las clases de velas') + '</h3><p class="nota" id="rdMsg"></p><button type="button" class="btn btn-acento ancho" id="ptGo">Otra vez</button><button type="button" class="btn ancho" id="rdOk">Listo</button></div>';
+      var n = (g.pat || {})[hoy()] || 0; g.pat = g.pat || {}; g.pat[hoy()] = n + 1;
+      if (n < 3 && pts >= 6) premio(pts * 2, 'Caza el patrón', c.querySelector('.anillo')); else a.guardar();
+      c.querySelector('#rdMsg').textContent = 'En un gráfico real los patrones casi nunca salen tan limpios, y fallan a menudo. Por eso van con contexto y Stop Loss.' + (pts < 6 ? ' Con 6 aciertos ganas BLD.' : '');
+    };
+    c.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.id === 'ptGo') { i = 0; pts = 0; lista = barajar(PATRONES).slice(0, RON); return pinta(); }
+      if (b.id === 'ptSig') { i++; return i >= RON ? acabar() : pinta(); }
+      if (b.id === 'rdOk') { U.cerrarModal(); return a.pintarVista(); }
+      if (b.dataset.o == null || !cur || cur.r) return; cur.r = 1;
+      var bien = cur.o[+b.dataset.o] === cur.p.n; if (bien) pts++;
+      $$('.op', c).forEach(function (x, k) { x.disabled = true; if (cur.o[k] === cur.p.n) x.classList.add('bien'); }); if (!bien) b.classList.add('malo');
+      c.querySelector('#ptE').innerHTML = '<p class="rd-q ' + (bien ? 'sube' : 'baja') + '">' + (bien ? '¡Correcto! ' : 'Era: ') + esc(cur.p.n) + '</p><p class="nota">' + esc(cur.p.e) + '</p><button type="button" class="btn btn-acento ancho" id="ptSig">' + (i + 1 >= RON ? 'Ver resultado' : 'Siguiente') + '</button>';
+    });
+    intro();
   }
   var QF = [
     { p: 'Abres un Long de 1,000 USDT con 10x usando 100 USDT de garantía. El precio baja 10%. ¿Qué pasa?', o: ['Pierdes 10 USDT', 'Pierdes toda la garantía: te liquidan', 'No pasa nada hasta que cierres'], c: 1, e: 'Con 10x, un movimiento de 10% en contra equivale al 100% de tu garantía.' },
