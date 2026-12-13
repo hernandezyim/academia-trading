@@ -140,7 +140,7 @@
     var a = S.cu[k], p = a.pos[j];
     if (q >= p.q * 0.999999) return cerrar(k, j, precio, i, mot);
     var fr = q / p.q, parte = Object.assign({}, p, { id: S.uid++, q: q, f: p.f * fr, r: p.r ? p.r * fr : null });
-    p.q -= q; p.f -= parte.f; if (p.r) p.r -= parte.r;
+    p.q = +(p.q - q).toFixed(10); p.f -= parte.f; if (p.r) p.r -= parte.r;
     a.pos.push(parte); cerrar(k, a.pos.length - 1, precio, i, mot);
   }
   function reglasFondeo(i) {

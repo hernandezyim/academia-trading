@@ -286,7 +286,7 @@
     var lev = spot ? 1 : Math.max(1, Math.min(a.CU[k].levMax, o.lev || 1)), sl = 0, tp = 0;
     if (!cierra) {
       var hoy = Math.floor(i / 288);
-      if (cu.hist.filter(function (x) { return x.pnl < 0 && Math.floor(x.tC / 288) === hoy; }).length >= 2) return err('Llevas 2 pérdidas hoy en esta cuenta. Tu regla dice parar hasta mañana y revisar el diario.');
+      if (!(window.Nube && window.Nube.todo && window.Nube.todo()) && cu.hist.filter(function (x) { return x.pnl < 0 && Math.floor(x.tC / 288) === hoy; }).length >= 2) return err('Llevas 2 pérdidas hoy en esta cuenta. Tu regla dice parar hasta mañana y revisar el diario.');
       sl = o.sl > 0 ? TT.rP(o.sl, sym) : 0; tp = o.tp > 0 ? TT.rP(o.tp, sym) : 0;
       if (sl && (dir > 0 ? sl >= ref : sl <= ref)) return err(dir > 0 ? 'El Stop Loss de una compra va por debajo del precio de entrada.' : 'El Stop Loss de un short va por encima del precio de entrada.');
       if (tp && (dir > 0 ? tp <= ref : tp >= ref)) return err(dir > 0 ? 'El Take Profit de una compra va por encima del precio de entrada.' : 'El Take Profit de un short va por debajo del precio de entrada.');
