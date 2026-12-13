@@ -63,6 +63,17 @@
   function bld(t) { var id = 'bc' + (++BN); return '<svg class="bld" viewBox="0 0 32 32" width="' + t + '" height="' + t + '" aria-hidden="true"><defs><radialGradient id="' + id + '" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff7a88"/><stop offset=".5" stop-color="#c8102e"/><stop offset="1" stop-color="#4a0510"/></radialGradient></defs><circle cx="16" cy="16" r="15" fill="url(#' + id + ')" stroke="#f0c24a" stroke-width="1.6"/><circle cx="16" cy="16" r="11.5" fill="none" stroke="#f0c24a" stroke-width=".7" opacity=".7"/><path d="M16 7.5c3.6 5 5.6 7.8 5.6 10.6a5.6 5.6 0 0 1-11.2 0c0-2.8 2-5.6 5.6-10.6z" fill="#fff" opacity=".92"/><path d="M13.6 18.4c0 1.4.8 2.5 2 3" stroke="#c8102e" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg>'; }
   var DESTINOS = [['USDT', 'USDT', 'Tether'], ['BTC', 'BTCUSDT', 'Bitcoin'], ['ETH', 'ETHUSDT', 'Ethereum'], ['SOL', 'SOLUSDT', 'Solana'], ['BNB', 'BNBUSDT', 'BNB']];
   function puntos() { return Math.max(0, xpTotal() + (G().bonus || 0) - (G().canje || 0)); }
+  /* Modo Challenger de la web (como en la app): cuentas autorizadas con todo abierto y BloodCoin de sobra */
+  function challenger() {
+    if (!NB.todo || !NB.todo() || !window.App || !A()) return;
+    var g = G(), St = S(), cambio = false;
+    if (puntos() < 500000) { g.bonus = (g.bonus || 0) + (999999 - puntos()); cambio = true; }
+    if (!St.aj.quizFut) { St.aj.quizFut = 1; cambio = true; }
+    if (!cambio) return;
+    A().guardar(true); pintarDer(); if (A().pintarVista) A().pintarVista();
+    A().toast('👑 Modo Challenger: todo desbloqueado y BloodCoin de sobra.', 'ok');
+  }
+  if (NB.alCambiar) NB.alCambiar(function () { setTimeout(challenger, 400); });
   function canjear() {
     var a = A(), p = puntos(), mx = Math.floor(p / TASA) * TASA, dst = DESTINOS[0], TT = window.TT || {};
     var px = function (d) { return d[0] === 'USDT' ? 1 : (TT.precio && TT.precio[d[1]] && TT.precio[d[1]].c) || (TT.precio && +TT.precio[d[1]]) || 0; };
