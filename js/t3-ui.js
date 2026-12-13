@@ -186,10 +186,10 @@
     var d = decLibro(), sym = st.sym, ca = 0, cb = 0, cua = 0, cub = 0, set = {}, nuevo = prevLb, hv = ui.hov;
     var A_ = ui.lbModo === 1 ? [] : lv.asks.slice(0, n).map(function (r) { ca += r[1]; cua += r[0] * r[1]; return [r[0], r[1], ca, cua]; });
     var B = ui.lbModo === 2 ? [] : lv.bids.slice(0, n).map(function (r) { cb += r[1]; cub += r[0] * r[1]; return [r[0], r[1], cb, cub]; });
-    var mx = Math.max(ca, cb) || 1;
+    var mx = Math.max(ca, cb) || 1, mxF = 1; A_.concat(B).forEach(function (r) { if (r[0] * r[1] > mxF) mxF = r[0] * r[1]; });
     var fila = function (r, l, i) {
       var key = l + r[0]; set[key] = 1;
-      return '<div class="bx-f ' + (l === 'a' ? 'ask' : 'bid') + (nuevo && !nuevo[key] ? ' nv' : '') + (hv && hv.l === l && i <= hv.i ? ' hv' : '') + (hv && hv.l === l && i === hv.i ? ' hvu' : '') + '" data-l="' + l + '" data-i="' + i + '" data-px="' + r[0] + '"><i style="width:' + (r[2] / mx * 100).toFixed(1) + '%"></i><span class="' + (l === 'a' ? 'baja' : 'sube') + '">' + TT.nf(r[0], d) + '</span><span>' + (fm === 2 ? fTot(r[0] * r[1]) : TT.fq(r[1], sym)) + '</span><span>' + (fm === 2 ? fTot(r[3]) : fm === 1 ? TT.fq(r[2], sym) : fTot(r[0] * r[1])) + '</span></div>';
+      return '<div class="bx-f ' + (l === 'a' ? 'ask' : 'bid') + (nuevo && !nuevo[key] ? ' nv' : '') + (hv && hv.l === l && i <= hv.i ? ' hv' : '') + (hv && hv.l === l && i === hv.i ? ' hvu' : '') + '" data-l="' + l + '" data-i="' + i + '" data-px="' + r[0] + '"><i style="width:' + (fm ? r[2] / mx * 100 : r[0] * r[1] / mxF * 100).toFixed(1) + '%"></i><span class="' + (l === 'a' ? 'baja' : 'sube') + '">' + TT.nf(r[0], d) + '</span><span>' + (fm === 2 ? fTot(r[0] * r[1]) : TT.fq(r[1], sym)) + '</span><span>' + (fm === 2 ? fTot(r[3]) : fm === 1 ? TT.fq(r[2], sym) : fTot(r[0] * r[1])) + '</span></div>';
     };
     elA.innerHTML = A_.map(function (r, i) { return fila(r, 'a', i); }).reverse().join('');
     elB.innerHTML = B.map(function (r, i) { return fila(r, 'b', i); }).join('');

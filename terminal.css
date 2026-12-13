@@ -32,9 +32,9 @@ html.bx-full { overflow: hidden; }
 .bx-fs { overflow: hidden; }
 .bx-f { position: relative; display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; height: 20px; padding: 0 16px; font-size: 12px; cursor: pointer; }
 .bx-f > span { position: relative; white-space: nowrap; } .bx-f > span:nth-of-type(n+2) { text-align: right; }
-.bx-f > i { position: absolute; right: 0; top: 1px; bottom: 1px; pointer-events: none; transition: width .25s ease; } .bx-f.ask > i { background: var(--baja-f); } .bx-f.bid > i { background: var(--sube-f); }
+.bx-f > i { position: absolute; right: 0; top: 1px; bottom: 1px; pointer-events: none; } .bx-f.ask > i { background: var(--baja-f); } .bx-f.bid > i { background: var(--sube-f); }
 .bx-f:hover { background: var(--panel2); } .bx-f.hv { background: var(--panel2); } .bx-f.ask.hvu { box-shadow: inset 0 1px 0 var(--linea2); } .bx-f.bid.hvu { box-shadow: inset 0 -1px 0 var(--linea2); } .bx-f.ask.hvu, .bx-f.bid.hvu { border: 0; }
-.bx-f.ask.nv { animation: bxnva .55s ease-out; } .bx-f.bid.nv { animation: bxnvb .55s ease-out; } .bx-f.nb { animation: bxnva .55s ease-out; } .bx-f.ns { animation: bxnvb .55s ease-out; }
+/* Como Binance: las filas nuevas no destellan con fondo */ .bx-f.nv, .bx-f.nb, .bx-f.ns { animation: none; }
 @keyframes bxnva { from { background: var(--baja-t); } } @keyframes bxnvb { from { background: var(--sube-t); } }
 
 /* Libro de órdenes */
