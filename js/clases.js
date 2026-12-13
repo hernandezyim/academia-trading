@@ -275,7 +275,10 @@
     { id: 'm16', nivel: 'Riesgo', titulo: 'Riesgo avanzado', resumen: 'Drawdown, rachas, correlación y salidas parciales.' },
     { id: 'm17', nivel: 'Método', titulo: 'Método y estadísticas', resumen: 'Backtesting, expectativa y métricas honestas.' },
     { id: 'm18', nivel: 'Entender, no usar', titulo: 'Futuros a fondo', resumen: 'Long, short, margen, funding y por qué quiebran cuentas.' },
-    { id: 'm19', nivel: 'Cripto', titulo: 'Fundamentos cripto', resumen: 'Stablecoins, tokenomics, ciclos y altcoins.' }
+    { id: 'm19', nivel: 'Cripto', titulo: 'Fundamentos cripto', resumen: 'Stablecoins, tokenomics, ciclos y altcoins.' },
+    { id: 'm20', nivel: 'Gráficos', titulo: 'Velas a fondo', resumen: 'Doji, martillo, envolvente, estrellas, soldados y cuervos.' },
+    { id: 'm21', nivel: 'Gráficos', titulo: 'Indicadores a fondo', resumen: 'Estocástico, MACD, Bandas de Bollinger y Fibonacci.' },
+    { id: 'm22', nivel: 'Método', titulo: 'Estilo y estrategia', resumen: 'Tipos de trader, retesteo, trailing stop y ratio de Sharpe.' }
   ];
   function mods() { return ((window.CONTENIDO && window.CONTENIDO.MODULOS) || []).concat(MODS_EXTRA); }
   function modDe(id) { return mods().filter(function (m) { return m.id === id; })[0] || { titulo: '' }; }
