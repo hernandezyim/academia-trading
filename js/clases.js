@@ -254,7 +254,8 @@
     cur.tecla = function (e) { if (!cur) return; if (e.key === 'Escape') cerrar(); else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); q('.cl-pp').click(); } else if (e.key === 'ArrowRight') escena(cur.i + 1, true); else if (e.key === 'ArrowLeft') escena(cur.i - 1, true); };
     document.addEventListener('keydown', cur.tecla);
     if (!GRAB && (!vozOk || !voz)) { q('[data-c="voz"]').textContent = '🔇'; cur.sonido = false; }
-    escena(0, false); sub.textContent = GRAB || (vozOk && voz) ? 'Pulsa ▶ para empezar. Sube el volumen: el profesor habla.' : 'Pulsa ▶ para empezar. Tu navegador no tiene voz en español: la clase va con subtítulos.'; q('.cl-big').focus();
+    /* La clase arranca sola al abrirla (el clic que la abrió permite el audio). */
+    escena(0, true); q('.cl-pp').focus();
   }
   function examen(c) {
     var ya = hechas()[c.id]; cerrar(); var vuelve = function () { var v = A().vista(); if (v === 'academia' || v === 'inicio') A().pintarVista(); };
