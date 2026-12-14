@@ -207,7 +207,19 @@
 
   /* ---------- Reproductor ---------- */
   var cur = null;
-  function cerrar() { if (!cur) return; callar(); clearInterval(cur.tNum); clearTimeout(cur.tSig); document.removeEventListener('keydown', cur.tecla); cur.el.remove(); document.documentElement.classList.remove('cl-abierta'); var f = cur.foco; cur = null; if (f && f.focus) f.focus(); if (A().vista() === 'academia' || A().vista() === 'inicio') A().pintarVista(); }
+  /* Pantalla completa: la del navegador si existe; en iPhone (sin esa función) la clase ocupa toda la pantalla con CSS. */
+  function enCompleta() { return document.fullscreenElement || document.webkitFullscreenElement; }
+  function completa(el) {
+    var caja = el.querySelector('.cl-caja'), b = el.querySelector('[data-c="full"]');
+    if (enCompleta()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    if (el.classList.contains('cl-full')) { el.classList.remove('cl-full'); if (b) b.classList.remove('on'); return; }
+    var pide = caja.requestFullscreen || caja.webkitRequestFullscreen;
+    if (pide) { try { var r = pide.call(caja); if (r && r.catch) r.catch(function () { el.classList.add('cl-full'); }); } catch (er) { el.classList.add('cl-full'); } }
+    else el.classList.add('cl-full');
+    if (b) b.classList.add('on');
+  }
+  document.addEventListener('fullscreenchange', function () { var b = document.querySelector('.cl-ov [data-c="full"]'); if (b) b.classList.toggle('on', !!enCompleta()); });
+  function cerrar() { if (!cur) return; if (enCompleta()) try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (er) { } callar(); clearInterval(cur.tNum); clearTimeout(cur.tSig); document.removeEventListener('keydown', cur.tecla); cur.el.remove(); document.documentElement.classList.remove('cl-abierta'); var f = cur.foco; cur = null; if (f && f.focus) f.focus(); if (A().vista() === 'academia' || A().vista() === 'inicio') A().pintarVista(); }
   function abrir(id, forzar) {
     var c = CLASES.filter(function (x) { return x.id === id; })[0]; if (!c) return;
     if (!forzar && estadoC(c) === 'bloq') { var sg = ordenadas().filter(function (x) { return estadoC(x) === 'sig'; })[0]; A().toast('Clase bloqueada. Primero aprueba «' + (sg ? sg.t : 'la anterior') + '».', 'mal'); return; }
@@ -216,7 +228,7 @@
     el.innerHTML = '<div class="cl-caja"><header class="cl-top"><div class="cl-prof">' + avatar(c.profe, 44) + '<div><b>' + esc(c.t) + '</b><small>' + p.n + ' · ' + p.de + '</small></div></div><button type="button" class="cl-x" data-c="cerrar" aria-label="Cerrar la clase">✕</button></header>' +
       '<div class="cl-esc"><svg class="cl-svg" viewBox="0 0 640 300" role="img" aria-label="Animación de la clase"></svg><div class="cl-q" hidden></div><div class="cl-profe">' + avatar(c.profe, 84) + '</div><button type="button" class="cl-big" data-c="play" aria-label="Reproducir">▶</button></div>' +
       '<p class="cl-sub" aria-live="polite"></p><div class="cl-seg">' + c.esc.map(function (_, i) { return '<button type="button" data-esc="' + i + '" aria-label="Ir a la parte ' + (i + 1) + '"><i></i></button>'; }).join('') + '</div>' +
-      '<div class="cl-ctl"><button type="button" data-c="ant" aria-label="Parte anterior">⏮</button><button type="button" class="cl-pp" data-c="play" aria-label="Reproducir o pausar">▶</button><button type="button" data-c="sig" aria-label="Parte siguiente">⏭</button><span class="cl-t"></span><span class="cl-esp"></span><button type="button" data-c="vel" title="Velocidad">1x</button><button type="button" data-c="voz" title="Voz del profesor">🔊</button><button type="button" class="btn btn-acento btn-min" data-c="examen">Ir al examen</button></div></div>';
+      '<div class="cl-ctl"><button type="button" data-c="ant" aria-label="Parte anterior">⏮</button><button type="button" class="cl-pp" data-c="play" aria-label="Reproducir o pausar">▶</button><button type="button" data-c="sig" aria-label="Parte siguiente">⏭</button><span class="cl-t"></span><span class="cl-esp"></span><button type="button" data-c="vel" title="Velocidad">1x</button><button type="button" data-c="voz" title="Voz del profesor">🔊</button><button type="button" data-c="full" title="Pantalla completa (F)" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button type="button" class="btn btn-acento btn-min" data-c="examen">Ir al examen</button></div></div>';
     document.body.appendChild(el); document.documentElement.classList.add('cl-abierta');
     var q = function (s) { return el.querySelector(s); };
     cur = { el: el, c: c, i: 0, on: false, vel: 1, sonido: vozOk || GRAB, foco: document.activeElement, tNum: 0, tSig: 0 };
@@ -249,9 +261,10 @@
       else if (k === 'ant') escena(cur.i - 1, true); else if (k === 'sig') escena(cur.i + 1, true);
       else if (k === 'vel') { cur.vel = cur.vel === 1 ? 1.25 : cur.vel === 1.25 ? 1.5 : cur.vel === 1.5 ? 0.85 : 1; b.textContent = cur.vel + 'x'; if (cur.on) hablar(); }
       else if (k === 'voz') { cur.sonido = !cur.sonido && (vozOk || GRAB); b.textContent = cur.sonido ? '🔊' : '🔇'; if (cur.on) hablar(); }
+      else if (k === 'full') completa(el);
       else if (k === 'examen') examen(c);
     });
-    cur.tecla = function (e) { if (!cur) return; if (e.key === 'Escape') cerrar(); else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); q('.cl-pp').click(); } else if (e.key === 'ArrowRight') escena(cur.i + 1, true); else if (e.key === 'ArrowLeft') escena(cur.i - 1, true); };
+    cur.tecla = function (e) { if (!cur) return; if (e.key === 'Escape') cerrar(); else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); q('.cl-pp').click(); } else if (e.key === 'ArrowRight') escena(cur.i + 1, true); else if (e.key === 'ArrowLeft') escena(cur.i - 1, true); else if ((e.key === 'f' || e.key === 'F') && e.target.tagName !== 'INPUT') completa(el); };
     document.addEventListener('keydown', cur.tecla);
     if (!GRAB && (!vozOk || !voz)) { q('[data-c="voz"]').textContent = '🔇'; cur.sonido = false; }
     /* La clase arranca sola al abrirla (el clic que la abrió permite el audio). */

@@ -601,3 +601,11 @@ html.en-portada main { max-width: 1240px; }
 }
 @media (prefers-reduced-motion: reduce) { .lp-rejilla, .lp-aurora, .lp-term, .lp-mini, .lp-conde, .t-cen, .lp-brillo::after, .lp-b-ondas i, .lp-hero2 h1 em, .menu .nav-aprender::after { animation: none; } }
 .pie a { color: var(--suave); } .pie a:hover { color: var(--tinta); } html.en-portada .pie { padding-top: 10px; border-top: 1px solid var(--borde-v); max-width: 1240px; }
+
+/* Clase en pantalla completa */
+.cl-caja:fullscreen, .cl-caja:-webkit-full-screen, .cl-full .cl-caja { width: 100%; height: 100%; max-height: none; border-radius: 0; border: 0; overflow: hidden; }
+.cl-full { padding: 0 !important; z-index: 200; }
+.cl-full .cl-caja { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; }
+.cl-caja:fullscreen .cl-esc, .cl-caja:-webkit-full-screen .cl-esc, .cl-full .cl-esc { flex: 1; aspect-ratio: auto; min-height: 0; }
+.cl-caja:fullscreen .cl-sub, .cl-full .cl-sub { font-size: 1.15rem; }
+.cl-ctl [data-c="full"].on { color: var(--acento-tx); background: var(--panel3); }
