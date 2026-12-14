@@ -609,3 +609,7 @@ html.en-portada main { max-width: 1240px; }
 .cl-caja:fullscreen .cl-esc, .cl-caja:-webkit-full-screen .cl-esc, .cl-full .cl-esc { flex: 1; aspect-ratio: auto; min-height: 0; }
 .cl-caja:fullscreen .cl-sub, .cl-full .cl-sub { font-size: 1.15rem; }
 .cl-ctl [data-c="full"].on { color: var(--acento-tx); background: var(--panel3); }
+/* Fotos de noticias con respaldo */
+.not-img { position: relative; overflow: hidden; background: radial-gradient(circle at 30% 20%, rgba(255, 42, 68, .18), transparent 60%), #161922; }
+.not-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.not-img .not-ic { opacity: .7; }
