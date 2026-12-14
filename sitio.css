@@ -615,14 +615,17 @@ html.en-portada main { max-width: 1240px; }
 .not-img .not-ic { opacity: .7; }
 
 /* Entrada animada de la portada: cada bloque "sube" como una vela que se forma, con una línea roja que lo recorre. Sin desenfoque. */
-.lp-anim .lp-rev { opacity: 0; transform: translateY(18px); clip-path: inset(100% 0 0 0 round 14px); transition: opacity .5s ease var(--d, 0ms), transform .7s cubic-bezier(.2, .8, .2, 1) var(--d, 0ms), clip-path .75s cubic-bezier(.65, 0, .35, 1) var(--d, 0ms); }
-.lp-anim .lp-rev.lp-vis { opacity: 1; transform: none; clip-path: inset(-40px -40px -40px -40px round 14px); }
+.lp-anim .lp-rev { opacity: 0; transform: translateY(18px); }
+.lp-anim .lp-rev.lp-vis { opacity: 1; transform: none; animation: lpVela .8s cubic-bezier(.65, 0, .35, 1) var(--d, 0ms) both; }
+@keyframes lpVela { 0% { opacity: 0; transform: translateY(18px); clip-path: inset(100% 0 0 0 round 14px); } 30% { opacity: 1; } 100% { opacity: 1; transform: none; clip-path: inset(-40px -40px -40px -40px round 14px); } }
 .lp-anim .lp-bento > .lp-rev, .lp-anim .lp-mk > .lp-rev, .lp-anim .lp-nums2 > .lp-rev, .lp-anim .lp-faq > .lp-rev { position: relative; }
 .lp-anim .lp-bento > .lp-rev::after, .lp-anim .lp-mk > .lp-rev::after, .lp-anim .lp-nums2 > .lp-rev::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: linear-gradient(90deg, transparent, #ff2a44, transparent); box-shadow: 0 0 14px #ff2a44; opacity: 0; pointer-events: none; }
 .lp-anim .lp-bento > .lp-vis::after, .lp-anim .lp-mk > .lp-vis::after, .lp-anim .lp-nums2 > .lp-vis::after { animation: lpLinea .9s cubic-bezier(.65, 0, .35, 1) var(--d, 0ms) both; }
 @keyframes lpLinea { 0% { opacity: 1; bottom: 0; } 85% { opacity: 1; bottom: calc(100% - 2px); } 100% { opacity: 0; bottom: calc(100% - 2px); } }
 /* Los teléfonos y la escena 3D solo aparecen con opacidad y altura, sin recorte ni desenfoque */
-.lp-anim .lp-tel.lp-rev { clip-path: none; filter: none; } .lp-anim .lp-escena > .lp-rev { clip-path: none; transform: none; }
+.lp-anim .lp-tel.lp-rev, .lp-anim .lp-tel.lp-rev.lp-vis, .lp-anim .lp-escena > .lp-rev.lp-vis { animation: none; }
+.lp-anim .lp-tel.lp-rev { clip-path: none; filter: none; }
+.lp-anim .t-cen.lp-rev.lp-vis { animation: lpTel 7s ease-in-out infinite alternate; } .lp-anim .lp-escena > .lp-rev { clip-path: none; transform: none; }
 .lp-anim .lp-tel.lp-rev { transition: opacity .9s ease var(--d, 0ms), margin-top .9s cubic-bezier(.2, .8, .2, 1) var(--d, 0ms); margin-top: 40px; }
 .lp-anim .lp-tel.lp-rev.lp-vis { margin-top: 0; }
 .lp-anim .t-izq.lp-rev { transform: translate(-98%, -46%) rotate(-8deg) scale(.82); } .lp-anim .t-der.lp-rev { transform: translate(-2%, -46%) rotate(8deg) scale(.82); } .lp-anim .t-cen.lp-rev { transform: translate(-50%, -50%); }
