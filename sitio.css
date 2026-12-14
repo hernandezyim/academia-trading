@@ -613,3 +613,19 @@ html.en-portada main { max-width: 1240px; }
 .not-img { position: relative; overflow: hidden; background: radial-gradient(circle at 30% 20%, rgba(255, 42, 68, .18), transparent 60%), #161922; }
 .not-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .not-img .not-ic { opacity: .7; }
+
+/* Entrada animada de la portada */
+.lp-anim .lp-rev { opacity: 0; transform: translateY(28px) scale(.985); filter: blur(6px); transition: opacity .8s cubic-bezier(.2, .7, .2, 1) var(--d, 0ms), transform .9s cubic-bezier(.2, .7, .2, 1) var(--d, 0ms), filter .8s ease var(--d, 0ms); }
+.lp-anim .lp-rev.lp-vis { opacity: 1; transform: none; filter: none; }
+.lp-anim .lp-escena > .lp-rev { transform: translateY(40px) rotateX(10deg); }
+.lp-anim .lp-escena > .lp-rev.lp-vis { transform: none; }
+.lp-anim .lp-tel.lp-rev { filter: blur(8px); }
+.lp-anim .t-cen.lp-rev { transform: translate(-50%, -38%); } .lp-anim .t-cen.lp-rev.lp-vis { transform: translate(-50%, -50%); }
+.lp-anim .t-izq.lp-rev { transform: translate(-60%, -46%) rotate(0deg) scale(.7); } .lp-anim .t-izq.lp-rev.lp-vis { transform: translate(-98%, -46%) rotate(-8deg) scale(.82); }
+.lp-anim .t-der.lp-rev { transform: translate(-40%, -46%) rotate(0deg) scale(.7); } .lp-anim .t-der.lp-rev.lp-vis { transform: translate(-2%, -46%) rotate(8deg) scale(.82); }
+.lp-nums2 b { font-variant-numeric: tabular-nums; }
+.lp-nums2 b.lp-cont { animation: lpCifra .9s ease-out; }
+@keyframes lpCifra { 0% { filter: drop-shadow(0 0 0 rgba(255, 42, 68, 0)); transform: scale(1); } 35% { filter: drop-shadow(0 0 18px rgba(255, 42, 68, .9)); transform: scale(1.12); } 100% { filter: drop-shadow(0 0 0 rgba(255, 42, 68, 0)); transform: scale(1); } }
+.lp-nums2 > div { position: relative; overflow: hidden; }
+.lp-nums2 > div.lp-vis::after { content: ''; position: absolute; left: -40%; top: 0; bottom: 0; width: 40%; background: linear-gradient(100deg, transparent, rgba(255, 84, 104, .14), transparent); animation: lpBarre2 1.4s ease-out var(--d, 0ms) 1 both; pointer-events: none; }
+@keyframes lpBarre2 { to { left: 120%; } }

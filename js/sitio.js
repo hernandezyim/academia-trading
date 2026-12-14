@@ -420,8 +420,29 @@
       '<section class="lp-sec"><p class="lp-eti">FAQ</p><h2>' + L('Preguntas frecuentes', 'Frequently asked questions') + '</h2><div class="lp-faq">' + faq.map(function (x) { return '<details><summary>' + x[0] + '</summary><p>' + x[1] + '</p></details>'; }).join('') + '</div></section>' +
       '<section class="lp-fin2"><h2>' + L('La mayoría pierde por empezar con dinero real. <em>Empieza aquí.</em>', 'Most people lose by starting with real money. <em>Start here.</em>') + '</h2>' + cta + '</section></div>';
     window.Barra.qr($('#lpQr'));
-    tira();
+    tira(); animarPortada();
   }
+  /* Entrada animada de la portada: cada bloque aparece la primera vez que llega a la pantalla y las cifras cuentan desde cero. */
+  function animarPortada() {
+    var raiz = $('#v-bienvenida .lp'); if (!raiz) return;
+    var quieto = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var cifras = raiz.querySelectorAll('.lp-nums2 b');
+    if (quieto || !('IntersectionObserver' in window)) return;
+    raiz.classList.add('lp-anim');
+    var grupos = [['.lp-hero2 .lp-txt > *', 90], ['.lp-escena > *', 140], ['.lp-mk > *', 70], ['.lp-sec > .lp-eti, .lp-sec > h2', 80], ['.lp-bento > *', 80], ['.lp-nums2 > div', 110], ['.lp-app-txt > *', 80], ['.lp-tel', 150], ['.lp-linea > li', 140], ['.lp-liga > *', 120], ['.lp-faq > details', 60], ['.lp-fin2 > *', 120]];
+    grupos.forEach(function (g) { [].forEach.call(raiz.querySelectorAll(g[0]), function (el, i) { el.classList.add('lp-rev'); el.style.setProperty('--d', (i % 8) * g[1] + 'ms'); }); });
+    [].forEach.call(cifras, function (b) { b.dataset.n = b.textContent.replace(/[^0-9]/g, ''); b.textContent = '0'; });
+    var contar = function (b) {
+      var fin = +b.dataset.n || 0, t0 = performance.now(), dur = 1700;
+      var paso = function (t) { var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 4); b.textContent = Math.round(fin * e); if (k < 1) requestAnimationFrame(paso); else b.classList.add('lp-cont'); };
+      requestAnimationFrame(paso);
+    };
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (!e.isIntersecting) return; var el = e.target; io.unobserve(el); el.classList.add('lp-vis'); var b = el.querySelector && el.querySelector('.lp-nums2 b, b[data-n]'); if (el.matches('.lp-nums2 > div')) setTimeout(function () { contar(el.querySelector('b')); }, parseInt(el.style.getPropertyValue('--d')) || 0); });
+    }, { threshold: 0.18, rootMargin: '0px 0px -6% 0px' });
+    [].forEach.call(raiz.querySelectorAll('.lp-rev'), function (el) { io.observe(el); });
+  }
+
   /* Tarjetas de mercado en vivo de la portada */
   function mercadoPortada(tk) {
     var el = $('#lpMk'); if (!el || !tk) return;

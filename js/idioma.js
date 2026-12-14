@@ -84,9 +84,9 @@
   };
   function abrir(b) {
     var p = document.createElement('div'); p.className = 'idi-pop';
-    var L = [['en', 'English', 'English'], ['es', 'Español', 'Spanish']], M = [['USD', 'USD-$'], ['DOP', 'DOP-RD$']];
-    p.innerHTML = '<div class="idi-col"><h4>Language</h4><input type="search" placeholder="Search" data-f="l" aria-label="Search language"><div class="idi-l" data-l>' + L.map(function (x) { return '<button type="button" data-lang="' + x[0] + '" class="' + (x[0] === lang ? 'on' : '') + '"><b>' + x[1] + '</b><small>' + x[2] + '</small></button>'; }).join('') + '</div></div>' +
-      '<div class="idi-col"><h4>Currency</h4><input type="search" placeholder="Search" data-f="m" aria-label="Search currency"><div class="idi-l" data-m>' + M.map(function (x) { return '<button type="button" data-mon="' + x[0] + '" class="' + (x[0] === mon ? 'on' : '') + '"><b>' + x[1] + '</b></button>'; }).join('') + '</div></div>';
+    var es = lang === 'es', L = [['en', 'English', es ? 'Inglés' : 'English'], ['es', 'Español', es ? 'Español' : 'Spanish']], M = [['USD', 'USD-$', es ? 'Dólar estadounidense' : 'US dollar'], ['DOP', 'DOP-RD$', es ? 'Peso dominicano' : 'Dominican peso']], T = es ? ['Idioma', 'Moneda', 'Buscar'] : ['Language', 'Currency', 'Search'];
+    p.innerHTML = '<div class="idi-col"><h4>' + T[0] + '</h4><input type="search" placeholder="' + T[2] + '" data-f="l" aria-label="' + T[2] + '"><div class="idi-l" data-l>' + L.map(function (x) { return '<button type="button" data-lang="' + x[0] + '" class="' + (x[0] === lang ? 'on' : '') + '"><b>' + x[1] + '</b><small>' + x[2] + '</small></button>'; }).join('') + '</div></div>' +
+      '<div class="idi-col"><h4>' + T[1] + '</h4><input type="search" placeholder="' + T[2] + '" data-f="m" aria-label="' + T[2] + '"><div class="idi-l" data-m>' + M.map(function (x) { return '<button type="button" data-mon="' + x[0] + '" class="' + (x[0] === mon ? 'on' : '') + '"><b>' + x[1] + '</b><small>' + x[2] + '</small></button>'; }).join('') + '</div></div>';
     p.classList.add('no-trad'); document.body.appendChild(p);
     var r = b.getBoundingClientRect(); p.style.top = (r.bottom + 10) + 'px'; p.style.right = Math.max(8, innerWidth - r.right - 40) + 'px';
     var fuera = function (e) { if (!p.contains(e.target) && e.target !== b && !b.contains(e.target)) cerrar(); }, cerrar = function () { p.remove(); document.removeEventListener('pointerdown', fuera, true); document.removeEventListener('keydown', esc); }, esc = function (e) { if (e.key === 'Escape') cerrar(); };
