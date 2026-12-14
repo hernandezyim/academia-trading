@@ -190,14 +190,14 @@
   /* ---------- Cabecera y menús ---------- */
   var MENUS = {
     juegos: [['Juegos', [['@relampago', 'rayo', 'Relámpago', '60 segundos para acertar todas las que puedas'], ['@velas', 'fut', 'Lee las velas', 'Gráficos reales del pasado: ¿qué pasó después?'], ['@replay', 'play', 'Replay de velas', 'Opera un tramo real del pasado sin ver el futuro'], ['@patrones', 'cartas', 'Caza el patrón', 'Doji, martillos, envolventes y estrellas']]], ['Cada día', [['@reto', 'rayo', 'Reto del día', 'Tres preguntas para repasar'], ['@cartas', 'cartas', 'Tarjetas de repaso', 'Empareja cada término con su definición'], ['clasificacion', 'copa', 'Ligas semanales', 'Sube de liga con tu XP de la semana']]]],
-    mas: [['Herramientas', [['diario', 'diario', 'Diario de operaciones', 'Tus operaciones, notas y estadísticas'], ['cartera', 'cartera', 'Cartera', 'Saldos, historial y rentabilidad'], ['@canje', 'mover', 'Canjear BloodCoin', 'Cambia tu BLD por USDT y otras monedas']]], ['Ayuda', [['glosario', 'abc', 'Glosario', 'Cada término explicado en una línea'], ['@tour', 'quiz', 'Tutoriales guiados', 'Recorridos paso a paso por la terminal'], ['noticias', 'diario', 'Noticias', 'Lo último del mercado cripto']]]],
+    mas: [['Herramientas', [['diario', 'diario', 'Diario de operaciones', 'Tus operaciones, notas y estadísticas'], ['cartera', 'cartera', 'Cartera', 'Saldos, historial y rentabilidad'], ['@canje', 'mover', 'Canjear BloodCoin', 'Cambia tu BLD por USDT y otras monedas']]], ['Ayuda', [['glosario', 'abc', 'Glosario', 'Cada término explicado en una línea'], ['@tour', 'quiz', 'Tutoriales guiados', 'Recorridos paso a paso por la terminal'], ['noticias', 'diario', 'Noticias', 'Lo último del mercado cripto'], ['@reporte', 'quiz', 'Reportar un problema', 'Algo falla o se ve mal: cuéntanos']]]],
     aprender: [['Aprender', [['academia', 'libro', 'Academia', 'Lecciones cortas con preguntas, de cero a operar con método'], ['@clases', 'play', 'Clases en video', 'Profesores animados con voz, ejemplos y examen'], ['@reto', 'rayo', 'Reto del día', 'Tres preguntas para repasar lo que ya viste'], ['@cartas', 'cartas', 'Tarjetas de repaso', 'Empareja cada término con su definición'], ['@relampago', 'rayo', 'Relámpago', '60 segundos para acertar todas las que puedas'], ['@velas', 'fut', 'Lee las velas', 'Gráficos reales del pasado: ¿qué pasó después?'], ['@patrones', 'cartas', 'Caza el patrón', 'Doji, martillos, envolventes y estrellas: ¿cuál es?']]], ['Consultar', [['glosario', 'abc', 'Glosario', 'Cada término explicado en una línea'], ['diario', 'diario', 'Diario de operaciones', 'Tus operaciones, tus notas y tus estadísticas'], ['@tour', 'quiz', 'Tutoriales guiados', 'Recorridos paso a paso por la terminal']]]],
     trade: [['Basic', [['spot', 'spot', 'Spot', 'Compra y vende con precios reales y fondos virtuales'], ['@sim', 'reloj', 'Práctica acelerada', 'Mercado simulado que avanzas tú, para practicar rápido'], ['@replay', 'play', 'Replay de velas', 'Un tramo real del pasado, vela a vela, sin ver el futuro']]], ['Advanced', [['futuros', 'fut', 'Futures', 'Long y short con apalancamiento, en práctica'], ['fondeo', 'copa', 'Reto de fondeo', 'Simula el examen de una cuenta de fondeo'], ['@quiz', 'quiz', 'Cuestionario de futuros', 'Apruébalo para desbloquear el apalancamiento'], ['@transfer', 'mover', 'Transfer', 'Mueve fondos virtuales entre Spot y Futures']]]],
     futuros: [['Futures', [['futuros', 'fut', 'USDⓈ-M Futures', 'Contratos perpetuos con apalancamiento, fondos virtuales'], ['fondeo', 'copa', 'Reto de fondeo', 'Gana 8% sin romper las reglas de pérdida'], ['@quiz', 'quiz', 'Cuestionario de futuros', 'Apruébalo para desbloquear el apalancamiento'], ['@transfer', 'mover', 'Transfer', 'Mueve fondos virtuales entre Spot y Futures']]]]
   };
   function accion(v) {
     var a = A(); if (cerrado()) return registro(true);
-    if (v === '@reto') return retoDia(); if (v === '@cartas') return tarjetas(); if (v === '@relampago') return relampago(); if (v === '@velas') return leeVelas(); if (v === '@replay') return window.Replay && window.Replay.abrir(); if (v === '@patrones') return cazaPatron(); if (v === '@quiz') return quizFut(); if (v === '@transfer') return transferir(); if (v === '@canje') return canjear(); if (v === '@clases') { a.ir('academia'); return setTimeout(function () { var e = $('#clTira'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 250); }
+    if (v === '@reto') return retoDia(); if (v === '@cartas') return tarjetas(); if (v === '@relampago') return relampago(); if (v === '@velas') return leeVelas(); if (v === '@replay') return window.Replay && window.Replay.abrir(); if (v === '@reporte') return reporte(); if (v === '@patrones') return cazaPatron(); if (v === '@quiz') return quizFut(); if (v === '@transfer') return transferir(); if (v === '@canje') return canjear(); if (v === '@clases') { a.ir('academia'); return setTimeout(function () { var e = $('#clTira'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 250); }
     if (v === '@pagarFondeo') return pagarFondeo();
     if (v === 'academia') { var bq = $('#bloqueo'); if (bq) bq.remove(); return a.ir('academia'); }
     if (v === '@sim') { a.cambiarModo('sim'); return a.ir('simulador'); }
@@ -630,6 +630,33 @@
     });
     pinta();
   }
+  /* ---------- Reportar un problema ---------- */
+  var ultErr = '';
+  window.addEventListener('error', function (e) { ultErr = String((e && e.message) || '') + (e && e.filename ? ' @ ' + String(e.filename).split('/').pop() + ':' + e.lineno : ''); });
+  window.addEventListener('unhandledrejection', function (e) { try { ultErr = 'Promesa: ' + String((e.reason && e.reason.message) || e.reason); } catch (er) { } });
+  var TIPOS_R = ['Algo no funciona', 'Se ve mal', 'Dato o texto incorrecto', 'Una idea'];
+  function reporte() {
+    var donde = (location.hash || '#inicio').slice(1) || 'inicio', tipo = 0;
+    var m = U.modal('<form class="rep" id="fRep" novalidate><p class="nota">Cuéntanos qué pasó y dónde. Se envía junto con la sección en la que estás y el tipo de navegador, para poder reproducirlo. No se envía tu correo.</p>' +
+      '<p class="trf-l">Tipo</p><div class="seg rep-seg" id="rpT">' + TIPOS_R.map(function (t, k) { return '<button type="button" data-t="' + k + '"' + (k ? '' : ' class="on"') + '>' + t + '</button>'; }).join('') + '</div>' +
+      '<p class="trf-l">¿Qué pasó?</p><textarea id="rpX" rows="5" maxlength="2000" placeholder="Ej.: en la clase 3, al terminar el video, no aparece el examen."></textarea>' +
+      '<p class="nota">Sección: <b>' + esc2(donde) + '</b>' + (ultErr ? ' · se adjunta el último error técnico' : '') + '</p>' +
+      '<button type="submit" class="btn btn-acento ancho" id="rpOk">Enviar reporte</button></form>', { titulo: 'Reportar un problema' });
+    var f = m.querySelector('#fRep'), x = m.querySelector('#rpX'); setTimeout(function () { x.focus(); }, 50);
+    m.querySelector('#rpT').addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (!b) return; tipo = +b.dataset.t; [].forEach.call(this.children, function (c) { c.classList.toggle('on', c === b); }); });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); var t = x.value.trim(), b = m.querySelector('#rpOk');
+      if (t.length < 5) { x.focus(); return A().toast('Escribe un poco más para entender el problema.', 'mal'); }
+      if (!NB.activa || !NB.reportar) return A().toast('No se pudo conectar. Inténtalo más tarde.', 'mal');
+      b.disabled = true; b.textContent = 'Enviando…';
+      NB.reportar({ tipo: TIPOS_R[tipo], txt: t, donde: donde, ver: (document.querySelector('script[src*="sitio.js"]') || { src: '' }).src.split('v=')[1] || '', disp: navigator.userAgent + ' · ' + innerWidth + 'x' + innerHeight, err: ultErr })
+        .then(function () { U.cerrarModal(); A().toast('¡Gracias! Recibimos tu reporte.', 'ok'); })
+        .catch(function () { b.disabled = false; b.textContent = 'Enviar reporte'; A().toast('No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.', 'mal'); });
+    });
+  }
+  function esc2(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-reporte]')) { e.preventDefault(); reporte(); } });
+
   function retoDia() {
     var a = A(), St = S(), g = G(), pool = [];
     a.todasLec().forEach(function (l, i) { if (St.lec[l.id] || i < 3) l.quiz.forEach(function (q) { pool.push(q); }); });
@@ -925,5 +952,5 @@
     var b = e.target.closest('[data-ct],[data-cv],[data-rc],[data-rd]'); if (!b || !b.closest('#v-cartera')) return;
     if (b.dataset.ct) cTab = b.dataset.ct; else if (b.dataset.cv) cVista = b.dataset.cv; else if (b.dataset.rc) rCta = b.dataset.rc; else rDias = +b.dataset.rd; cartera();
   });
-  window.Sitio = { pintarDer: pintarDer, semXP: semXP, verTops: verTops, pagarFondeo: pagarFondeo, bld: bld, spotAbierto: spotAbierto, medalla: medalla, cerrado: cerrado, logros: logros, revisarLogros: revisarLogros, resumen: resumen, nav: nav, pintar: pintar, inicio: inicio, academia: academia, premio: premio, transferir: transferir, quizFut: quizFut, registro: registro, elegirProgreso: elegirProgreso, ronda: ronda, anillo: anillo, ic: ic, puntos: puntos, canjear: canjear };
+  window.Sitio = { reporte: reporte, pintarDer: pintarDer, semXP: semXP, verTops: verTops, pagarFondeo: pagarFondeo, bld: bld, spotAbierto: spotAbierto, medalla: medalla, cerrado: cerrado, logros: logros, revisarLogros: revisarLogros, resumen: resumen, nav: nav, pintar: pintar, inicio: inicio, academia: academia, premio: premio, transferir: transferir, quizFut: quizFut, registro: registro, elegirProgreso: elegirProgreso, ronda: ronda, anillo: anillo, ic: ic, puntos: puntos, canjear: canjear };
 })();

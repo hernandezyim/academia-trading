@@ -62,6 +62,10 @@
     clearTimeout(tPush);
     return subir().then(function () { if (N.error === 'subida') throw { code: 'auth/network-request-failed' }; N.bloqueo = true; return F.auth.signOut(auth); }).then(function () { try { localStorage.removeItem(A().KEY); } catch (e) { } location.hash = 'bienvenida'; location.reload(); });
   };
+  /* Reporte de un problema: se guarda en la colección «reportes» (solo se puede crear, no leer). */
+  N.reportar = function (r) {
+    return libs.then(function () { var f = F.fs; return f.addDoc(f.collection(db, 'reportes'), { tipo: String(r.tipo || '').slice(0, 30), txt: String(r.txt || '').slice(0, 2000), donde: String(r.donde || '').slice(0, 200), origen: 'web', ver: String(r.ver || '').slice(0, 40), disp: String(r.disp || '').slice(0, 200), err: String(r.err || '').slice(0, 400), uid: N.user ? N.user.uid : '', t: f.serverTimestamp() }); });
+  };
   N.tabla = function (campo) { return libs.then(function () { var f = F.fs; return f.getDocs(f.query(f.collection(db, 'tabla'), f.orderBy(campo, 'desc'), f.limit(50))); }).then(function (q) { var r = []; q.forEach(function (d) { var x = d.data(); x.uid = d.id; r.push(x); }); return r; }); };
   N.borrar = function () { return libs.then(function () { N.bloqueo = true; return F.fs.deleteDoc(F.fs.doc(db, 'tabla', N.user.uid)).catch(function () { }); }).then(function () { return F.fs.deleteDoc(ref()); }).then(function () { return F.auth.deleteUser(auth.currentUser); }).then(function () { try { localStorage.removeItem(A().KEY); } catch (e) { } location.hash = 'bienvenida'; location.reload(); }, function (e) { N.bloqueo = false; throw e; }); };
 })();

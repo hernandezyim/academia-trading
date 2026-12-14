@@ -61,6 +61,21 @@ service cloud.firestore {
         || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['a'])
           && resource.data.a.uid == request.auth.uid && request.resource.data.a.uid == request.auth.uid));
     }
+    // Reportes de problemas desde la web y la app: cualquiera puede enviar uno; nadie los lee desde la app (se revisan en la consola de Firebase).
+    match /reportes/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['tipo', 'txt', 'donde', 'origen', 'ver', 'disp', 'err', 'uid', 't'])
+        && request.resource.data.tipo is string && request.resource.data.tipo.size() <= 30
+        && request.resource.data.txt is string && request.resource.data.txt.size() >= 5 && request.resource.data.txt.size() <= 2000
+        && request.resource.data.donde is string && request.resource.data.donde.size() <= 200
+        && request.resource.data.origen in ['web', 'app']
+        && request.resource.data.ver is string && request.resource.data.ver.size() <= 40
+        && request.resource.data.disp is string && request.resource.data.disp.size() <= 200
+        && request.resource.data.err is string && request.resource.data.err.size() <= 400
+        && request.resource.data.uid is string
+        && (request.resource.data.uid == '' || (request.auth != null && request.resource.data.uid == request.auth.uid))
+        && request.resource.data.t == request.time;
+      allow read, update, delete: if false;
+    }
     // Ficha pública para la clasificación: la lee cualquier usuario con sesión; solo su dueño la escribe.
     match /tabla/{uid} {
       allow read: if request.auth != null;
