@@ -564,11 +564,46 @@
   }
 
   /* ---------- Academia ---------- */
+  /* ---------- Diagnóstico inicial y ruta personalizada ---------- */
+  var NIVELES_D = [[4, 'Principiante', 'Empiezas desde la base: así no te quedan huecos.'], [8, 'Intermedio', 'Ya tienes bases. Saltamos lo que dominas y vamos a lo que falta.'], [99, 'Avanzado', 'Sabes bastante. Enfócate en riesgo, plan y práctica con disciplina.']];
+  function diagPregs() {
+    return C.MODULOS.slice(0, 12).map(function (m) { var l = m.lecciones[m.lecciones.length - 1] || m.lecciones[0], q = (l.quiz || [])[0]; return q ? { m: m.id, p: q.p, o: q.o.concat(['Todavía no lo sé']), c: q.c, e: q.e } : null; }).filter(Boolean);
+  }
+  function diagnostico() {
+    var pregs = diagPregs(), i = 0, ok = {}, n = 0, m = U.modal('<div class="rd"></div>', { titulo: 'Diagnóstico' }), c = m.querySelector('.rd');
+    var pinta = function () {
+      var q = pregs[i];
+      c.innerHTML = '<div class="rd-p">' + pregs.map(function (_, j) { return '<i class="' + (j < i ? 'on' : j === i ? 'act' : '') + '"></i>'; }).join('') + '</div><p class="nota">Pregunta ' + (i + 1) + ' de ' + pregs.length + ' · si no lo sabes, dilo: así la ruta sale mejor.</p><p class="rd-q">' + q.p + '</p><div class="rd-o">' + q.o.map(function (o, j) { return '<button type="button" class="op" data-o="' + j + '">' + esc(o) + '</button>'; }).join('') + '</div>';
+    };
+    c.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.id === 'dgOk') { U.cerrarModal(); A().ir('academia'); return setTimeout(function () { var el = $('#mod-' + S().diag.inicio); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300); }
+      if (b.dataset.o == null) return;
+      var q = pregs[i]; if (+b.dataset.o === q.c) { ok[q.m] = 1; n++; }
+      i++; if (i < pregs.length) return pinta();
+      var ini = (pregs.filter(function (x) { return !ok[x.m]; })[0] || {}).m || (C.MODULOS[12] || C.MODULOS[0]).id, nv = NIVELES_D.filter(function (x) { return n <= x[0]; })[0];
+      S().diag = { t: Date.now(), ok: ok, n: n, de: pregs.length, inicio: ini, nivel: nv[1] }; A().guardar(true);
+      var mi = C.MODULOS.map(function (x) { return x.id; }).indexOf(ini), mo = C.MODULOS[mi];
+      c.innerHTML = '<div class="rd-fin">' + anillo(n / pregs.length * 100, 96, n + '/' + pregs.length, n >= 9 ? 'verde' : 'oro') + '<h3>Nivel: ' + nv[1] + '</h3><p>' + nv[2] + '</p><p class="nota">Tu ruta empieza en <b>' + (mi + 1) + '. ' + esc(mo.titulo) + '</b>. Las secciones que ya dominas quedan marcadas como repaso opcional.</p><button type="button" class="btn btn-acento ancho" id="dgOk">Ver mi ruta</button></div>';
+    });
+    pinta();
+  }
+  function diagPanel() {
+    var d = S().diag;
+    if (!d) return '<section class="panel diag"><div class="diag-ic">🧭</div><div><p class="sobre">¿Por dónde empiezo?</p><h2>Diagnóstico de 3 minutos</h2><p>12 preguntas para saber qué ya sabes y armar tu ruta. No da ni quita puntos: solo sirve para guiarte.</p></div><button type="button" class="btn btn-acento" data-diag>Hacer el diagnóstico</button></section>';
+    var mi = C.MODULOS.map(function (x) { return x.id; }).indexOf(d.inicio), mo = C.MODULOS[mi] || C.MODULOS[0], dom = Object.keys(d.ok).length;
+    return '<section class="panel diag"><div class="diag-ic">🧭</div><div><p class="sobre">Tu ruta · nivel ' + esc(d.nivel) + '</p><h2>Empieza en ' + (mi + 1) + '. ' + esc(mo.titulo) + '</h2><p>Acertaste ' + d.n + ' de ' + d.de + '. ' + (dom ? dom + ' secciones quedan como repaso opcional.' : 'Vamos paso a paso desde la base.') + '</p></div><div class="diag-b"><button type="button" class="btn btn-acento" data-diag-ir>Ir a mi punto de inicio</button><button type="button" class="btn" data-diag>Repetir</button></div></section>';
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-diag]')) return diagnostico();
+    if (e.target.closest('[data-diag-ir]')) { var el = $('#mod-' + S().diag.inicio); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  });
   function academia(el) {
-    var a = A(), St = S(), sl = a.sigLec(), CL = window.Clases, h = cabProgreso() + (CL ? CL.tira() : '') + '<section class="panel">' + tarjetasJuego() + '</section><div class="ruta">';
+    var a = A(), St = S(), sl = a.sigLec(), CL = window.Clases, h = cabProgreso() + diagPanel() + (CL ? CL.tira() : '') + '<section class="panel">' + tarjetasJuego() + '</section><div class="ruta">';
     C.MODULOS.forEach(function (m, i) {
       var hechas = m.lecciones.filter(function (l) { return St.lec[l.id]; }).length, n = m.lecciones.length, ok = hechas === n;
-      h += '<section class="panel mod' + (ok ? ' hecho' : '') + '"><header class="mod-h">' + anillo(hechas / n * 100, 52, ok ? '✓' : hechas + '/' + n, ok ? 'verde' : 'oro') + '<div><span class="chip">' + esc(m.nivel) + '</span><h2>' + (i + 1) + '. ' + esc(m.titulo) + '</h2><p>' + esc(m.resumen) + '</p></div></header>' + (CL ? CL.boton(m.id) : '') + '<ol class="nodos">';
+      var dg = St.diag, et = !dg || ok ? '' : dg.inicio === m.id ? '<span class="chip diag-chip ini">📍 Empieza aquí</span>' : dg.ok[m.id] ? '<span class="chip diag-chip dom">✓ Ya lo dominas · repaso opcional</span>' : '';
+      h += '<section id="mod-' + m.id + '" class="panel mod' + (ok ? ' hecho' : '') + (dg && dg.inicio === m.id && !ok ? ' mod-ini' : '') + '"><header class="mod-h">' + anillo(hechas / n * 100, 52, ok ? '✓' : hechas + '/' + n, ok ? 'verde' : 'oro') + '<div><span class="chip">' + esc(m.nivel) + '</span>' + et + '<h2>' + (i + 1) + '. ' + esc(m.titulo) + '</h2><p>' + esc(m.resumen) + '</p></div></header>' + (CL ? CL.boton(m.id) : '') + '<ol class="nodos">';
       m.lecciones.forEach(function (l) { var hecho = St.lec[l.id], sig = sl && sl.id === l.id; h += '<li><button class="lec nodo ' + (hecho ? 'ok' : '') + (sig ? ' sig' : '') + '" data-lec="' + l.id + '"><span>' + esc(l.titulo) + '</span>' + (hecho ? '' : '<em>' + (sig ? 'Empezar · ' : '') + '+20 BLD</em>') + '</button></li>'; });
       h += '</ol></section>';
     });

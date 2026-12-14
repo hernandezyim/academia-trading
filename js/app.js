@@ -135,6 +135,7 @@
     if (a.hist.length > 300) a.hist.shift();
     var par = M.porId(p.m).par;
     toast(CU[k].nombre + ': ' + par + ' cerrada por ' + mot + ' · ' + sg(pnl), pnl >= 0 ? 'ok' : 'mal');
+    setTimeout(function () { var x = a.hist[a.hist.length - 1]; if (!x || x.id !== p.id) return; var n = analizar(x).nota; x.dis = n; if (n === 100 && window.Sitio && window.Sitio.premio) window.Sitio.premio(5, 'Operación disciplinada'); else if (n < 50) toast('🧛 Revisión: disciplina ' + n + '/100. Mira qué mejorar en el Diario.', 'mal'); }, 0);
   }
   function cerrarParte(k, j, q, precio, i, mot) {
     var a = S.cu[k], p = a.pos[j];
@@ -194,8 +195,33 @@
   function todasLec() { var r = []; C.MODULOS.forEach(function (m) { m.lecciones.forEach(function (l) { r.push(l); }); }); return r; }
   function modHecho(id) { var m = C.MODULOS.filter(function (x) { return x.id === id; })[0]; return m.lecciones.every(function (l) { return S.lec[l.id]; }); }
   function pctLec() { var a = todasLec(); return Math.round(a.filter(function (l) { return S.lec[l.id]; }).length / a.length * 100); }
-  function sigLec() { var a = todasLec(); for (var i = 0; i < a.length; i++) if (!S.lec[a[i].id]) return a[i]; return null; }
+  /* Con diagnóstico hecho, la siguiente lección salta las secciones que ya dominas. */
+  function sigLec() {
+    var d = S.diag && S.diag.ok, r = null;
+    if (d) C.MODULOS.some(function (m) { if (d[m.id]) return false; return m.lecciones.some(function (l) { if (!S.lec[l.id]) { r = l; return true; } return false; }); });
+    if (r) return r; var a = todasLec(); for (var i = 0; i < a.length; i++) if (!S.lec[a[i].id]) return a[i]; return null;
+  }
   function avanzadoAbierto() { return !!S.aj.quizFut || (window.Nube && window.Nube.todo && window.Nube.todo()) || (modHecho('m8') && modHecho('m11')); }
+  /* Revisión automática de una operación cerrada: premia la disciplina, no el resultado. */
+  function analizar(x) {
+    var l = [], mot = String(x.mot || '');
+    l.push(x.r == null ? [0, 'Sin stop loss: no sabías cuánto podías perder.'] : [1, 'Pusiste stop loss antes de entrar.']);
+    if (x.rp != null) l.push(x.rp <= 2.05 ? [1, 'Arriesgaste ' + fmt(x.rp, 1) + '% de la cuenta (lo sano es 2% o menos).'] : [0, 'Arriesgaste ' + fmt(x.rp, 1) + '% de la cuenta: más del 2% recomendado.']);
+    if (x.lev > 1) l.push(x.lev <= 3 ? [1, 'Apalancamiento moderado (x' + x.lev + ').'] : [0, 'Apalancamiento x' + x.lev + ': mientras aprendes, x3 como máximo.']);
+    if (/liquid/i.test(mot)) l.push([0, 'Liquidación: el margen no aguantó el movimiento. Repasa la clase de futuros.']);
+    else if (x.r != null && x.r < -1.15) l.push([0, 'Perdiste más de lo planeado (' + fmt(x.r, 1) + 'R): el stop no hizo su trabajo.']);
+    else if (/take|tp\b|objetivo/i.test(mot)) l.push([1, 'Saliste en tu objetivo: dejaste trabajar el plan.']);
+    else if (/stop|sl\b/i.test(mot) && x.pnl < 0) l.push([1, 'Saliste en tu stop: pérdida controlada. Eso también es hacerlo bien.']);
+    if (x.msA && x.msC && x.msC - x.msA < 60000 && x.pnl < 0) l.push([0, 'Cerraste en menos de un minuto con pérdida: ¿fue un impulso?']);
+    if (x.plan === 's') l.push([1, 'Marcaste que seguiste tu plan.']); else if (x.plan === 'n') l.push([0, 'Marcaste que no seguiste tu plan.']);
+    var ok = l.filter(function (y) { return y[0]; }).length;
+    return { l: l, nota: Math.round(ok / l.length * 100) };
+  }
+  function disciplina(h) { var u = h.slice(-20); if (!u.length) return null; return Math.round(u.reduce(function (s, x) { return s + analizar(x).nota; }, 0) / u.length); }
+  function revisar(x) {
+    var r = analizar(x), c = r.nota >= 80 ? 'sube' : r.nota >= 50 ? 'oro' : 'baja';
+    return '<div class="rev"><div class="rev-n rev-' + c + '"><b>' + r.nota + '</b><small>disciplina</small></div><ul>' + r.l.map(function (y) { return '<li class="' + (y[0] ? 'si' : 'no') + '">' + (y[0] ? '✓' : '✗') + ' ' + esc(y[1]) + '</li>'; }).join('') + '</ul></div>';
+  }
   function stats(h) {
     var n = h.length, g = 0, neto = 0, gan = 0, per = 0, sr = 0, nr = 0, racha = 0, maxR = 0, pico = 0, acum = 0, dd = 0, plan = 0, riesgoOk = 0, notas = 0;
     h.forEach(function (x) {
@@ -326,14 +352,14 @@
   function pintarDiario() {
     var el = $('#v-diario'), a = S.cu[dCuenta], st = stats(a.hist);
     var h = '<div class="cab"><div><p class="sobre">Diario de trading</p><h1>Tus operaciones y tus números</h1></div><div class="seg" id="dCtas">' + ORDEN.map(function (k) { return '<button data-dc="' + k + '" class="' + (k === dCuenta ? 'on' : '') + '">' + CU[k].nombre + '</button>'; }).join('') + '</div></div>';
-    h += '<div class="tiles" id="dStats">' + [['Operaciones', st.n, ''], ['Acierto', fmt(st.win, 0) + '%', ''], ['Resultado neto', sg(st.neto), cls(st.neto)], ['R promedio', (st.rm >= 0 ? '+' : '−') + fmt(Math.abs(st.rm), 2) + 'R', cls(st.rm)], ['Factor de beneficio', st.fb === Infinity ? '∞' : fmt(st.fb, 2), ''], ['Peor racha', st.racha + ' pérdidas', ''], ['Caída máxima', usd(st.dd), ''], ['Plan seguido', fmt(st.plan, 0) + '%', '']].map(function (t) { return '<div class="tile"><span>' + t[0] + '</span><b class="num ' + t[2] + '">' + t[1] + '</b></div>'; }).join('') + '</div>';
+    h += '<div class="tiles" id="dStats">' + [['Operaciones', st.n, ''], ['Acierto', fmt(st.win, 0) + '%', ''], ['Resultado neto', sg(st.neto), cls(st.neto)], ['R promedio', (st.rm >= 0 ? '+' : '−') + fmt(Math.abs(st.rm), 2) + 'R', cls(st.rm)], ['Factor de beneficio', st.fb === Infinity ? '∞' : fmt(st.fb, 2), ''], ['Peor racha', st.racha + ' pérdidas', ''], ['Caída máxima', usd(st.dd), ''], ['Plan seguido', fmt(st.plan, 0) + '%', ''], ['Disciplina (últimas 20)', disciplina(a.hist) == null ? '—' : disciplina(a.hist) + '/100', (disciplina(a.hist) || 0) >= 70 ? 'sube' : 'baja']].map(function (t) { return '<div class="tile"><span>' + t[0] + '</span><b class="num ' + t[2] + '">' + t[1] + '</b></div>'; }).join('') + '</div>';
     h += '<section class="panel"><h2>Resultado acumulado</h2><canvas id="curva" height="160"></canvas><p class="nota">Factor de beneficio: lo ganado dividido entre lo perdido. Más de 1 significa que el método gana más de lo que pierde.</p></section>';
     h += '<section class="panel"><h2>Operaciones</h2>';
     if (!a.hist.length) h += '<p>Aún no hay operaciones cerradas en esta cuenta. Abre una en el simulador y aparecerá aquí.</p><button class="btn" data-ir="simulador">Abrir el simulador</button>';
     else {
-      h += '<div class="tabla-w"><table id="dTabla"><thead><tr><th>Cierre</th><th>Par</th><th>Lado</th><th>Entrada</th><th>Salida</th><th>Motivo</th><th>Riesgo</th><th>Resultado</th><th>R</th><th>¿Seguí el plan?</th><th>Nota</th></tr></thead><tbody>';
+      h += '<div class="tabla-w"><table id="dTabla"><thead><tr><th>Cierre</th><th>Par</th><th>Lado</th><th>Entrada</th><th>Salida</th><th>Motivo</th><th>Riesgo</th><th>Resultado</th><th>R</th><th>¿Seguí el plan?</th><th>Nota</th><th>Revisión</th></tr></thead><tbody>';
       a.hist.slice().reverse().forEach(function (x) {
-        h += '<tr><td>' + fecha(x.tC) + '</td><td>' + M.porId(x.m).par + '</td><td>' + (x.dir > 0 ? 'Long' : 'Short') + (x.lev > 1 ? ' x' + x.lev : '') + '</td><td class="num">' + fp(x.m, x.e) + '</td><td class="num">' + fp(x.m, x.x) + '</td><td>' + esc(x.mot) + '</td><td class="num">' + (x.rp == null ? 'Sin SL' : fmt(x.rp, 1) + '%') + '</td><td class="num ' + cls(x.pnl) + '">' + sg(x.pnl) + '</td><td class="num">' + (x.r == null ? '—' : fmt(x.r, 1) + 'R') + '</td><td><select data-plan="' + x.id + '" aria-label="¿Seguí el plan?"><option value="">Sin marcar</option><option value="s"' + (x.plan === 's' ? ' selected' : '') + '>Sí</option><option value="n"' + (x.plan === 'n' ? ' selected' : '') + '>No</option></select></td><td><input data-nota="' + x.id + '" maxlength="140" value="' + esc(x.nota || '') + '" placeholder="Por qué entré" aria-label="Nota"></td></tr>';
+        h += '<tr><td>' + fecha(x.tC) + '</td><td>' + M.porId(x.m).par + '</td><td>' + (x.dir > 0 ? 'Long' : 'Short') + (x.lev > 1 ? ' x' + x.lev : '') + '</td><td class="num">' + fp(x.m, x.e) + '</td><td class="num">' + fp(x.m, x.x) + '</td><td>' + esc(x.mot) + '</td><td class="num">' + (x.rp == null ? 'Sin SL' : fmt(x.rp, 1) + '%') + '</td><td class="num ' + cls(x.pnl) + '">' + sg(x.pnl) + '</td><td class="num">' + (x.r == null ? '—' : fmt(x.r, 1) + 'R') + '</td><td><select data-plan="' + x.id + '" aria-label="¿Seguí el plan?"><option value="">Sin marcar</option><option value="s"' + (x.plan === 's' ? ' selected' : '') + '>Sí</option><option value="n"' + (x.plan === 'n' ? ' selected' : '') + '>No</option></select></td><td><input data-nota="' + x.id + '" maxlength="140" value="' + esc(x.nota || '') + '" placeholder="Por qué entré" aria-label="Nota"></td><td><button type="button" class="rev-b" data-rev="' + x.id + '">' + analizar(x).nota + '/100 ▾</button></td></tr><tr class="rev-f" data-revf="' + x.id + '" hidden><td colspan="12">' + revisar(x) + '</td></tr>';
       });
       h += '</tbody></table></div>';
     }
@@ -740,6 +766,7 @@
       try { navigator.clipboard.writeText(txt).then(function () { toast('Copiado. Pégalo en tu chat con Claude.', 'ok'); }, function () { toast('No se pudo copiar. Selecciona el texto y cópialo a mano.', 'mal'); }); } catch (err) { toast('No se pudo copiar. Selecciona el texto y cópialo a mano.', 'mal'); }
     }
   });
+  document.addEventListener('click', function (e) { var t = e.target.closest('[data-rev]'); if (!t) return; var f = document.querySelector('[data-revf="' + t.dataset.rev + '"]'); if (f) { f.hidden = !f.hidden; t.setAttribute('aria-expanded', String(!f.hidden)); } });
   document.addEventListener('input', function (e) {
     var t = e.target;
     if (t.dataset.rep) { S.rep[t.dataset.rep] = t.value.slice(0, 1500); guardar(); }
@@ -752,7 +779,7 @@
   window.addEventListener('hashchange', function () { pintarVista(); });
   window.addEventListener('resize', function () { if (vista === 'diario') curva(S.cu[dCuenta].hist); });
 
-  window.App = { S: function () { return S; }, CU: CU, ORDEN: ORDEN, abrir: abrir, cerrar: cerrar, cerrarParte: cerrarParte, equidad: equidad, disponible: disponible, guardar: guardar, toast: toast,
+  window.App = { analizar: analizar, disciplina: disciplina, revisar: revisar, S: function () { return S; }, CU: CU, ORDEN: ORDEN, abrir: abrir, cerrar: cerrar, cerrarParte: cerrarParte, equidad: equidad, disponible: disponible, guardar: guardar, toast: toast,
     usd: usd, sg: sg, cls: cls, fmt: fmt, esc: esc, fecha: fecha, decAuto: decAuto, reglasFondeo: reglasFondeo, avanzadoAbierto: avanzadoAbierto, nueva: nueva, cambiarModo: cambiarModo, iniciarTour: iniciarTour, ir: ir, vista: function () { return vista; }, todasLec: todasLec, modHecho: modHecho, pctLec: pctLec, sigLec: sigLec, misiones: misiones, criterios: criterios, nivel: nivel, stats: stats, pintarVista: pintarVista, KEY: KEY };
   var primeraVez = false; try { primeraVez = localStorage.getItem(KEY) == null; } catch (e) { }
   var sinBinance = false; try { sinBinance = !!sessionStorage.getItem('sinBinance'); } catch (e) { }

@@ -634,3 +634,21 @@ html.en-portada main { max-width: 1240px; }
 .lp-nums2 b { font-variant-numeric: tabular-nums; }
 .lp-nums2 b.lp-cont { animation: lpCifra .9s ease-out; }
 @keyframes lpCifra { 0% { transform: scale(1); } 35% { transform: scale(1.12); filter: drop-shadow(0 0 16px rgba(255, 42, 68, .9)); } 100% { transform: scale(1); } }
+
+/* Revisión automática de operaciones */
+.rev-b { border: 1px solid var(--linea2); background: var(--panel2); color: var(--tinta); border-radius: 8px; padding: 4px 8px; font: inherit; font-size: .8rem; cursor: pointer; white-space: nowrap; }
+.rev-f td { background: var(--panel2); }
+.rev { display: flex; gap: 16px; align-items: flex-start; padding: 6px 2px; }
+.rev-n { flex: 0 0 auto; width: 76px; height: 76px; border-radius: 50%; display: grid; place-content: center; text-align: center; border: 3px solid; }
+.rev-n b { font-size: 1.4rem; line-height: 1; } .rev-n small { font-size: .64rem; color: var(--suave); }
+.rev-sube { border-color: var(--sube); color: var(--sube); } .rev-oro { border-color: #f0b90b; color: #f0b90b; } .rev-baja { border-color: var(--baja); color: var(--baja); }
+.rev ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: .88rem; white-space: normal; }
+.rev li.si { color: var(--tinta); } .rev li.no { color: var(--baja); }
+
+/* Diagnóstico y ruta */
+.diag { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; border: 1px solid rgba(255, 42, 68, .35); background: linear-gradient(120deg, rgba(255, 42, 68, .10), transparent 60%), var(--panel); }
+.diag > div:nth-child(2) { flex: 1 1 320px; } .diag h2 { margin: 2px 0 4px; } .diag p { margin: 0; color: var(--suave); }
+.diag-ic { font-size: 2rem; width: 58px; height: 58px; display: grid; place-items: center; border-radius: 16px; background: var(--panel2); }
+.diag-b { display: flex; gap: 8px; flex-wrap: wrap; }
+.diag-chip { margin-left: 6px; } .diag-chip.ini { background: rgba(255, 42, 68, .18); color: #ff5468; } .diag-chip.dom { background: rgba(46, 189, 133, .14); color: var(--sube); }
+.mod-ini { box-shadow: 0 0 0 1px #ff2a44, 0 0 28px rgba(255, 42, 68, .18); }
