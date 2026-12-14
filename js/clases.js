@@ -248,7 +248,7 @@
     var hablar = function () {
       var s = c.esc[cur.i]; estado(true); el.classList.add('cl-habla');
       narrar(s.v, { sonido: cur.sonido, vel: cur.vel, tono: p.tono, ritmo: p.vel, frase: function (f) { sub.textContent = f; }, fin: function () {
-        el.classList.remove('cl-habla'); var sigue = function () { if (!cur) return; if (cur.i + 1 < c.esc.length) cur.tSig = setTimeout(function () { escena(cur.i + 1, true); }, 700); else { estado(false); sub.textContent = 'Fin de la clase. Haz el examen para ganar tu BloodCoin.'; q('[data-c="examen"]').focus(); } };
+        el.classList.remove('cl-habla'); var sigue = function () { if (!cur) return; if (cur.i + 1 < c.esc.length) cur.tSig = setTimeout(function () { escena(cur.i + 1, true); }, 700); else { estado(false); sub.textContent = 'Fin de la clase. Vamos al examen…'; q('[data-c="examen"]').focus(); /* Al terminar, pasa sola al examen */ cur.tSig = setTimeout(function () { if (cur && cur.c === c && !cur.on) examen(c); }, 1500); } };
         if (s.q) pregunta(s, sigue); else sigue();
       } });
     };
