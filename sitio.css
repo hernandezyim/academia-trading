@@ -652,3 +652,20 @@ html.en-portada main { max-width: 1240px; }
 .diag-b { display: flex; gap: 8px; flex-wrap: wrap; }
 .diag-chip { margin-left: 6px; } .diag-chip.ini { background: rgba(255, 42, 68, .18); color: #ff5468; } .diag-chip.dom { background: rgba(46, 189, 133, .14); color: var(--sube); }
 .mod-ini { box-shadow: 0 0 0 1px #ff2a44, 0 0 28px rgba(255, 42, 68, .18); }
+
+/* Replay de velas */
+.uix-modal.rp-modal { width: min(1100px, 100%); }
+.rp-intro ul { margin: 10px 0; padding-left: 18px; color: var(--suave); display: grid; gap: 4px; }
+.rp-cfg, .rp-form { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
+.rp-cfg label, .rp-form label { display: grid; gap: 4px; font-size: .8rem; color: var(--suave); flex: 1 1 160px; }
+.rp-cfg select, .rp-form select { background: var(--panel); color: var(--tinta); border: 1px solid var(--linea2); border-radius: 8px; padding: 8px; font: inherit; }
+.rp-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; } .rp-sp { flex: 1; }
+.rp-k { font-size: .85rem; color: var(--suave); } .rp-k b { color: var(--tinta); margin-left: 4px; font-variant-numeric: tabular-nums; }
+.rp-g { height: min(52vh, 440px); border: 1px solid var(--linea); border-radius: 12px; background: var(--panel); }
+.rp-ctl { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+.rp-btns { display: flex; gap: 10px; flex: 1 1 100%; } .rp-btns .btn { flex: 1; }
+.rp-pos { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--linea2); border-radius: 12px; background: var(--panel); font-size: .9rem; }
+.rp-pos .chip.sube { background: rgba(46, 189, 133, .15); color: var(--sube); } .rp-pos .chip.baja { background: rgba(246, 70, 93, .15); color: var(--baja); }
+.rp-fin h3 { margin: 4px 0 6px; } .rp-fin .tiles { margin: 12px 0; }
+.rp-lista { display: grid; gap: 6px; margin: 10px 0; } .rp-lista details { border: 1px solid var(--linea); border-radius: 10px; padding: 8px 12px; background: var(--panel); } .rp-lista summary { cursor: pointer; }
+.rp .sube { color: var(--sube); } .rp .baja { color: var(--baja); }
