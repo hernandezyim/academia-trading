@@ -6,8 +6,8 @@
   function hechas() { var g = A().S().gam; return g.clases || (g.clases = {}); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-  /* Un solo profesor: el Conde Grymm, personaje propio de Vampex (un conde vampiro para quien el capital es sangre). */
-  var CONDE = { n: 'Conde Grymm', col: '#e0263c', tono: 0.7, vel: 0.96 }, PROFES = {};
+  /* Un solo profesor: el Conde Draco, personaje propio de Vampex (un conde vampiro para quien el capital es sangre). */
+  var CONDE = { n: 'Conde Draco', col: '#e0263c', tono: 0.7, vel: 0.96 }, PROFES = {};
   [['luna', 'Finanzas personales'], ['byte', 'Cripto y exchanges'], ['vela', 'Gráficos y riesgo']].forEach(function (x) { PROFES[x[0]] = { n: CONDE.n, de: x[1], col: CONDE.col, tono: CONDE.tono, vel: CONDE.vel }; });
   function avatar(k, t) {
     var s = t || 64;
@@ -69,7 +69,7 @@
   var S1 = [[100, 103, 99, 102], [102, 106, 101, 105], [105, 107, 102, 103], [103, 104, 98, 99], [99, 101, 96, 100], [100, 105, 99, 104], [104, 109, 103, 108], [108, 110, 104, 105], [105, 106, 100, 101], [101, 103, 97, 102], [102, 107, 101, 106], [106, 111, 105, 110]];
   var CLASES = [
     { id: 'c1', mod: 'm1', profe: 'luna', t: 'La inflación se come tu dinero', min: 2, esc: [
-      { e: 'titulo', p: { emoji: '💸', t: 'La inflación', s: 'Por qué 1,000 pesos de hoy no son 1,000 de mañana' }, v: 'Bienvenido, aprendiz. Soy el Conde Grymm, y para mí tu capital es tu sangre. Hoy vamos a ver por qué el dinero guardado debajo del colchón pierde valor aunque nadie lo toque.' },
+      { e: 'titulo', p: { emoji: '💸', t: 'La inflación', s: 'Por qué 1,000 pesos de hoy no son 1,000 de mañana' }, v: 'Bienvenido, aprendiz. Soy el Conde Draco, y para mí tu capital es tu sangre. Hoy vamos a ver por qué el dinero guardado debajo del colchón pierde valor aunque nadie lo toque.' },
       { e: 'barras', p: { t: 'Lo que compras con RD$1,000', items: [['Hoy', 100, V, '10 libras'], ['En 5 años', 78, O, '8 libras'], ['En 10 años', 61, R, '6 libras']] }, v: 'Imagina que hoy con mil pesos compras diez libras de pollo. Si los precios suben cinco por ciento cada año, en cinco años esos mismos mil pesos compran unas ocho libras. Y en diez años, apenas seis. Tu billete es el mismo. Lo que cambió es cuánto puedes comprar con él.' },
       { e: 'cuenta', p: { t: 'Poder de compra de RD$100,000 en 10 años', de: 100000, a: 61000, pre: 'RD$', col: R, s: 'con inflación de 5% anual' }, v: 'A eso se le llama inflación: la subida general de los precios. Con cinco por ciento anual, cien mil pesos guardados equivalen a unos sesenta y un mil en diez años.', q: { p: 'Si los precios suben y tu dinero no crece, ¿qué pasa?', o: ['Compro más', 'Compro menos', 'Compro lo mismo'], c: 1, e: 'Exacto: el mismo dinero alcanza para menos cosas.' } },
       { e: 'lista', p: { t: 'Qué hacer con esto', items: [['1', 'Ten un fondo de emergencia primero'], ['2', 'Aprende antes de invertir'], ['3', 'Invertir tiene riesgo: puedes perder'], ['4', 'Nadie puede prometerte ganancias']] }, v: 'Por eso la gente busca que su dinero crezca. Pero ojo: primero un fondo de emergencia, y después aprender. Invertir tiene riesgo y puedes perder dinero. Quien te prometa ganancias seguras, te está mintiendo.' }],
@@ -192,7 +192,7 @@
       var fr = partes[i++].trim(); if (!fr) return sig(); o.frase && o.frase(fr);
       var espera = Math.max(1400, fr.length * 68) / (o.vel || 1);
       if (!o.sonido || !vozOk || !voz) { t = setTimeout(sig, espera); o.t = function () { clearTimeout(t); }; return; }
-      var u = new SpeechSynthesisUtterance(fr.replace(/Grymm/g, "Grim")), hecho = false, fin = function () { if (hecho) return; hecho = true; clearTimeout(t); sig(); };
+      var u = new SpeechSynthesisUtterance(fr), hecho = false, fin = function () { if (hecho) return; hecho = true; clearTimeout(t); sig(); };
       u.voice = voz; u.lang = voz.lang; u.rate = (o.vel || 1) * (o.ritmo || 1); u.pitch = o.tono || 1; u.onend = fin; u.onerror = fin; t = setTimeout(fin, espera * 2.2 + 2500); speechSynthesis.speak(u);
     };
     /* Si hay voz grabada para este texto se usa; los subtítulos avanzan en proporción al audio. Si falla, se usa la voz del navegador. */

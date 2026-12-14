@@ -3,6 +3,7 @@ Uso: python grabar.py textos.json carpeta_voz   (textos.json lo genera volcar.js
 Necesita edge-tts (pip) y ffmpeg. Borra los audios que ya no se usan."""
 import asyncio, json, os, subprocess, sys, tempfile
 import edge_tts
+from voz_texto import para_voz
 VOZ, TONO, RITMO = 'en-US-AndrewMultilingualNeural', '+0Hz', '+0%'
 FILTRO = 'volume=2dB,alimiter=limit=0.95'
 src, dest = sys.argv[1], sys.argv[2]
@@ -17,7 +18,7 @@ async def uno(k, t):
         crudo = os.path.join(tmp, k + '.mp3')
         for i in range(5):
             try:
-                await edge_tts.Communicate(t, VOZ, pitch=TONO, rate=RITMO).save(crudo)
+                await edge_tts.Communicate(para_voz(t), VOZ, pitch=TONO, rate=RITMO).save(crudo)
                 p = await asyncio.create_subprocess_exec('ffmpeg', '-loglevel', 'error', '-y', '-i', crudo, '-af', FILTRO, '-ac', '1', '-b:a', '40k', f)
                 await p.wait()
                 if p.returncode == 0 and os.path.getsize(f) > 2000: return 1

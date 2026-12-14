@@ -100,7 +100,8 @@
     try { localStorage.setItem(TEMA, t === 'light' ? 'light' : 'dark'); } catch (e) { }
     var b = document.getElementById('bTema'); if (b) { b.innerHTML = t === 'light' ? LUNA : SOL; b.setAttribute('aria-label', t === 'light' ? 'Cambiar a tema oscuro' : 'Cambiar a tema claro'); b.title = b.getAttribute('aria-label'); }
   }
-  tema('dark');
+  var guardado = 'dark'; try { guardado = localStorage.getItem(TEMA) || 'dark'; } catch (e) { }
+  tema(guardado);
   var bt = document.getElementById('bTema'); if (bt) bt.addEventListener('click', function () { tema(temaActual() === 'light' ? 'dark' : 'light'); });
   var app = document.getElementById('app');
   if (app && window.MutationObserver) {

@@ -2,6 +2,8 @@
    y app instalable (PWA). En pantallas anchas no cambia nada. */
 (function () {
   'use strict';
+  /* Colores claros (amarillo, verde agua…) llevan texto oscuro para que se lea */
+  function claroCol(c) { var m = /^#?([0-9a-f]{6})$/i.exec(String(c).trim()); if (!m) return false; var n = parseInt(m[1], 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) > 150; }
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var mq = window.matchMedia('(max-width: 760px)');
   function A() { return window.App; }
@@ -38,7 +40,7 @@
       if (CL) CL.lista.filter(function (c) { return c.mod === m.id; }).forEach(function (c) { var st = CL.estado(c); nodos.push({ t: 'cl', id: c.id, nom: c.t, ok: st === 'ok', bloq: st === 'bloq' }); });
       if (!nodos.length) return;
       var hechos = nodos.filter(function (x) { return x.ok; }).length, col = COL[ui % COL.length];
-      h += '<section class="cm-u" style="--c:' + col + '"><header class="cm-cab"><div><small>Unidad ' + (ui + 1) + ' · ' + hechos + '/' + nodos.length + '</small><b>' + esc(m.titulo) + '</b><span>' + esc(m.resumen || '') + '</span></div></header><div class="cm-nodos">';
+      h += '<section class="cm-u" style="--c:' + col + '"><header class="cm-cab' + (claroCol(col) ? ' cm-osc' : '') + '"><div><small>Unidad ' + (ui + 1) + ' · ' + hechos + '/' + nodos.length + '</small><b>' + esc(m.titulo) + '</b><span>' + esc(m.resumen || '') + '</span></div></header><div class="cm-nodos">';
       nodos.forEach(function (x, i) {
         var es = !x.ok && ((window.Nube && window.Nube.todo && window.Nube.todo()) || (!actual && !(x.t === 'cl' && x.bloq))), est = x.ok ? 'ok' : es ? 'act' : 'bloq'; if (es) actual = true;
         var dx = ZZ[n++ % ZZ.length], attr = est === 'bloq' ? 'data-cm-bloq="1"' : x.t === 'lec' ? 'data-lec="' + x.id + '"' : 'data-clase="' + x.id + '"';
